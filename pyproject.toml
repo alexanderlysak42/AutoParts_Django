@@ -16,4 +16,3 @@ quote-style = "single"
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "autoparts.settings.dev"
 python_files = ["test_*.py"]
-testpaths = ["tests"]
