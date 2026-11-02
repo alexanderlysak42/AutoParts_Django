@@ -1,23 +1,24 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin, TabularInline
 
 from .models import PriceGroup, WholesalePrice
 
 
-class WholesalePriceInline(admin.TabularInline):
+class WholesalePriceInline(TabularInline):
     model = WholesalePrice
     extra = 0
     autocomplete_fields = ('part',)
 
 
 @admin.register(PriceGroup)
-class PriceGroupAdmin(admin.ModelAdmin):
+class PriceGroupAdmin(ModelAdmin):
     list_display = ('name', 'discount_percent')
     search_fields = ('name',)
     inlines = (WholesalePriceInline,)
 
 
 @admin.register(WholesalePrice)
-class WholesalePriceAdmin(admin.ModelAdmin):
+class WholesalePriceAdmin(ModelAdmin):
     list_display = ('part', 'price_group', 'price')
     list_filter = ('price_group',)
     search_fields = ('part__sku', 'part__name')
