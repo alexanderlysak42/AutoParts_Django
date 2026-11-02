@@ -12,12 +12,12 @@ class Customer(models.Model):
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, verbose_name=_('user'))
     type = models.CharField(_('Type'), max_length=10, choices=Type)
-    company_name = models.CharField(_('Company Name'), max_length=255, blank=True)
+    company_name = models.CharField(_('Company name'), max_length=255, blank=True)
     edrpou = models.CharField(
-        _('Edrpou'),
+        _('EDRPOU'),
         max_length=8,
         blank=True,
-        validators=[RegexValidator(r'^\d{8}$', 'The EDRPOU code must contain 8 digits.')],
+        validators=[RegexValidator(r'^\d{8}$', _('The EDRPOU code must contain 8 digits.'))],
     )
     contact_person = models.CharField(_('Contact person'), max_length=255, blank=True)
 

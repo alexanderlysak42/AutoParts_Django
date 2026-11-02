@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
 
 from core.forms import BootstrapFormMixin
 from customers.models import Customer
@@ -11,20 +12,20 @@ class RegistrationForm(BootstrapFormMixin, forms.Form):
     person_required_fields = ('first_name', 'last_name')
     company_required_fields = ('company_name', 'edrpou', 'contact_person')
 
-    customer_type = forms.ChoiceField(label='Client type', choices=Customer.Type)
-    email = forms.EmailField(label='E-mail')
-    first_name = forms.CharField(label='First name', max_length=150, required=False)
-    last_name = forms.CharField(label='Last name', max_length=150, required=False)
-    company_name = forms.CharField(label='Company name', max_length=255, required=False)
+    customer_type = forms.ChoiceField(label=_('Client type'), choices=Customer.Type)
+    email = forms.EmailField(label=_('E-mail'))
+    first_name = forms.CharField(label=_('First name'), max_length=150, required=False)
+    last_name = forms.CharField(label=_('Last name'), max_length=150, required=False)
+    company_name = forms.CharField(label=_('Company name'), max_length=255, required=False)
     edrpou = forms.RegexField(
-        label='ЄДРПОУ',
+        label=_('EDRPOU'),
         regex=r'^\d{8}$',
         required=False,
-        error_messages={'invalid': 'The EDRPOU code must contain 8 digits.'},
+        error_messages={'invalid': _('The EDRPOU code must contain 8 digits.')},
     )
-    contact_person = forms.CharField(label='Contact person', max_length=255, required=False)
-    password1 = forms.CharField(label='Password', widget=forms.PasswordInput)
-    password2 = forms.CharField(label='Password confirmation', widget=forms.PasswordInput)
+    contact_person = forms.CharField(label=_('Contact person'), max_length=255, required=False)
+    password1 = forms.CharField(label=_('Password'), widget=forms.PasswordInput)
+    password2 = forms.CharField(label=_('Password confirmation'), widget=forms.PasswordInput)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -35,13 +36,13 @@ class RegistrationForm(BootstrapFormMixin, forms.Form):
     def clean_email(self):
         email = self.cleaned_data['email'].lower()
         if get_user_model().objects.filter(email__iexact=email).exists():
-            raise ValidationError('A user with this e-mail already exists.')
+            raise ValidationError(_('A user with this e-mail already exists.'))
         return email
 
     def clean_edrpou(self):
         edrpou = self.cleaned_data['edrpou']
         if edrpou and Customer.objects.filter(edrpou=edrpou).exists():
-            raise ValidationError('A company with this EDRPOU is already registered.')
+            raise ValidationError(_('A company with this EDRPOU is already registered.'))
         return edrpou
 
     def clean(self):
@@ -50,7 +51,7 @@ class RegistrationForm(BootstrapFormMixin, forms.Form):
         password2 = cleaned.get('password2')
 
         if password1 and password2 and password1 != password2:
-            self.add_error('password2', 'Passwords do not match.')
+            self.add_error('password2', _('Passwords do not match.'))
         elif password1:
             user = get_user_model()(
                 email=cleaned.get('email', ''),
@@ -68,7 +69,7 @@ class RegistrationForm(BootstrapFormMixin, forms.Form):
             required_fields = self.person_required_fields
         for name in required_fields:
             if not cleaned.get(name) and name not in self.errors:
-                self.add_error(name, 'This field is required.')
+                self.add_error(name, _('This field is required.'))
 
         return cleaned
 

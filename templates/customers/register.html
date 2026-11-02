@@ -1,13 +1,14 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
-  {% block title %}Registration{% endblock %}
+  {% block title %}{% translate "Registration" %}{% endblock %}
 
   {% block content %}
       <div class="row justify-content-center">
           <div class="col-md-8 col-lg-6">
               <div class="card shadow-sm">
                   <div class="card-body p-4">
-                      <h1 class="h3 mb-4 text-center">Registration</h1>
+                      <h1 class="h3 mb-4 text-center">{% translate "Registration" %}</h1>
 
                       {% for error in form.non_field_errors %}
                           <div class="alert alert-danger">{{ error }}</div>
@@ -35,11 +36,11 @@
                               <div class="col-sm-6">{% include 'includes/field.html' with field=form.password2 %}</div>
                           </div>
 
-                          <button type="submit" class="btn btn-primary w-100">Sign up</button>
+                          <button type="submit" class="btn btn-primary w-100">{% translate "Sign up" %}</button>
                       </form>
 
                       <p class="text-center mt-3 mb-0">
-                          Already have an account? <a href="{% url 'login' %}">Log in</a>
+                          {% translate "Already have an account?" %} <a href="{% url 'login' %}">{% translate "Log in" %}</a>
                       </p>
                   </div>
               </div>

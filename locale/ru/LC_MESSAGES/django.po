@@ -1,0 +1,226 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-02 15:36+0200\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
+"(n%100>=11 && n%100<=14)? 2 : 3);\n"
+msgid "Personal info"
+msgstr "Личные данные"
+
+msgid "Permissions"
+msgstr "Права доступа"
+
+msgid "Important dates"
+msgstr "Важные даты"
+
+msgid "E-mail"
+msgstr "E-mail"
+
+msgid "Sync roles"
+msgstr "Синхронизировать роли"
+
+msgid "Roles synchronized"
+msgstr "Роли синхронизированы"
+
+msgid "The given email must be set"
+msgstr "Необходимо указать e-mail"
+
+msgid "user"
+msgstr "пользователь"
+
+msgid "users"
+msgstr "пользователи"
+
+msgid "English"
+msgstr "Английский"
+
+msgid "Ukrainian"
+msgstr "Украинский"
+
+msgid "Russian"
+msgstr "Русский"
+
+msgid "name"
+msgstr "название"
+
+msgid "SKU"
+msgstr "артикул"
+
+msgid "price"
+msgstr "цена"
+
+msgid "Part"
+msgstr "Деталь"
+
+msgid "Parts"
+msgstr "Детали"
+
+msgid "Client type"
+msgstr "Тип клиента"
+
+msgid "First name"
+msgstr "Имя"
+
+msgid "Last name"
+msgstr "Фамилия"
+
+msgid "Company name"
+msgstr "Название компании"
+
+msgid "EDRPOU"
+msgstr "ЕГРПОУ"
+
+msgid "The EDRPOU code must contain 8 digits."
+msgstr "Код ЕГРПОУ должен содержать 8 цифр."
+
+msgid "Contact person"
+msgstr "Контактное лицо"
+
+msgid "Password"
+msgstr "Пароль"
+
+msgid "Password confirmation"
+msgstr "Подтверждение пароля"
+
+msgid "A user with this e-mail already exists."
+msgstr "Пользователь с таким e-mail уже существует."
+
+msgid "A company with this EDRPOU is already registered."
+msgstr "Компания с таким ЕГРПОУ уже зарегистрирована."
+
+msgid "Passwords do not match."
+msgstr "Пароли не совпадают."
+
+msgid "This field is required."
+msgstr "Это поле обязательно."
+
+msgid "Individual"
+msgstr "Физическое лицо"
+
+msgid "Company"
+msgstr "Компания"
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Customer"
+msgstr "Клиент"
+
+msgid "Customers"
+msgstr "Клиенты"
+
+msgid "Auto parts for individuals and companies. Register to place orders and track them in your personal cabinet."
+msgstr "Автозапчасти для частных клиентов и компаний. Зарегистрируйтесь, чтобы оформлять заказы и отслеживать их в личном кабинете."
+
+msgid "Go to admin"
+msgstr "В админку"
+
+msgid "Go to cabinet"
+msgstr "В кабинет"
+
+msgid "Sign up"
+msgstr "Регистрация"
+
+msgid "Log in"
+msgstr "Войти"
+
+msgid "For individuals"
+msgstr "Для физических лиц"
+
+msgid "Sign up with your e-mail and name to buy parts for your car."
+msgstr "Зарегистрируйтесь по e-mail и имени, чтобы покупать запчасти для своего авто."
+
+msgid "For companies"
+msgstr "Для компаний"
+
+msgid "Register your company with its EDRPOU code and a contact person."
+msgstr "Зарегистрируйте компанию с кодом ЕГРПОУ и контактным лицом."
+
+msgid "Cabinet"
+msgstr "Кабинет"
+
+msgid "Registration"
+msgstr "Регистрация"
+
+msgid "Already have an account?"
+msgstr "Уже есть аккаунт?"
+
+msgid "Toggle navigation"
+msgstr "Переключить навигацию"
+
+msgid "Home"
+msgstr "Главная"
+
+msgid "Admin"
+msgstr "Админка"
+
+msgid "Log out"
+msgstr "Выйти"
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "Login"
+msgstr "Вход"
+
+msgid "Forgot password?"
+msgstr "Забыли пароль?"
+
+msgid "No account yet?"
+msgstr "Ещё нет аккаунта?"
+
+msgid "Password changed"
+msgstr "Пароль изменён"
+
+msgid "Your password has been set. You can now log in."
+msgstr "Пароль установлен. Теперь вы можете войти."
+
+msgid "New password"
+msgstr "Новый пароль"
+
+msgid "Change password"
+msgstr "Изменить пароль"
+
+msgid "Invalid link"
+msgstr "Недействительная ссылка"
+
+msgid "The password reset link is invalid or has already been used. Please request a new one."
+msgstr "Ссылка для восстановления пароля недействительна или уже использована. Пожалуйста, запросите новую."
+
+msgid "Request a new link"
+msgstr "Запросить новую ссылку"
+
+msgid "Check your e-mail"
+msgstr "Проверьте почту"
+
+msgid "If an account with this e-mail exists, we have sent you a link to set a new password."
+msgstr "Если аккаунт с таким e-mail существует, мы отправили ссылку для установки нового пароля."
+
+msgid "If you don't see the letter, check your spam folder."
+msgstr "Если письма нет, проверьте папку «Спам»."
+
+msgid "Back to login"
+msgstr "Вернуться ко входу"
+
+msgid "Password reset"
+msgstr "Восстановление пароля"
+
+msgid "Enter your e-mail and we will send you a link to set a new password."
+msgstr "Введите e-mail, и мы отправим ссылку для установки нового пароля."
+
+msgid "Send link"
+msgstr "Отправить ссылку"

@@ -1,11 +1,12 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, SetPasswordForm
+from django.utils.translation import gettext_lazy as _
 
 from core.forms import BootstrapFormMixin
 
 
 class LoginForm(BootstrapFormMixin, AuthenticationForm):
-    username = forms.EmailField(label='E-mail', widget=forms.EmailInput(attrs={'autofocus': True}))
+    username = forms.EmailField(label=_('E-mail'), widget=forms.EmailInput(attrs={'autofocus': True}))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -19,7 +20,7 @@ class LoginForm(BootstrapFormMixin, AuthenticationForm):
 class ResetPasswordForm(BootstrapFormMixin, PasswordResetForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['email'].label = 'E-mail'
+        self.fields['email'].label = _('E-mail')
         self.fields['email'].widget.attrs['autofocus'] = True
 
 
