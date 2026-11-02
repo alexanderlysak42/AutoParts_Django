@@ -1,15 +1,34 @@
 from django.db import models
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
+
+from core.models import money_field
 
 
 class Part(models.Model):
-    name = models.CharField(_('name'), max_length=255)
     sku = models.CharField(_('SKU'), max_length=50, unique=True)
-    price = models.DecimalField(_('price'), max_digits=10, decimal_places=2)
+    sku_normalized = models.CharField(_('normalized SKU'), max_length=50, db_index=True, editable=False)
+    name = models.CharField(_('name'), max_length=255, db_index=True)
+    manufacturer = models.CharField(_('manufacturer'), max_length=100, db_index=True)
+    retail_price = money_field(_('retail price'))
+    note = models.TextField(_('note'), blank=True)
+    is_active = models.BooleanField(_('active'), default=True)
 
     class Meta:
         verbose_name = _('Part')
         verbose_name_plural = _('Parts')
+        ordering = ['name']
+        constraints = [
+            models.CheckConstraint(condition=Q(retail_price__gte=0), name='catalog_part_retail_price_gte_0'),
+        ]
 
     def __str__(self):
-        return f'{self.sku} {self.name}'
+        return f'{self.sku} — {self.name}'
+
+    def save(self, *args, **kwargs):
+        self.sku_normalized = self.normalize_sku(self.sku)
+        super().save(*args, **kwargs)
+
+    @staticmethod
+    def normalize_sku(sku):
+        return ''.join(ch for ch in sku if ch.isalnum()).upper()
