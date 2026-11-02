@@ -8,6 +8,7 @@ from customers.models import Customer
 
 
 class RegistrationForm(BootstrapFormMixin, forms.Form):
+    person_required_fields = ('first_name', 'last_name')
     company_required_fields = ('company_name', 'edrpou', 'contact_person')
 
     customer_type = forms.ChoiceField(label='Client type', choices=Customer.Type)
@@ -62,9 +63,12 @@ class RegistrationForm(BootstrapFormMixin, forms.Form):
                 self.add_error('password1', error)
 
         if cleaned.get('customer_type') == Customer.Type.COMPANY:
-            for name in self.company_required_fields:
-                if not cleaned.get(name):
-                    self.add_error(name, 'This field is required for a company.')
+            required_fields = self.company_required_fields
+        else:
+            required_fields = self.person_required_fields
+        for name in required_fields:
+            if not cleaned.get(name) and name not in self.errors:
+                self.add_error(name, 'This field is required.')
 
         return cleaned
 

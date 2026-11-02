@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}AutoParts{% endblock %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-body-tertiary rounded-3">
+    <h1 class="display-5 fw-bold">AutoParts</h1>
+    <p class="col-lg-8 fs-5 text-muted">
+        Auto parts for individuals and companies. Register to place orders and track them in your personal cabinet.
+    </p>
+
+    {% if user.is_authenticated %}
+        {% if user.is_staff %}
+            <a href="{% url 'admin:index' %}" class="btn btn-primary btn-lg">Go to admin</a>
+        {% else %}
+            <a href="{% url 'cabinet' %}" class="btn btn-primary btn-lg">Go to cabinet</a>
+        {% endif %}
+    {% else %}
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg me-2">Sign up</a>
+        <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-lg">Log in</a>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 card-title">For individuals</h2>
+                <p class="card-text text-muted">Sign up with your e-mail and name to buy parts for your car.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 card-title">For companies</h2>
+                <p class="card-text text-muted">Register your company with its ЄДРПОУ code and a contact person.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

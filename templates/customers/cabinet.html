@@ -3,8 +3,12 @@
 {% block title %}Cabinet{% endblock %}
 
 {% block content %}
+<h1 class="h3 mb-4">Cabinet</h1>
 
-    <h1>Cabinet</h1>
-    <p>{{ user.email }}</p>
-
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="h5 card-title">{{ customer }}</h2>
+        <p class="card-text text-muted mb-0">{{ customer.get_type_display }} · {{ customer.user.email }}</p>
+    </div>
+</div>
 {% endblock %}

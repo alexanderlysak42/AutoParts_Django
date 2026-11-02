@@ -1,7 +1,7 @@
 <div class="mb-3">
       <label for="{{ field.id_for_label }}" class="form-label">
           {{ field.label }}
-          {% if field.field.required or field.name in form.company_required_fields %}
+          {% if field.field.required or field.name in form.company_required_fields or field.name in form.person_required_fields %}
               <span class="text-danger">*</span>
           {% endif %}
       </label>

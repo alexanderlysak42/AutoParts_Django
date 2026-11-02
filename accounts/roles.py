@@ -1,11 +1,9 @@
-from django.utils.translation import gettext_lazy as _
-
-CLIENT = _('Client')
-SALES_MANAGER = _('Sales Manager')
-PURCHASING_MANAGER = _('Purchasing Manager')
-ACCOUNTANT = _('Accountant')
-WAREHOUSE_KEEPER = _('Warehouse keeper')
-ADMINISTRATOR = _('Administrator')
+CLIENT = 'Client'
+SALES_MANAGER = 'Sales Manager'
+PURCHASING_MANAGER = 'Purchasing Manager'
+ACCOUNTANT = 'Accountant'
+WAREHOUSE_KEEPER = 'Warehouse keeper'
+ADMINISTRATOR = 'Administrator'
 
 STAFF_ROLES = (SALES_MANAGER, PURCHASING_MANAGER, ACCOUNTANT, WAREHOUSE_KEEPER, ADMINISTRATOR)
 

@@ -2,6 +2,7 @@ import re
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.db import IntegrityError, transaction
 from django.urls import reverse
 
 from accounts.roles import CLIENT
@@ -65,6 +66,8 @@ def test_form_is_rendered(client, url):
         'company_name',
         'edrpou',
         'contact_person',
+        'first_name',
+        'last_name',
     }
 
 
@@ -82,6 +85,7 @@ def test_person_registration(client, url):
     assert customer.type == Customer.Type.PERSON
     assert customer.company_name == ''
     assert client.get(reverse('cabinet')).status_code == 200
+    assert client.get(reverse('home')).url == reverse('cabinet')
 
 
 @pytest.mark.django_db
@@ -183,5 +187,51 @@ def test_invalid_fields_are_highlighted(client, url):
 
     html = response.content.decode()
     assert invalid_fields(html) == {'company_name', 'edrpou', 'contact_person', 'password2'}
-    assert 'This field is required for a company.' in html
+    assert 'This field is required.' in html
     assert 'Passwords do not match.' in html
+
+
+@pytest.mark.django_db
+def test_person_requires_names(client, url):
+    response = client.post(url, person_data(first_name='', last_name=''))
+
+    assert response.status_code == 200
+    assert set(response.context['form'].errors) == {'first_name', 'last_name'}
+    assert not get_user_model().objects.exists()
+
+
+@pytest.mark.django_db
+def test_invalid_edrpou_has_single_error(client, url):
+    response = client.post(url, company_data(edrpou='123'))
+
+    assert len(response.context['form'].errors['edrpou']) == 1
+
+
+@pytest.mark.django_db
+def test_database_rejects_invalid_customer():
+    user = get_user_model().objects.create_user('a@example.com', PASSWORD)
+
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Customer.objects.create(user=user, type='company', company_name='', edrpou='12345678', contact_person='x')
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Customer.objects.create(user=user, type='person', edrpou='12345678')
+
+
+@pytest.mark.django_db
+def test_cabinet_access(client):
+    response = client.get(reverse('cabinet'))
+    assert response.url.startswith(reverse('login'))
+
+    staff = get_user_model().objects.create_user('staff@example.com', PASSWORD, is_staff=True)
+    client.force_login(staff)
+    assert client.get(reverse('cabinet')).status_code == 403
+
+
+@pytest.mark.django_db
+def test_cabinet_shows_customer_and_logout(client, url):
+    client.post(url, company_data())
+
+    html = client.get(reverse('cabinet')).content.decode()
+
+    assert 'ACME' in html
+    assert f'action="{reverse("logout")}"' in html
