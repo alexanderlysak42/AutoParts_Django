@@ -1,0 +1,42 @@
+name: autoparts
+
+services:
+  db:
+    image: postgres:18
+    container_name: autoparts-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:5432:5432"
+    networks:
+      - autoparts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  adminer:
+    image: adminer:latest
+    container_name: autoparts-adminer
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:8080"
+    networks:
+      - autoparts
+    depends_on:
+      db:
+        condition: service_healthy
+
+networks:
+  autoparts:
+    name: autoparts-net
+
+volumes:
+  db_data:
+    name: autoparts-db-data

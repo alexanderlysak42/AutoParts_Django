@@ -4,7 +4,7 @@ from django.db import connection
 
 
 def test_locale_settings():
-    assert settings.LANGUAGE_CODE == 'uk'
+    assert settings.LANGUAGE_CODE == 'en'
     assert settings.TIME_ZONE == 'Europe/Kyiv'
 
 
