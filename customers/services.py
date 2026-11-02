@@ -6,6 +6,7 @@ from accounts.roles import CLIENT
 
 from .models import Customer
 
+
 @transaction.atomic
 def register_customer(*, email, password, customer_type, first_name='', last_name='', **company_fields):
     user = get_user_model().objects.create_user(

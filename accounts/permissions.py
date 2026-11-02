@@ -3,6 +3,7 @@ from functools import wraps
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 
+
 def role_required(*roles):
     def decorator(view):
         @wraps(view)

@@ -23,6 +23,7 @@ def sync_staff_flag(user):
         user.is_staff = is_staff
         user.save(update_fields=['is_staff'])
 
+
 def get_home_url(user):
     if user.is_staff:
         return reverse('admin:index')

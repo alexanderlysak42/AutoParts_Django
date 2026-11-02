@@ -1,1 +1,64 @@
-REGISTER
+{% extends 'base.html' %}
+
+  {% block title %}Registration{% endblock %}
+
+  {% block content %}
+      <div class="row justify-content-center">
+          <div class="col-md-8 col-lg-6">
+              <div class="card shadow-sm">
+                  <div class="card-body p-4">
+                      <h1 class="h3 mb-4 text-center">Registration</h1>
+
+                      {% for error in form.non_field_errors %}
+                          <div class="alert alert-danger">{{ error }}</div>
+                      {% endfor %}
+
+                      <form method="post" novalidate>
+                          {% csrf_token %}
+
+                          {% include 'includes/field.html' with field=form.customer_type %}
+                          {% include 'includes/field.html' with field=form.email %}
+
+                          <div class="row" data-type="person">
+                              <div class="col-sm-6">{% include 'includes/field.html' with field=form.first_name %}</div>
+                              <div class="col-sm-6">{% include 'includes/field.html' with field=form.last_name %}</div>
+                          </div>
+
+                          <div data-type="company">
+                              {% include 'includes/field.html' with field=form.company_name %}
+                              {% include 'includes/field.html' with field=form.edrpou %}
+                              {% include 'includes/field.html' with field=form.contact_person %}
+                          </div>
+
+                          <div class="row">
+                              <div class="col-sm-6">{% include 'includes/field.html' with field=form.password1 %}</div>
+                              <div class="col-sm-6">{% include 'includes/field.html' with field=form.password2 %}</div>
+                          </div>
+
+                          <button type="submit" class="btn btn-primary w-100">Sign up</button>
+                      </form>
+
+                      <p class="text-center mt-3 mb-0">
+                          Already have an account? <a href="{% url 'login' %}">Log in</a>
+                      </p>
+                  </div>
+              </div>
+          </div>
+      </div>
+  {% endblock %}
+
+  {% block scripts %}
+  <script>
+      const typeSelect = document.getElementById('{{ form.customer_type.id_for_label }}');
+      const groups = document.querySelectorAll('[data-type]');
+
+      function toggleGroups() {
+          groups.forEach(group => {
+              group.hidden = group.dataset.type !== typeSelect.value;
+          });
+      }
+
+      typeSelect.addEventListener('change', toggleGroups);
+      toggleGroups();
+  </script>
+  {% endblock %}

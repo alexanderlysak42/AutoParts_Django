@@ -1,0 +1,16 @@
+<div class="mb-3">
+      <label for="{{ field.id_for_label }}" class="form-label">
+          {{ field.label }}
+          {% if field.field.required or field.name in form.company_required_fields %}
+              <span class="text-danger">*</span>
+          {% endif %}
+      </label>
+
+      {{ field }}
+      {% for error in field.errors %}
+          <div class="invalid-feedback">{{ error }}</div>
+      {% endfor %}
+      {% if field.help_text %}
+          <div class="form-text">{{ field.help_text }}</div>
+      {% endif %}
+  </div>
