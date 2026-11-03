@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.core.validators import RegexValidator
 from django.db import models
-from django.db.models import F, Q
+from django.db.models import DecimalField, F, Q, Sum
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
@@ -99,6 +99,15 @@ class Purchase(StatusTransitionMixin, TimeStampedModel):
     def number(self):
         return f'{self.NUMBER_PREFIX}-{self.pk:06d}' if self.pk else ''
 
+    def recalculate_total(self):
+        total = self.items.aggregate(
+            total=Sum(
+                F('quantity_ordered') * F('purchase_price'), output_field=DecimalField(max_digits=12, decimal_places=2)
+            )
+        )['total']
+        self.total = total or 0
+        self.save(update_fields=['total', 'updated_at'])
+
 
 class PurchaseItem(models.Model):
     purchase = models.ForeignKey(Purchase, on_delete=models.CASCADE, related_name='items', verbose_name=_('purchase'))
@@ -127,6 +136,12 @@ class PurchaseItem(models.Model):
 
     def __str__(self):
         return f'{self.part} × {self.quantity_ordered}'
+
+    @property
+    def line_total(self):
+        if self.purchase_price is None or self.quantity_ordered is None:
+            return None
+        return self.purchase_price * self.quantity_ordered
 
 
 class SupplierReturn(StatusTransitionMixin, TimeStampedModel):

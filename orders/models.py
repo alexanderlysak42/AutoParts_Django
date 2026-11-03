@@ -1,5 +1,5 @@
 from django.db import models
-from django.db.models import Q
+from django.db.models import DecimalField, F, Q, Sum
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
@@ -65,6 +65,13 @@ class Order(StatusTransitionMixin, TimeStampedModel):
     def number(self):
         return f'{self.NUMBER_PREFIX}-{self.pk:06d}' if self.pk else ''
 
+    def recalculate_total(self):
+        items_total = self.items.aggregate(
+            total=Sum(F('quantity') * F('sale_price'), output_field=DecimalField(max_digits=12, decimal_places=2))
+        )['total']
+        self.total = (items_total or 0) + self.delivery_cost
+        self.save(update_fields=['total', 'updated_at'])
+
 
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items', verbose_name=_('order'))
@@ -91,6 +98,8 @@ class OrderItem(models.Model):
 
     @property
     def line_total(self):
+        if self.sale_price is None or self.quantity is None:
+            return None
         return self.sale_price * self.quantity
 
 

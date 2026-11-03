@@ -154,6 +154,7 @@ UNFOLD = {
     'SIDEBAR': {
         'show_search': True,
         'show_all_applications': True,
+        'navigation': 'core.navigation.get_navigation',
     },
 }
 

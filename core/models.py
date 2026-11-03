@@ -19,3 +19,7 @@ class StatusTransitionMixin:
 
     def can_change_to(self, status):
         return status in self.STATUS_TRANSITIONS.get(self.status, ())
+
+    @property
+    def is_status_final(self):
+        return not self.STATUS_TRANSITIONS.get(self.status)

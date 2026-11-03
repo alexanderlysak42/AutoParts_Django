@@ -39,6 +39,7 @@ class Customer(models.Model):
     class Meta:
         verbose_name = _('Customer')
         verbose_name_plural = _('Customers')
+        permissions = [('manage_credit_customer', _('Can manage customer credit terms'))]
         constraints = [
             models.UniqueConstraint(fields=['edrpou'], condition=~Q(edrpou=''), name='customers_edrpou_unique'),
             models.CheckConstraint(

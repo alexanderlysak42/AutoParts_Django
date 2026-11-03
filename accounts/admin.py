@@ -24,7 +24,8 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
     add_form = UserCreationForm
     change_password_form = AdminPasswordChangeForm
     ordering = ('email',)
-    list_display = ('email', 'first_name', 'last_name', 'is_staff', 'is_active')
+    list_display = ('email', 'first_name', 'last_name', 'roles', 'is_staff', 'is_active')
+    list_filter = ('groups', 'is_staff', 'is_active')
     search_fields = ('email', 'first_name', 'last_name')
     readonly_fields = ('is_staff', 'last_login', 'date_joined')
     fieldsets = (
@@ -34,6 +35,13 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
         (_('Important dates'), {'fields': ('last_login', 'date_joined')}),
     )
     add_fieldsets = ((None, {'classes': ('wide',), 'fields': ('email', 'usable_password', 'password1', 'password2')}),)
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related('groups')
+
+    @admin.display(description=_('roles'))
+    def roles(self, obj):
+        return ', '.join(group.name for group in obj.groups.all())
 
     def save_related(self, request, form, formsets, change):
         super().save_related(request, form, formsets, change)

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-03 05:28+0200\n"
+"POT-Creation-Date: 2026-11-03 06:03+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,6 +25,12 @@ msgstr "Права доступу"
 
 msgid "Important dates"
 msgstr "Важливі дати"
+
+msgid "roles"
+msgstr "ролі"
+
+msgid "Accounts"
+msgstr "Облікові записи"
 
 msgid "E-mail"
 msgstr "E-mail"
@@ -56,6 +62,18 @@ msgstr "Російська"
 msgid "Administration"
 msgstr "Адміністрування"
 
+msgid "in stock"
+msgstr "на складі"
+
+msgid "Mark selected as active"
+msgstr "Зробити вибрані активними"
+
+msgid "Mark selected as inactive"
+msgstr "Зробити вибрані неактивними"
+
+msgid "Catalog"
+msgstr "Каталог"
+
 msgid "SKU"
 msgstr "артикул"
 
@@ -83,6 +101,42 @@ msgstr "Деталь"
 
 msgid "Parts"
 msgstr "Деталі"
+
+msgid "Yes"
+msgstr "Так"
+
+msgid "No"
+msgstr "Ні"
+
+msgid "Export selected to CSV"
+msgstr "Експортувати вибрані в CSV"
+
+#, python-format
+msgid "%(count)d record updated."
+msgid_plural "%(count)d records updated."
+msgstr[0] "Оновлено %(count)d запис."
+msgstr[1] "Оновлено %(count)d записи."
+msgstr[2] "Оновлено %(count)d записів."
+msgstr[3] "Оновлено %(count)d записів."
+
+msgid "number"
+msgstr "номер"
+
+#, python-format
+msgid "Status changed for %(count)d record."
+msgid_plural "Status changed for %(count)d records."
+msgstr[0] "Статус змінено для %(count)d запису."
+msgstr[1] "Статус змінено для %(count)d записів."
+msgstr[2] "Статус змінено для %(count)d записів."
+msgstr[3] "Статус змінено для %(count)d записів."
+
+#, python-format
+msgid "%(count)d record skipped: this status change is not allowed."
+msgid_plural "%(count)d records skipped: this status change is not allowed."
+msgstr[0] "Пропущено %(count)d запис: така зміна статусу не дозволена."
+msgstr[1] "Пропущено %(count)d записи: така зміна статусу не дозволена."
+msgstr[2] "Пропущено %(count)d записів: така зміна статусу не дозволена."
+msgstr[3] "Пропущено %(count)d записів: така зміна статусу не дозволена."
 
 msgid "Online by card"
 msgstr "Онлайн карткою"
@@ -116,6 +170,201 @@ msgstr "створено"
 
 msgid "updated at"
 msgstr "змінено"
+
+msgid "Sales"
+msgstr "Продажі"
+
+msgid "Purchasing"
+msgstr "Закупівлі"
+
+msgid "Warehouse"
+msgstr "Склад"
+
+msgid "Finance"
+msgstr "Фінанси"
+
+msgid "Catalog and prices"
+msgstr "Каталог і ціни"
+
+msgid "Users and roles"
+msgstr "Користувачі та ролі"
+
+msgid "Add row"
+msgstr "Додати рядок"
+
+msgid "After you've created a user, you’ll be able to edit more user options."
+msgstr "Після створення користувача ви зможете змінити інші його параметри."
+
+msgid "All applications"
+msgstr "Усі застосунки"
+
+msgid "Apply Filters"
+msgstr "Застосувати фільтри"
+
+msgid "Available shortcuts"
+msgstr "Доступні гарячі клавіші"
+
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgid "Changelist shortcuts"
+msgstr "Гарячі клавіші списку"
+
+msgid "Click to cancel"
+msgstr "Натисніть, щоб скасувати"
+
+msgid "Click to download"
+msgstr "Натисніть, щоб завантажити"
+
+msgid "Command tool shortcuts"
+msgstr "Гарячі клавіші командного рядка"
+
+msgid "Create new record"
+msgstr "Створити запис"
+
+msgid "Dark"
+msgstr "Темна"
+
+msgid "Dataset not found. No action performed."
+msgstr "Набір даних не знайдено. Дію не виконано."
+
+msgid "Date"
+msgstr "Дата"
+
+msgid "False"
+msgstr "Ні"
+
+msgid "Filters"
+msgstr "Фільтри"
+
+msgid "General"
+msgstr "Загальне"
+
+msgid "Global shortcuts"
+msgstr "Загальні гарячі клавіші"
+
+msgid "Go back"
+msgstr "Назад"
+
+msgid "Light"
+msgstr "Світла"
+
+msgid "Navigate"
+msgstr "Перейти"
+
+msgid "Next"
+msgstr "Далі"
+
+msgid "No data"
+msgstr "Немає даних"
+
+msgid "No results found"
+msgstr "Нічого не знайдено"
+
+msgid "Nothing matched your search"
+msgstr "За вашим запитом нічого не знайдено"
+
+msgid "Open command tool"
+msgstr "Відкрити командний рядок"
+
+msgid "Open selection"
+msgstr "Відкрити вибране"
+
+msgid "Open selection in new tab"
+msgstr "Відкрити вибране в новій вкладці"
+
+msgid "Open shortcuts list"
+msgstr "Відкрити список гарячих клавіш"
+
+msgid "Previous"
+msgstr "Назад"
+
+msgid "Recent searches"
+msgstr "Останні пошуки"
+
+msgid "Record picture"
+msgstr "Зображення запису"
+
+msgid "Reset filters"
+msgstr "Скинути фільтри"
+
+msgid "Run"
+msgstr "Виконати"
+
+msgid "Select"
+msgstr "Вибрати"
+
+msgid "Select action"
+msgstr "Виберіть дію"
+
+msgid "Select action to run"
+msgstr "Виберіть дію для виконання"
+
+msgid "Select currency"
+msgstr "Виберіть валюту"
+
+msgid "Select record"
+msgstr "Виберіть запис"
+
+msgid "Select value"
+msgstr "Виберіть значення"
+
+msgid "Submit"
+msgstr "Надіслати"
+
+msgid "System"
+msgstr "Системна"
+
+msgid "This item will be deleted."
+msgstr "Цей запис буде видалено."
+
+msgid "This page yielded into no results."
+msgstr "На цій сторінці немає результатів."
+
+msgid "Toggle dark/light mode"
+msgstr "Перемкнути темну/світлу тему"
+
+msgid "Toggle filter"
+msgstr "Показати/сховати фільтр"
+
+msgid "Toggle password visibility"
+msgstr "Показати/сховати пароль"
+
+msgid "Toggle sidebar"
+msgstr "Показати/сховати бічну панель"
+
+msgid "True"
+msgstr "Так"
+
+msgid "Type to search"
+msgstr "Введіть для пошуку"
+
+msgid "You can not create nested object without parent"
+msgstr "Не можна створити вкладений запис без батьківського"
+
+msgid "You have been successfully logged out from the administration"
+msgstr "Ви успішно вийшли з адміністрування"
+
+msgid "Choose file to upload"
+msgstr "Виберіть файл для завантаження"
+
+msgid "Forgotten your password or username?"
+msgstr "Забули пароль або ім’я користувача?"
+
+msgid "Image preview"
+msgstr "Попередній перегляд зображення"
+
+msgid "Return to site"
+msgstr "Повернутися на сайт"
+
+msgid "Search apps and models..."
+msgstr "Пошук розділів і моделей..."
+
+msgid "e-mail"
+msgstr "e-mail"
+
+msgid "Customers"
+msgstr "Клієнти"
 
 msgid "Client type"
 msgstr "Тип клієнта"
@@ -186,8 +435,8 @@ msgstr "відстрочка, днів"
 msgid "Customer"
 msgstr "Клієнт"
 
-msgid "Customers"
-msgstr "Клієнти"
+msgid "Can manage customer credit terms"
+msgstr "Може змінювати кредитні умови клієнта"
 
 msgid "Cash on delivery"
 msgstr "Готівкою при отриманні"
@@ -230,6 +479,24 @@ msgstr "оплата постачальнику"
 
 msgid "supplier payments"
 msgstr "оплати постачальникам"
+
+msgid "line total"
+msgstr "сума рядка"
+
+msgid "Confirm selected orders"
+msgstr "Підтвердити вибрані замовлення"
+
+msgid "Cancel selected orders"
+msgstr "Скасувати вибрані замовлення"
+
+msgid "Approve selected returns"
+msgstr "Погодити вибрані повернення"
+
+msgid "Reject selected returns"
+msgstr "Відхилити вибрані повернення"
+
+msgid "Orders"
+msgstr "Замовлення"
 
 msgid "New"
 msgstr "Новий"
@@ -334,6 +601,12 @@ msgstr "повернення від клієнта"
 msgid "customer returns"
 msgstr "повернення від клієнтів"
 
+msgid "customers"
+msgstr "клієнтів"
+
+msgid "Pricing"
+msgstr "Ціни"
+
 msgid "discount, %"
 msgstr "знижка, %"
 
@@ -348,6 +621,15 @@ msgstr "оптова ціна"
 
 msgid "wholesale prices"
 msgstr "оптові ціни"
+
+msgid "offers"
+msgstr "пропозицій"
+
+msgid "Place selected purchases"
+msgstr "Оформити вибрані закупівлі"
+
+msgid "Cancel selected purchases"
+msgstr "Скасувати вибрані закупівлі"
 
 msgid "address"
 msgstr "адреса"
@@ -514,6 +796,9 @@ msgstr "Надіслати посилання"
 
 msgid "Below minimum"
 msgstr "Нижче мінімуму"
+
+msgid "document"
+msgstr "документ"
 
 msgid "minimum quantity"
 msgstr "мінімальний залишок"
