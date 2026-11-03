@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 15:36+0200\n"
+"POT-Creation-Date: 2026-11-03 05:16+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15,10 +15,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != "
-"11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % "
-"100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || "
-"(n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
+"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
+
 msgid "Personal info"
 msgstr "Особисті дані"
 
@@ -55,20 +53,68 @@ msgstr "Українська"
 msgid "Russian"
 msgstr "Російська"
 
-msgid "name"
-msgstr "назва"
+msgid "Administration"
+msgstr "Адміністрування"
 
 msgid "SKU"
 msgstr "артикул"
 
-msgid "price"
-msgstr "ціна"
+msgid "normalized SKU"
+msgstr "нормалізований артикул"
+
+msgid "name"
+msgstr "назва"
+
+msgid "manufacturer"
+msgstr "виробник"
+
+msgid "retail price"
+msgstr "роздрібна ціна"
+
+msgid "note"
+msgstr "примітка"
+
+msgid "active"
+msgstr "активна"
 
 msgid "Part"
 msgstr "Деталь"
 
 msgid "Parts"
 msgstr "Деталі"
+
+msgid "Online by card"
+msgstr "Онлайн карткою"
+
+msgid "On delivery"
+msgstr "При отриманні"
+
+msgid "Deferred payment"
+msgstr "Відстрочка"
+
+msgid "Pickup"
+msgstr "Самовивіз"
+
+msgid "Delivery service"
+msgstr "Служба доставки"
+
+msgid "Defect"
+msgstr "Брак"
+
+msgid "Wrong part"
+msgstr "Не та деталь"
+
+msgid "No longer needed"
+msgstr "Більше не потрібна"
+
+msgid "Other"
+msgstr "Інше"
+
+msgid "created at"
+msgstr "створено"
+
+msgid "updated at"
+msgstr "змінено"
 
 msgid "Client type"
 msgstr "Тип клієнта"
@@ -118,11 +164,246 @@ msgstr "Компанія"
 msgid "Type"
 msgstr "Тип"
 
+msgid "phone"
+msgstr "телефон"
+
+msgid "delivery address"
+msgstr "адреса доставки"
+
+msgid "middle name"
+msgstr "по батькові"
+
+msgid "price group"
+msgstr "група цін"
+
+msgid "credit limit"
+msgstr "кредитний ліміт"
+
+msgid "payment delay, days"
+msgstr "відстрочка, днів"
+
 msgid "Customer"
 msgstr "Клієнт"
 
 msgid "Customers"
 msgstr "Клієнти"
+
+msgid "Cash on delivery"
+msgstr "Готівкою при отриманні"
+
+msgid "Bank transfer"
+msgstr "Банківський переказ"
+
+msgid "customer"
+msgstr "клієнт"
+
+msgid "order"
+msgstr "замовлення"
+
+msgid "payment date"
+msgstr "дата оплати"
+
+msgid "amount"
+msgstr "сума"
+
+msgid "payment method"
+msgstr "спосіб оплати"
+
+msgid "external transaction ID"
+msgstr "ID зовнішньої транзакції"
+
+msgid "customer payment"
+msgstr "платіж клієнта"
+
+msgid "customer payments"
+msgstr "платежі клієнтів"
+
+msgid "supplier"
+msgstr "постачальник"
+
+msgid "purchase"
+msgstr "закупівля"
+
+msgid "supplier payment"
+msgstr "оплата постачальнику"
+
+msgid "supplier payments"
+msgstr "оплати постачальникам"
+
+msgid "New"
+msgstr "Новий"
+
+msgid "Awaiting payment"
+msgstr "Очікує оплати"
+
+msgid "Paid"
+msgstr "Оплачено"
+
+msgid "Confirmed"
+msgstr "Підтверджено"
+
+msgid "Assembled"
+msgstr "Зібрано"
+
+msgid "Shipped"
+msgstr "Відвантажено"
+
+msgid "Completed"
+msgstr "Виконано"
+
+msgid "Cancelled"
+msgstr "Скасовано"
+
+msgid "ordered at"
+msgstr "дата замовлення"
+
+msgid "status"
+msgstr "статус"
+
+msgid "delivery method"
+msgstr "спосіб доставки"
+
+msgid "delivery cost"
+msgstr "вартість доставки"
+
+msgid "waybill number"
+msgstr "номер ТТН"
+
+msgid "total"
+msgstr "сума"
+
+msgid "cancellation reason"
+msgstr "причина скасування"
+
+msgid "orders"
+msgstr "замовлення"
+
+#, python-format
+msgid "%(number)s of %(date)s"
+msgstr "%(number)s від %(date)s"
+
+msgid "part"
+msgstr "деталь"
+
+msgid "quantity"
+msgstr "кількість"
+
+msgid "sale price"
+msgstr "ціна продажу"
+
+msgid "unit cost"
+msgstr "собівартість"
+
+msgid "order item"
+msgstr "позиція замовлення"
+
+msgid "order items"
+msgstr "позиції замовлення"
+
+msgid "Requested"
+msgstr "Заявка"
+
+msgid "Approved"
+msgstr "Погоджено"
+
+msgid "Rejected"
+msgstr "Відхилено"
+
+msgid "Received at warehouse"
+msgstr "Прийнято на склад"
+
+msgid "Refunded"
+msgstr "Кошти повернено"
+
+msgid "return date"
+msgstr "дата повернення"
+
+msgid "reason"
+msgstr "причина"
+
+msgid "refund amount"
+msgstr "сума повернення"
+
+msgid "defective"
+msgstr "брак"
+
+msgid "customer return"
+msgstr "повернення від клієнта"
+
+msgid "customer returns"
+msgstr "повернення від клієнтів"
+
+msgid "discount, %"
+msgstr "знижка, %"
+
+msgid "price groups"
+msgstr "групи цін"
+
+msgid "price"
+msgstr "ціна"
+
+msgid "wholesale price"
+msgstr "оптова ціна"
+
+msgid "wholesale prices"
+msgstr "оптові ціни"
+
+msgid "address"
+msgstr "адреса"
+
+msgid "suppliers"
+msgstr "постачальники"
+
+msgid "purchase price"
+msgstr "закупівельна ціна"
+
+msgid "supplier offer"
+msgstr "пропозиція постачальника"
+
+msgid "supplier offers"
+msgstr "пропозиції постачальників"
+
+msgid "Draft"
+msgstr "Чернетка"
+
+msgid "Placed"
+msgstr "Оформлено"
+
+msgid "Partially received"
+msgstr "Частково отримано"
+
+msgid "Received"
+msgstr "Отримано"
+
+msgid "purchase date"
+msgstr "дата закупівлі"
+
+msgid "created by"
+msgstr "створив"
+
+msgid "purchases"
+msgstr "закупівлі"
+
+msgid "quantity ordered"
+msgstr "замовлено"
+
+msgid "quantity received"
+msgstr "отримано"
+
+msgid "purchase item"
+msgstr "позиція закупівлі"
+
+msgid "purchase items"
+msgstr "позиції закупівлі"
+
+msgid "Refund received"
+msgstr "Кошти отримано"
+
+msgid "supplier return"
+msgstr "повернення постачальнику"
+
+msgid "supplier returns"
+msgstr "повернення постачальникам"
 
 msgid "Auto parts for individuals and companies. Register to place orders and track them in your personal cabinet."
 msgstr "Автозапчастини для приватних клієнтів і компаній. Зареєструйтеся, щоб оформлювати замовлення та відстежувати їх в особистому кабінеті."
@@ -225,3 +506,45 @@ msgstr "Введіть e-mail, і ми надішлемо посилання д�
 
 msgid "Send link"
 msgstr "Надіслати посилання"
+
+msgid "Below minimum"
+msgstr "Нижче мінімуму"
+
+msgid "minimum quantity"
+msgstr "мінімальний залишок"
+
+msgid "average cost"
+msgstr "середня собівартість"
+
+msgid "stock"
+msgstr "залишок на складі"
+
+msgid "Receipt"
+msgstr "Приймання"
+
+msgid "Shipment"
+msgstr "Відвантаження"
+
+msgid "Customer return"
+msgstr "Повернення від клієнта"
+
+msgid "Supplier return"
+msgstr "Повернення постачальнику"
+
+msgid "Adjustment"
+msgstr "Коригування"
+
+msgid "movement type"
+msgstr "тип руху"
+
+msgid "moved at"
+msgstr "час руху"
+
+msgid "performed by"
+msgstr "виконав"
+
+msgid "stock movement"
+msgstr "рух товару"
+
+msgid "stock movements"
+msgstr "рух товарів"

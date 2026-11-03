@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils.translation import gettext_lazy as _
 from unfold.admin import ModelAdmin
 
 from .models import Stock, StockMovement
@@ -11,7 +12,7 @@ class StockAdmin(ModelAdmin):
     search_fields = ('part__sku', 'part__name')
     autocomplete_fields = ('part',)
 
-    @admin.display(boolean=True, description='Below minimum')
+    @admin.display(boolean=True, description=_('Below minimum'))
     def is_below_minimum(self, obj):
         return obj.is_below_minimum
 
