@@ -8,7 +8,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
 from core.choices import ReturnReason
-from core.models import TimeStampedModel, money_field
+from core.models import StatusTransitionMixin, TimeStampedModel, money_field
 
 edrpou_validator = RegexValidator(r'^\d{8}$', _('The EDRPOU code must contain 8 digits.'))
 
@@ -52,7 +52,7 @@ class SupplierOffer(models.Model):
         return f'{self.supplier}: {self.part} — {self.purchase_price}'
 
 
-class Purchase(TimeStampedModel):
+class Purchase(StatusTransitionMixin, TimeStampedModel):
     NUMBER_PREFIX = 'ЗК'
 
     class Status(models.TextChoices):
@@ -61,6 +61,12 @@ class Purchase(TimeStampedModel):
         PARTIALLY_RECEIVED = 'partially_received', _('Partially received')
         RECEIVED = 'received', _('Received')
         CANCELLED = 'cancelled', _('Cancelled')
+
+    STATUS_TRANSITIONS = {
+        Status.DRAFT: {Status.PLACED, Status.CANCELLED},
+        Status.PLACED: {Status.PARTIALLY_RECEIVED, Status.RECEIVED, Status.CANCELLED},
+        Status.PARTIALLY_RECEIVED: {Status.RECEIVED},
+    }
 
     supplier = models.ForeignKey(
         Supplier, on_delete=models.PROTECT, related_name='purchases', verbose_name=_('supplier')
@@ -123,11 +129,16 @@ class PurchaseItem(models.Model):
         return f'{self.part} × {self.quantity_ordered}'
 
 
-class SupplierReturn(TimeStampedModel):
+class SupplierReturn(StatusTransitionMixin, TimeStampedModel):
     class Status(models.TextChoices):
         PLACED = 'placed', _('Placed')
         SHIPPED = 'shipped', _('Shipped')
         REFUNDED = 'refunded', _('Refund received')
+
+    STATUS_TRANSITIONS = {
+        Status.PLACED: {Status.SHIPPED},
+        Status.SHIPPED: {Status.REFUNDED},
+    }
 
     purchase_item = models.ForeignKey(
         PurchaseItem, on_delete=models.PROTECT, related_name='supplier_returns', verbose_name=_('purchase item')

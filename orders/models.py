@@ -5,10 +5,10 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
 
 from core.choices import DeliveryMethod, PaymentMethod, ReturnReason
-from core.models import TimeStampedModel, money_field
+from core.models import StatusTransitionMixin, TimeStampedModel, money_field
 
 
-class Order(TimeStampedModel):
+class Order(StatusTransitionMixin, TimeStampedModel):
     NUMBER_PREFIX = 'З'
 
     class Status(models.TextChoices):
@@ -20,6 +20,15 @@ class Order(TimeStampedModel):
         SHIPPED = 'shipped', _('Shipped')
         COMPLETED = 'completed', _('Completed')
         CANCELLED = 'cancelled', _('Cancelled')
+
+    STATUS_TRANSITIONS = {
+        Status.NEW: {Status.AWAITING_PAYMENT, Status.CONFIRMED, Status.CANCELLED},
+        Status.AWAITING_PAYMENT: {Status.PAID, Status.CANCELLED},
+        Status.PAID: {Status.CONFIRMED, Status.CANCELLED},
+        Status.CONFIRMED: {Status.ASSEMBLED, Status.CANCELLED},
+        Status.ASSEMBLED: {Status.SHIPPED, Status.CANCELLED},
+        Status.SHIPPED: {Status.COMPLETED},
+    }
 
     customer = models.ForeignKey(
         'customers.Customer', on_delete=models.PROTECT, related_name='orders', verbose_name=_('customer')
@@ -85,13 +94,19 @@ class OrderItem(models.Model):
         return self.sale_price * self.quantity
 
 
-class CustomerReturn(TimeStampedModel):
+class CustomerReturn(StatusTransitionMixin, TimeStampedModel):
     class Status(models.TextChoices):
         REQUESTED = 'requested', _('Requested')
         APPROVED = 'approved', _('Approved')
         REJECTED = 'rejected', _('Rejected')
         RECEIVED = 'received', _('Received at warehouse')
         REFUNDED = 'refunded', _('Refunded')
+
+    STATUS_TRANSITIONS = {
+        Status.REQUESTED: {Status.APPROVED, Status.REJECTED},
+        Status.APPROVED: {Status.RECEIVED},
+        Status.RECEIVED: {Status.REFUNDED},
+    }
 
     order_item = models.ForeignKey(
         OrderItem, on_delete=models.PROTECT, related_name='returns', verbose_name=_('order item')

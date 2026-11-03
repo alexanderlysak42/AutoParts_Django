@@ -12,3 +12,10 @@ class TimeStampedModel(models.Model):
 
     class Meta:
         abstract = True
+
+
+class StatusTransitionMixin:
+    STATUS_TRANSITIONS = {}
+
+    def can_change_to(self, status):
+        return status in self.STATUS_TRANSITIONS.get(self.status, ())
