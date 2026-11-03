@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-03 05:16+0200\n"
+"POT-Creation-Date: 2026-11-03 05:28+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -74,6 +74,7 @@ msgstr "розничная цена"
 msgid "note"
 msgstr "примечание"
 
+msgctxt "part"
 msgid "active"
 msgstr "активна"
 
@@ -350,6 +351,10 @@ msgstr "оптовые цены"
 
 msgid "address"
 msgstr "адрес"
+
+msgctxt "supplier"
+msgid "active"
+msgstr "активен"
 
 msgid "suppliers"
 msgstr "поставщики"

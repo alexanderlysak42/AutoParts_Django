@@ -1,6 +1,7 @@
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from core.models import money_field
 
@@ -12,7 +13,7 @@ class Part(models.Model):
     manufacturer = models.CharField(_('manufacturer'), max_length=100, db_index=True)
     retail_price = money_field(_('retail price'))
     note = models.TextField(_('note'), blank=True)
-    is_active = models.BooleanField(_('active'), default=True)
+    is_active = models.BooleanField(pgettext_lazy('part', 'active'), default=True)
 
     class Meta:
         verbose_name = _('Part')

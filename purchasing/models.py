@@ -5,6 +5,7 @@ from django.db.models import F, Q
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from core.choices import ReturnReason
 from core.models import TimeStampedModel, money_field
@@ -17,7 +18,7 @@ class Supplier(models.Model):
     address = models.TextField(_('address'), blank=True)
     phone = models.CharField(_('phone'), max_length=20, blank=True)
     edrpou = models.CharField(_('EDRPOU'), max_length=8, unique=True, validators=[edrpou_validator])
-    is_active = models.BooleanField(_('active'), default=True)
+    is_active = models.BooleanField(pgettext_lazy('supplier', 'active'), default=True)
 
     class Meta:
         verbose_name = _('supplier')
