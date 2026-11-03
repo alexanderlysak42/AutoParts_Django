@@ -1,7 +1,7 @@
 from django.contrib import admin
-from unfold.admin import ModelAdmin
 
 from catalog.models import Part
+from core.admin import ModelAdmin
 
 
 @admin.register(Part)

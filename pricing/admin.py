@@ -1,5 +1,7 @@
 from django.contrib import admin
-from unfold.admin import ModelAdmin, TabularInline
+from unfold.admin import TabularInline
+
+from core.admin import ModelAdmin
 
 from .models import PriceGroup, WholesalePrice
 

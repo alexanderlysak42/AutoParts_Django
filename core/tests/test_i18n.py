@@ -55,3 +55,20 @@ def test_navbar_has_language_switcher(client):
     for code, name in (('en', 'English'), ('uk', 'Українська'), ('ru', 'Русский')):
         assert f'value="{code}"' in html
         assert name in html
+
+
+def test_admin_has_language_switcher(admin_client):
+    html = admin_client.get(reverse('admin:index')).content.decode()
+
+    assert f'action="{reverse("set_language")}"' in html
+    for code in ('en', 'uk', 'ru'):
+        assert f'name="language" type="hidden" value="{code}"' in html
+
+
+def test_admin_switch_language(admin_client):
+    response = admin_client.post(reverse('set_language'), {'language': 'uk', 'next': reverse('admin:index')})
+
+    assert response.url == reverse('admin:index')
+    html = admin_client.get(reverse('admin:index')).content.decode()
+    assert '<html lang="uk"' in html
+    assert 'Постачальники' in html

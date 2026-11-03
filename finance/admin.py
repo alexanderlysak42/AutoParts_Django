@@ -1,5 +1,6 @@
 from django.contrib import admin
-from unfold.admin import ModelAdmin
+
+from core.admin import ModelAdmin
 
 from .models import CustomerPayment, SupplierPayment
 
