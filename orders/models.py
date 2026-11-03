@@ -1,0 +1,116 @@
+from django.db import models
+from django.db.models import Q
+from django.utils import timezone
+from django.utils.formats import date_format
+from django.utils.translation import gettext_lazy as _
+
+from core.choices import DeliveryMethod, PaymentMethod, ReturnReason
+from core.models import TimeStampedModel, money_field
+
+
+class Order(TimeStampedModel):
+    NUMBER_PREFIX = 'З'
+
+    class Status(models.TextChoices):
+        NEW = 'new', _('New')
+        AWAITING_PAYMENT = 'awaiting_payment', _('Awaiting payment')
+        PAID = 'paid', _('Paid')
+        CONFIRMED = 'confirmed', _('Confirmed')
+        ASSEMBLED = 'assembled', _('Assembled')
+        SHIPPED = 'shipped', _('Shipped')
+        COMPLETED = 'completed', _('Completed')
+        CANCELLED = 'cancelled', _('Cancelled')
+
+    customer = models.ForeignKey(
+        'customers.Customer', on_delete=models.PROTECT, related_name='orders', verbose_name=_('customer')
+    )
+    ordered_at = models.DateTimeField(_('ordered at'), default=timezone.now, db_index=True)
+    status = models.CharField(_('status'), max_length=20, choices=Status, default=Status.NEW, db_index=True)
+    payment_method = models.CharField(_('payment method'), max_length=20, choices=PaymentMethod)
+    delivery_method = models.CharField(_('delivery method'), max_length=20, choices=DeliveryMethod)
+    delivery_address = models.TextField(_('delivery address'), blank=True)
+    delivery_cost = money_field(_('delivery cost'), default=0)
+    waybill_number = models.CharField(_('waybill number'), max_length=50, blank=True)
+    total = money_field(_('total'), default=0)
+    cancel_reason = models.TextField(_('cancellation reason'), blank=True)
+
+    class Meta:
+        verbose_name = _('order')
+        verbose_name_plural = _('orders')
+        ordering = ['-ordered_at', '-id']
+        indexes = [
+            models.Index(fields=['customer', '-ordered_at'], name='orders_order_customer_date_idx'),
+        ]
+        constraints = [
+            models.CheckConstraint(condition=Q(delivery_cost__gte=0), name='orders_order_delivery_cost_gte_0'),
+            models.CheckConstraint(condition=Q(total__gte=0), name='orders_order_total_gte_0'),
+        ]
+
+    def __str__(self):
+        return _('%(number)s of %(date)s') % {
+            'number': self.number,
+            'date': date_format(timezone.localtime(self.ordered_at), 'SHORT_DATE_FORMAT'),
+        }
+
+    @property
+    def number(self):
+        return f'{self.NUMBER_PREFIX}-{self.pk:06d}' if self.pk else ''
+
+
+class OrderItem(models.Model):
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items', verbose_name=_('order'))
+    part = models.ForeignKey(
+        'catalog.Part', on_delete=models.PROTECT, related_name='order_items', verbose_name=_('part')
+    )
+    quantity = models.PositiveIntegerField(_('quantity'))
+    sale_price = money_field(_('sale price'))
+    unit_cost = money_field(_('unit cost'), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _('order item')
+        verbose_name_plural = _('order items')
+        ordering = ['id']
+        constraints = [
+            models.UniqueConstraint(fields=['order', 'part'], name='orders_orderitem_order_part_unique'),
+            models.CheckConstraint(condition=Q(quantity__gt=0), name='orders_orderitem_quantity_gt_0'),
+            models.CheckConstraint(condition=Q(sale_price__gte=0), name='orders_orderitem_sale_price_gte_0'),
+            models.CheckConstraint(condition=Q(unit_cost__gte=0), name='orders_orderitem_unit_cost_gte_0'),
+        ]
+
+    def __str__(self):
+        return f'{self.part} × {self.quantity}'
+
+    @property
+    def line_total(self):
+        return self.sale_price * self.quantity
+
+
+class CustomerReturn(TimeStampedModel):
+    class Status(models.TextChoices):
+        REQUESTED = 'requested', _('Requested')
+        APPROVED = 'approved', _('Approved')
+        REJECTED = 'rejected', _('Rejected')
+        RECEIVED = 'received', _('Received at warehouse')
+        REFUNDED = 'refunded', _('Refunded')
+
+    order_item = models.ForeignKey(
+        OrderItem, on_delete=models.PROTECT, related_name='returns', verbose_name=_('order item')
+    )
+    quantity = models.PositiveIntegerField(_('quantity'))
+    return_date = models.DateField(_('return date'), default=timezone.localdate)
+    reason = models.CharField(_('reason'), max_length=20, choices=ReturnReason)
+    refund_amount = money_field(_('refund amount'))
+    status = models.CharField(_('status'), max_length=20, choices=Status, default=Status.REQUESTED)
+    is_defective = models.BooleanField(_('defective'), default=False)
+
+    class Meta:
+        verbose_name = _('customer return')
+        verbose_name_plural = _('customer returns')
+        ordering = ['-return_date', '-id']
+        constraints = [
+            models.CheckConstraint(condition=Q(quantity__gt=0), name='orders_customerreturn_quantity_gt_0'),
+            models.CheckConstraint(condition=Q(refund_amount__gte=0), name='orders_customerreturn_refund_gte_0'),
+        ]
+
+    def __str__(self):
+        return f'{self.order_item.order.number}: {self.order_item.part} × {self.quantity}'
