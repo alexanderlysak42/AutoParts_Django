@@ -39,6 +39,14 @@
             </form>
 
             <ul class="navbar-nav align-items-md-center">
+                {% if not user.is_staff %}
+                    <li class="nav-item">
+                        <a class="nav-link{% if request.resolver_match.url_name == 'cart' %} active{% endif %}" href="{% url 'orders:cart' %}">
+                            {% translate "Cart" %}
+                            {% with count=cart_count %}{% if count %}<span class="badge rounded-pill text-bg-primary">{{ count }}</span>{% endif %}{% endwith %}
+                        </a>
+                    </li>
+                {% endif %}
                 {% if user.is_authenticated %}
                     <li class="nav-item">
                         <span class="navbar-text me-md-3">{{ user.email }}</span>

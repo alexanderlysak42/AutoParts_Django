@@ -124,8 +124,14 @@ class DocumentAdmin(ModelAdmin):
                 continue
             obj.status = status
             obj.save(update_fields=['status', 'updated_at'])
-            self.log_change(request, obj, [{'changed': {'fields': ['status']}}])
+            self.log_status_change(request, obj)
             changed += 1
+        self.report_status_change(request, changed, skipped)
+
+    def log_status_change(self, request, obj):
+        self.log_change(request, obj, [{'changed': {'fields': ['status']}}])
+
+    def report_status_change(self, request, changed, skipped):
         if changed:
             self.message_user(
                 request,

@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+from decimal import Decimal
 from pathlib import Path
 
 from django.utils.translation import gettext_lazy as _
@@ -75,6 +76,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'orders.context_processors.cart',
             ],
         },
     },
@@ -147,6 +149,10 @@ STATIC_URL = 'static/'
 PRICE_IMPORT_MAX_SIZE = 5 * 1024 * 1024
 
 PRICE_IMPORT_MAX_ROWS = 10000
+
+DELIVERY_COST = Decimal('150.00')
+
+FREE_DELIVERY_FROM = Decimal('3000.00')
 
 
 UNFOLD = {

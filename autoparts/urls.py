@@ -23,6 +23,7 @@ urlpatterns = [
     path('i18n/', include('django.conf.urls.i18n')),
     path('', include('core.urls')),
     path('catalog/', include('catalog.urls')),
+    path('', include('orders.urls')),
     path('', include('customers.urls')),
     path('accounts/', include('accounts.urls')),
 ]

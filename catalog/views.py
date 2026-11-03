@@ -1,3 +1,4 @@
+from django.db.models import F
 from django.http import HttpResponsePermanentRedirect
 from django.urls import reverse
 from django.views.generic import DetailView, ListView
@@ -35,7 +36,7 @@ class PartListView(CustomerPriceMixin, ListView):
         if data.get('manufacturer'):
             queryset = queryset.filter(manufacturer__in=data['manufacturer'])
         if data.get('in_stock'):
-            queryset = queryset.filter(stock__quantity__gt=0)
+            queryset = queryset.filter(stock__quantity__gt=F('stock__reserved'))
         queryset = annotate_sale_price(queryset, self.get_customer())
         sort = data.get('sort') or ('' if query else 'name')
         if sort:

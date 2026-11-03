@@ -28,8 +28,15 @@
             <div class="card-body">
                 {% include 'catalog/includes/price.html' with size='fs-3' %}
                 <div class="my-3">{% include 'catalog/includes/availability.html' %}</div>
-                <button class="btn btn-primary w-100" type="button" disabled>{% translate "Add to cart" %}</button>
-                <p class="small text-muted mt-2 mb-0">{% translate "Online ordering will be available soon." %}</p>
+                {% if not user.is_staff %}
+                    <form method="post" action="{% url 'orders:cart_add' part.pk %}" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <input type="number" name="quantity" value="1" min="1" max="999" class="form-control" style="max-width: 6rem;"
+                               aria-label="{% translate "Quantity" %}">
+                        <button class="btn btn-primary flex-grow-1" type="submit">{% translate "Add to cart" %}</button>
+                    </form>
+                {% endif %}
             </div>
         </div>
     </div>

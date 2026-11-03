@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -8,6 +8,7 @@ from django.utils.translation import gettext_lazy as _
 class Stock(models.Model):
     part = models.OneToOneField('catalog.Part', on_delete=models.PROTECT, related_name='stock', verbose_name=_('part'))
     quantity = models.PositiveIntegerField(_('quantity'), default=0)
+    reserved = models.PositiveIntegerField(_('reserved'), default=0)
     min_quantity = models.PositiveIntegerField(_('minimum quantity'), default=0)
     average_cost = models.DecimalField(_('average cost'), max_digits=14, decimal_places=4, default=0)
 
@@ -17,10 +18,17 @@ class Stock(models.Model):
         ordering = ['part__name']
         constraints = [
             models.CheckConstraint(condition=Q(average_cost__gte=0), name='warehouse_stock_average_cost_gte_0'),
+            models.CheckConstraint(
+                condition=Q(reserved__lte=F('quantity')), name='warehouse_stock_reserved_lte_quantity'
+            ),
         ]
 
     def __str__(self):
         return f'{self.part}: {self.quantity}'
+
+    @property
+    def available(self):
+        return self.quantity - self.reserved
 
     @property
     def is_below_minimum(self):

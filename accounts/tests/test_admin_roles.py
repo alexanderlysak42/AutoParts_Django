@@ -85,7 +85,8 @@ def test_role_sees_only_own_models(client, role):
     ('role', 'url', 'status'),
     [
         (roles.SALES_MANAGER, 'admin:purchasing_supplier_changelist', 403),
-        (roles.SALES_MANAGER, 'admin:orders_order_add', 200),
+        (roles.SALES_MANAGER, 'admin:orders_order_add', 403),
+        (roles.SALES_MANAGER, 'admin:orders_order_changelist', 200),
         (roles.PURCHASING_MANAGER, 'admin:orders_order_changelist', 403),
         (roles.PURCHASING_MANAGER, 'admin:purchasing_supplier_add', 200),
         (roles.PURCHASING_MANAGER, 'admin:purchasing_supplieroffer_add', 200),

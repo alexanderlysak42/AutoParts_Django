@@ -68,7 +68,12 @@
                                     </h2>
                                     <div class="mt-auto pt-2">
                                         {% include 'catalog/includes/price.html' %}
-                                        <div class="mt-1">{% include 'catalog/includes/availability.html' %}</div>
+                                        <div class="mt-1 d-flex align-items-center justify-content-between gap-2">
+                                            <div>{% include 'catalog/includes/availability.html' %}</div>
+                                            {% if not user.is_staff %}
+                                                <button type="submit" form="add-{{ part.pk }}" class="btn btn-sm btn-outline-primary position-relative z-2">{% translate "Add to cart" %}</button>
+                                            {% endif %}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -106,6 +111,12 @@
         </div>
     </div>
 </form>
+{% for part in parts %}
+    <form id="add-{{ part.pk }}" method="post" action="{% url 'orders:cart_add' part.pk %}" class="d-none">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    </form>
+{% endfor %}
 {% endblock %}
 
 {% block scripts %}

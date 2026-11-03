@@ -38,7 +38,7 @@ class SupplierOfferInline(TabularInline):
 
 class StockInline(ReadOnlyTabularInline):
     model = Stock
-    fields = ('quantity', 'min_quantity', 'average_cost')
+    fields = ('quantity', 'reserved', 'min_quantity', 'average_cost')
     readonly_fields = fields
 
 

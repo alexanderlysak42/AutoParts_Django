@@ -1,34 +1,22 @@
 from django.contrib import admin
+from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
+from django.template.response import TemplateResponse
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
-from unfold.admin import TabularInline
 
 from core.admin import DocumentAdmin, ReadOnlyTabularInline
 from finance.models import CustomerPayment
-from pricing.services import get_sale_price
 
+from .forms import CancelOrderForm
 from .models import CustomerReturn, Order, OrderItem
+from .services import StatusChangeError, change_order_status
 
 
-class OrderItemInline(TabularInline):
+class OrderItemInline(ReadOnlyTabularInline):
     model = OrderItem
-    extra = 0
-    autocomplete_fields = ('part',)
+    show_change_link = False
     fields = ('part', 'quantity', 'sale_price', 'unit_cost', 'line_total')
-    readonly_fields = ('sale_price', 'unit_cost', 'line_total')
-
-    def is_editable(self, obj):
-        return obj is None or obj.status == Order.Status.NEW
-
-    def get_readonly_fields(self, request, obj=None):
-        if self.is_editable(obj):
-            return self.readonly_fields
-        return self.fields
-
-    def has_add_permission(self, request, obj=None):
-        return self.is_editable(obj) and super().has_add_permission(request, obj)
-
-    def has_delete_permission(self, request, obj=None):
-        return self.is_editable(obj) and super().has_delete_permission(request, obj)
+    readonly_fields = fields
 
     @admin.display(description=_('line total'))
     def line_total(self, obj):
@@ -49,32 +37,44 @@ class OrderAdmin(DocumentAdmin):
     date_hierarchy = 'ordered_at'
     search_fields = ('customer__company_name', 'customer__user__email', 'customer__user__last_name', 'waybill_number')
     autocomplete_fields = ('customer',)
-    readonly_fields = ('status', 'total', 'created_at', 'updated_at')
+    readonly_fields = ('customer', 'status', 'payment_method', 'delivery_cost', 'total', 'created_at', 'updated_at')
     inlines = (OrderItemInline, CustomerPaymentInline)
     actions = ('mark_confirmed', 'mark_cancelled')
 
-    def save_formset(self, request, form, formset, change):
-        if formset.model is OrderItem:
-            customer = form.instance.customer
-            for item_form in formset.forms:
-                if not item_form.has_changed() or item_form.cleaned_data.get('DELETE'):
-                    continue
-                item = item_form.instance
-                if item.sale_price is None or 'part' in item_form.changed_data:
-                    item.sale_price = get_sale_price(item.part, customer)
-        super().save_formset(request, form, formset, change)
+    def has_add_permission(self, request):
+        return False
 
-    def save_related(self, request, form, formsets, change):
-        super().save_related(request, form, formsets, change)
-        form.instance.recalculate_total()
+    def apply_status(self, request, queryset, status, reason=''):
+        changed = skipped = 0
+        for order in queryset:
+            try:
+                order = change_order_status(order, status, reason)
+            except StatusChangeError:
+                skipped += 1
+                continue
+            self.log_status_change(request, order)
+            changed += 1
+        self.report_status_change(request, changed, skipped)
 
     @admin.action(description=_('Confirm selected orders'), permissions=['change'])
     def mark_confirmed(self, request, queryset):
-        self.change_status(request, queryset, Order.Status.CONFIRMED)
+        self.apply_status(request, queryset, Order.Status.CONFIRMED)
 
     @admin.action(description=_('Cancel selected orders'), permissions=['change'])
     def mark_cancelled(self, request, queryset):
-        self.change_status(request, queryset, Order.Status.CANCELLED)
+        form = CancelOrderForm(request.POST if 'apply' in request.POST else None)
+        if form.is_bound and form.is_valid():
+            self.apply_status(request, queryset, Order.Status.CANCELLED, form.cleaned_data['reason'])
+            return None
+        context = {
+            **self.admin_site.each_context(request),
+            'opts': self.opts,
+            'title': gettext('Cancel orders'),
+            'orders': queryset,
+            'form': form,
+            'action_checkbox_name': ACTION_CHECKBOX_NAME,
+        }
+        return TemplateResponse(request, 'admin/orders/order/cancel.html', context)
 
 
 @admin.register(CustomerReturn)

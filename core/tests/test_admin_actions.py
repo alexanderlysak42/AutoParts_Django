@@ -73,48 +73,43 @@ def test_make_inactive(admin_client, parts):
     assert list(Part.objects.order_by('sku').values_list('is_active', flat=True)) == [False, False, True]
 
 
-def test_change_status_skips_not_allowed(admin_client, customer):
+def test_cancel_action_asks_reason_and_skips_not_allowed(admin_client, customer):
     new = Order.objects.create(customer=customer, payment_method='online', delivery_method='pickup')
     completed = Order.objects.create(
         customer=customer, payment_method='online', delivery_method='pickup', status=Order.Status.COMPLETED
     )
+    url = 'admin:orders_order_changelist'
 
-    response = run_action(admin_client, 'admin:orders_order_changelist', 'mark_cancelled', [new, completed])
+    form_page = run_action(admin_client, url, 'mark_cancelled', [new, completed])
+    response = admin_client.post(
+        reverse(url),
+        {
+            'action': 'mark_cancelled',
+            ACTION_CHECKBOX_NAME: [new.pk, completed.pk],
+            'apply': '1',
+            'reason': 'Customer changed their mind',
+        },
+    )
 
+    assert form_page.status_code == 200
+    assert 'reason' in form_page.context['form'].fields
     new.refresh_from_db()
     completed.refresh_from_db()
-    assert new.status == Order.Status.CANCELLED
+    assert (new.status, new.cancel_reason) == (Order.Status.CANCELLED, 'Customer changed their mind')
     assert completed.status == Order.Status.COMPLETED
     messages = [str(message) for message in response.wsgi_request._messages]
     assert any('1 record skipped' in message for message in messages)
 
 
-def test_order_items_get_price_and_total(admin_client, customer, parts):
-    data = {
-        'customer': customer.pk,
-        'ordered_at_0': '2026-11-03',
-        'ordered_at_1': '10:00',
-        'payment_method': 'online',
-        'delivery_method': 'courier',
-        'delivery_address': 'Kyiv',
-        'delivery_cost': '50.00',
-        'waybill_number': '',
-        'cancel_reason': '',
-        **inline_management('items', total=1),
-        'items-0-part': parts[0].pk,
-        'items-0-quantity': '2',
-        'items-0-sale_price': '1.00',
-        **inline_management('payments'),
-    }
+def test_order_cannot_be_added_in_admin(admin_client, customer, parts):
+    order = Order.objects.create(customer=customer, payment_method='online', delivery_method='pickup')
+    OrderItem.objects.create(order=order, part=parts[0], quantity=1, sale_price='10')
 
-    response = admin_client.post(reverse('admin:orders_order_add'), data)
-
-    assert response.status_code == 302, response.context['adminform'].form.errors
-    order = Order.objects.get()
-    item = OrderItem.objects.get()
-    assert item.sale_price == Decimal('90.45')
-    assert order.total == Decimal('230.90')
-    assert order.status == Order.Status.NEW
+    assert admin_client.get(reverse('admin:orders_order_add')).status_code == 403
+    response = admin_client.get(reverse('admin:orders_order_change', args=[order.pk]))
+    formset = next(f for f in response.context['inline_admin_formsets'] if f.formset.prefix == 'items')
+    assert not formset.has_add_permission
+    assert not formset.has_change_permission
 
 
 def test_purchase_sets_author_and_total(admin_client, admin_user, supplier, parts):

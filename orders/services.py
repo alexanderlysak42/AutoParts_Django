@@ -1,0 +1,132 @@
+from decimal import Decimal
+
+from django.conf import settings
+from django.db import transaction
+from django.utils.translation import gettext as _
+
+from catalog.models import Part
+from core.choices import DeliveryMethod, PaymentMethod
+from customers.models import Customer
+from finance.services import get_free_credit
+from pricing.services import annotate_sale_price
+from warehouse.services import lock_stock, release, reserve
+
+from .models import CartItem, Order, OrderItem
+
+
+class CheckoutError(Exception):
+    def __init__(self, messages):
+        super().__init__(messages)
+        self.messages = messages
+
+
+class StatusChangeError(Exception):
+    pass
+
+
+def can_use_deferred_payment(customer):
+    return customer.type == Customer.Type.COMPANY and customer.credit_limit > 0
+
+
+def get_delivery_cost(delivery_method, items_total):
+    if delivery_method != DeliveryMethod.COURIER or items_total >= settings.FREE_DELIVERY_FROM:
+        return Decimal('0.00')
+    return settings.DELIVERY_COST
+
+
+def format_money(value):
+    return f'{value:.2f}'
+
+
+def place_order(customer, items, *, payment_method, delivery_method, contact_phone, delivery_address='', comment=''):
+    if not items:
+        raise CheckoutError([_('Your cart is empty.')])
+    if payment_method == PaymentMethod.DEFERRED and not can_use_deferred_payment(customer):
+        raise CheckoutError([_('Deferred payment is not available for your account.')])
+    if delivery_method == DeliveryMethod.COURIER and not delivery_address.strip():
+        raise CheckoutError([_('Enter a delivery address.')])
+
+    with transaction.atomic():
+        stocks = lock_stock(items)
+        parts = {part.pk: part for part in annotate_sale_price(Part.objects.filter(pk__in=items), customer)}
+        errors = []
+        for part_id, quantity in sorted(items.items()):
+            part = parts.get(part_id)
+            if part is None or not part.is_active:
+                errors.append(_('Part #%(id)d is no longer sold.') % {'id': part_id})
+                continue
+            stock = stocks.get(part_id)
+            available = stock.available if stock else 0
+            if quantity > available:
+                errors.append(
+                    _('%(name)s (%(sku)s): only %(available)d pcs. available.')
+                    % {'name': part.name, 'sku': part.sku, 'available': available}
+                )
+        if errors:
+            raise CheckoutError(errors)
+
+        items_total = sum((parts[part_id].sale_price * quantity for part_id, quantity in items.items()), Decimal('0'))
+        delivery_cost = get_delivery_cost(delivery_method, items_total)
+        total = items_total + delivery_cost
+
+        if payment_method == PaymentMethod.DEFERRED:
+            locked_customer = Customer.objects.select_for_update().get(pk=customer.pk)
+            free_credit = get_free_credit(locked_customer)
+            if total > free_credit:
+                raise CheckoutError(
+                    [
+                        _('The order total %(total)s UAH exceeds your free credit limit %(free)s UAH.')
+                        % {'total': format_money(total), 'free': format_money(free_credit)}
+                    ]
+                )
+
+        order = Order.objects.create(
+            customer=customer,
+            status=Order.Status.NEW,
+            payment_method=payment_method,
+            delivery_method=delivery_method,
+            delivery_address=delivery_address.strip() if delivery_method == DeliveryMethod.COURIER else '',
+            delivery_cost=delivery_cost,
+            contact_phone=contact_phone,
+            comment=comment.strip(),
+            total=total,
+        )
+        OrderItem.objects.bulk_create(
+            OrderItem(order=order, part_id=part_id, quantity=quantity, sale_price=parts[part_id].sale_price)
+            for part_id, quantity in sorted(items.items())
+        )
+        reserve(items)
+        if not customer.phone:
+            Customer.objects.filter(pk=customer.pk).update(phone=contact_phone)
+        if delivery_method == DeliveryMethod.COURIER and not customer.delivery_address:
+            Customer.objects.filter(pk=customer.pk).update(delivery_address=delivery_address.strip())
+        CartItem.objects.filter(cart__customer=customer).delete()
+    return order
+
+
+def change_order_status(order, status, reason=''):
+    with transaction.atomic():
+        order = Order.objects.select_for_update().get(pk=order.pk)
+        if not order.can_change_to(status):
+            raise StatusChangeError(
+                _('The order %(number)s cannot be changed from “%(current)s” to “%(new)s”.')
+                % {
+                    'number': order.number,
+                    'current': order.get_status_display(),
+                    'new': Order.Status(status).label,
+                }
+            )
+        update_fields = ['status', 'updated_at']
+        if status == Order.Status.CANCELLED:
+            reason = reason.strip()
+            if not reason:
+                raise StatusChangeError(_('Enter a cancellation reason.'))
+            order.cancel_reason = reason
+            update_fields.append('cancel_reason')
+            quantities = {}
+            for item in order.items.all():
+                quantities[item.part_id] = quantities.get(item.part_id, 0) + item.quantity
+            release(quantities)
+        order.status = status
+        order.save(update_fields=update_fields)
+    return order

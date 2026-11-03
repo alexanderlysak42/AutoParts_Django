@@ -41,6 +41,8 @@ class Order(StatusTransitionMixin, TimeStampedModel):
     delivery_cost = money_field(_('delivery cost'), default=0)
     waybill_number = models.CharField(_('waybill number'), max_length=50, blank=True)
     total = money_field(_('total'), default=0)
+    contact_phone = models.CharField(_('contact phone'), max_length=20, blank=True)
+    comment = models.TextField(_('comment'), blank=True)
     cancel_reason = models.TextField(_('cancellation reason'), blank=True)
 
     class Meta:
@@ -138,3 +140,36 @@ class CustomerReturn(StatusTransitionMixin, TimeStampedModel):
 
     def __str__(self):
         return f'{self.order_item.order.number}: {self.order_item.part} × {self.quantity}'
+
+
+class Cart(TimeStampedModel):
+    MAX_QUANTITY = 999
+
+    customer = models.OneToOneField(
+        'customers.Customer', on_delete=models.CASCADE, related_name='cart', verbose_name=_('customer')
+    )
+
+    class Meta:
+        verbose_name = _('cart')
+        verbose_name_plural = _('carts')
+
+    def __str__(self):
+        return str(self.customer)
+
+
+class CartItem(models.Model):
+    cart = models.ForeignKey(Cart, on_delete=models.CASCADE, related_name='items', verbose_name=_('cart'))
+    part = models.ForeignKey('catalog.Part', on_delete=models.CASCADE, related_name='+', verbose_name=_('part'))
+    quantity = models.PositiveIntegerField(_('quantity'))
+
+    class Meta:
+        verbose_name = _('cart item')
+        verbose_name_plural = _('cart items')
+        ordering = ['id']
+        constraints = [
+            models.UniqueConstraint(fields=['cart', 'part'], name='orders_cartitem_cart_part_unique'),
+            models.CheckConstraint(condition=Q(quantity__gt=0), name='orders_cartitem_quantity_gt_0'),
+        ]
+
+    def __str__(self):
+        return f'{self.part} × {self.quantity}'

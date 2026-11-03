@@ -51,7 +51,7 @@ class Part(models.Model):
     @property
     def available_quantity(self):
         stock = getattr(self, 'stock', None)
-        return stock.quantity if stock else 0
+        return stock.available if stock else 0
 
     @property
     def availability(self):

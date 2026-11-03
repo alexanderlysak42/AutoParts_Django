@@ -24,19 +24,23 @@ class BelowMinimumFilter(admin.SimpleListFilter):
 
 @admin.register(Stock)
 class StockAdmin(ModelAdmin):
-    list_display = ('part', 'quantity', 'min_quantity', 'average_cost', 'is_below_minimum')
+    list_display = ('part', 'quantity', 'reserved', 'available', 'min_quantity', 'average_cost', 'is_below_minimum')
     list_filter = (BelowMinimumFilter,)
     list_select_related = ('part',)
     search_fields = ('part__sku', 'part__sku_normalized', 'part__name')
     ordering = ('part__name',)
-    fields = ('part', 'quantity', 'min_quantity', 'average_cost')
-    readonly_fields = ('part', 'quantity', 'average_cost')
+    fields = ('part', 'quantity', 'reserved', 'available', 'min_quantity', 'average_cost')
+    readonly_fields = ('part', 'quantity', 'reserved', 'available', 'average_cost')
 
     def has_add_permission(self, request):
         return False
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+    @admin.display(description=_('available'))
+    def available(self, obj):
+        return obj.available
 
     @admin.display(boolean=True, description=_('Below minimum'))
     def is_below_minimum(self, obj):
