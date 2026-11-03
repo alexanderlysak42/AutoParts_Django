@@ -1,7 +1,7 @@
 [tool.ruff]
 line-length = 120
 target-version = "py314"
-extend-exclude = ["**/migrations/*"]
+extend-exclude = ["**/migrations/*", "AutoPartsFiles"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "DJ"]
