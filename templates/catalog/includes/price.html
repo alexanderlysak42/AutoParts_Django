@@ -1,0 +1,10 @@
+{% load i18n %}
+<div class="{{ size|default:'fs-5' }} fw-semibold">
+    {% blocktranslate with price=part.sale_price|floatformat:"2g" %}{{ price }} UAH{% endblocktranslate %}
+</div>
+{% if price_group and part.sale_price < part.retail_price %}
+    <div class="small text-muted">
+        <s>{% blocktranslate with price=part.retail_price|floatformat:"2g" %}{{ price }} UAH{% endblocktranslate %}</s>
+        · {% blocktranslate with group=price_group.name %}price for group “{{ group }}”{% endblocktranslate %}
+    </div>
+{% endif %}

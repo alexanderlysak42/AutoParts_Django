@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-03 06:03+0200\n"
+"POT-Creation-Date: 2026-11-03 06:56+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -71,8 +71,64 @@ msgstr "Зробити вибрані активними"
 msgid "Mark selected as inactive"
 msgstr "Зробити вибрані неактивними"
 
+msgid "Import price list"
+msgstr "Імпорт прайсу"
+
+#, python-format
+msgid "Price list imported: %(created)d created, %(updated)d updated."
+msgstr "Прайс імпортовано: створено %(created)d, оновлено %(updated)d."
+
+msgid "Price list import"
+msgstr "Імпорт прайсу"
+
+#, python-format
+msgid "Price list import: %(created)d created, %(updated)d updated."
+msgstr "Імпорт прайсу: створено %(created)d, оновлено %(updated)d."
+
 msgid "Catalog"
 msgstr "Каталог"
+
+msgid "Search"
+msgstr "Пошук"
+
+msgid "SKU or part name"
+msgstr "Артикул або назва деталі"
+
+msgid "Manufacturer"
+msgstr "Виробник"
+
+msgid "In stock only"
+msgstr "Лише в наявності"
+
+msgid "Sort by"
+msgstr "Сортування"
+
+msgid "Best match"
+msgstr "За відповідністю"
+
+msgid "Name"
+msgstr "Назва"
+
+msgid "Price: low to high"
+msgstr "Ціна: від низької"
+
+msgid "Price: high to low"
+msgstr "Ціна: від високої"
+
+msgid "Price list file"
+msgstr "Файл прайсу"
+
+msgid "CSV (UTF-8) or XLSX. Columns: sku, name, manufacturer, retail_price; optional: note, is_active."
+msgstr "CSV (UTF-8) або XLSX. Колонки: sku, name, manufacturer, retail_price; необовʼязкові: note, is_active."
+
+msgid "Mode"
+msgstr "Режим"
+
+msgid "Check only, do not change data"
+msgstr "Лише перевірити, не змінювати дані"
+
+msgid "Load valid rows"
+msgstr "Завантажити коректні рядки"
 
 msgid "SKU"
 msgstr "артикул"
@@ -101,6 +157,68 @@ msgstr "Деталь"
 
 msgid "Parts"
 msgstr "Деталі"
+
+msgid "The CSV file must be in UTF-8 encoding."
+msgstr "Файл CSV має бути в кодуванні UTF-8."
+
+msgid "The XLSX file could not be read."
+msgstr "Не вдалося прочитати файл XLSX."
+
+#, python-format
+msgid "The file is too large. Maximum size is %(size)d MB."
+msgstr "Файл завеликий. Максимальний розмір — %(size)d МБ."
+
+msgid "Unsupported file type. Upload a CSV or XLSX file."
+msgstr "Непідтримуваний тип файлу. Завантажте CSV або XLSX."
+
+msgid "The file is empty."
+msgstr "Файл порожній."
+
+#, python-format
+msgid "Required columns are missing: %(columns)s."
+msgstr "Бракує обовʼязкових колонок: %(columns)s."
+
+#, python-format
+msgid "Too many rows. Maximum is %(count)d."
+msgstr "Забагато рядків. Максимум — %(count)d."
+
+msgid "Enter a number."
+msgstr "Введіть число."
+
+msgid "The price cannot be negative."
+msgstr "Ціна не може бути відʼємною."
+
+msgid "The price is too large."
+msgstr "Ціна завелика."
+
+msgid "Use at most 2 decimal places."
+msgstr "Не більше 2 знаків після коми."
+
+msgid "This field is required."
+msgstr "Це поле обов'язкове."
+
+#, python-format
+msgid "Too long: at most %(count)d characters."
+msgstr "Задовго: не більше %(count)d символів."
+
+msgid "The SKU must contain letters or digits."
+msgstr "Артикул має містити літери або цифри."
+
+msgid "Use yes or no."
+msgstr "Вкажіть «так» або «ні»."
+
+#, python-format
+msgid "Duplicate SKU, already in row %(row)d."
+msgstr "Артикул повторюється, вже є в рядку %(row)d."
+
+msgid "Row"
+msgstr "Рядок"
+
+msgid "Column"
+msgstr "Колонка"
+
+msgid "Error"
+msgstr "Помилка"
 
 msgid "Yes"
 msgstr "Так"
@@ -402,9 +520,6 @@ msgstr "Компанія з таким ЄДРПОУ вже зареєстров�
 msgid "Passwords do not match."
 msgstr "Паролі не збігаються."
 
-msgid "This field is required."
-msgstr "Це поле обов'язкове."
-
 msgid "Individual"
 msgstr "Фізична особа"
 
@@ -692,6 +807,103 @@ msgstr "повернення постачальнику"
 msgid "supplier returns"
 msgstr "повернення постачальникам"
 
+msgid "Back to parts"
+msgstr "До списку деталей"
+
+msgid "Existing parts are found by SKU; spaces, dashes, dots and letter case in the SKU do not matter. New SKUs create new parts."
+msgstr "Наявні деталі шукаються за артикулом; пробіли, дефіси, крапки та регістр не мають значення. Нові артикули створюють нові деталі."
+
+msgid "Check result"
+msgstr "Результат перевірки"
+
+msgid "Import result"
+msgstr "Результат імпорту"
+
+msgid "Rows in file"
+msgstr "Рядків у файлі"
+
+msgid "Will be created"
+msgstr "Буде створено"
+
+msgid "Created"
+msgstr "Створено"
+
+msgid "Will be updated"
+msgstr "Буде оновлено"
+
+msgid "Updated"
+msgstr "Оновлено"
+
+msgid "Unchanged"
+msgstr "Без змін"
+
+msgid "Errors"
+msgstr "Помилки"
+
+msgid "Download error report (CSV)"
+msgstr "Завантажити звіт про помилки (CSV)"
+
+msgid "Only the first 200 errors are shown. Download the report to see all of them."
+msgstr "Показано перші 200 помилок. Завантажте звіт, щоб побачити всі."
+
+msgid "In stock"
+msgstr "В наявності"
+
+msgid "Few left"
+msgstr "Закінчується"
+
+msgid "On order"
+msgstr "Під замовлення"
+
+msgid "%(quantity)s pcs."
+msgstr "%(quantity)s шт."
+
+#, python-format
+msgid "%(price)s UAH"
+msgstr "%(price)s грн"
+
+#, python-format
+msgid "price for group “%(group)s”"
+msgstr "ціна для групи «%(group)s»"
+
+msgid "Back to results"
+msgstr "Назад до результатів"
+
+msgid "Description"
+msgstr "Опис"
+
+msgid "Add to cart"
+msgstr "До кошика"
+
+msgid "Online ordering will be available soon."
+msgstr "Онлайн-замовлення скоро стане доступним."
+
+msgid "Find"
+msgstr "Знайти"
+
+msgid "Close"
+msgstr "Закрити"
+
+msgid "Apply"
+msgstr "Застосувати"
+
+#, python-format
+msgid "%(counter)s part found"
+msgid_plural "%(counter)s parts found"
+msgstr[0] "Знайдено %(counter)s деталь"
+msgstr[1] "Знайдено %(counter)s деталі"
+msgstr[2] "Знайдено %(counter)s деталей"
+msgstr[3] "Знайдено %(counter)s деталей"
+
+msgid "Pages"
+msgstr "Сторінки"
+
+msgid "Nothing found"
+msgstr "Нічого не знайдено"
+
+msgid "Check the SKU or try a shorter query. Spaces, dashes and dots in the SKU do not matter."
+msgstr "Перевірте артикул або спробуйте коротший запит. Пробіли, дефіси та крапки в артикулі не мають значення."
+
 msgid "Auto parts for individuals and companies. Register to place orders and track them in your personal cabinet."
 msgstr "Автозапчастини для приватних клієнтів і компаній. Зареєструйтеся, щоб оформлювати замовлення та відстежувати їх в особистому кабінеті."
 
@@ -706,6 +918,12 @@ msgstr "Реєстрація"
 
 msgid "Log in"
 msgstr "Увійти"
+
+msgid "Find a part"
+msgstr "Знайти деталь"
+
+msgid "Browse the whole catalog"
+msgstr "Переглянути весь каталог"
 
 msgid "For individuals"
 msgstr "Для фізичних осіб"

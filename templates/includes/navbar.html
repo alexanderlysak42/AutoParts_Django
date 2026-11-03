@@ -15,6 +15,10 @@
                     <a class="nav-link{% if url_name == 'index' %} active{% endif %}" href="{% url 'index' %}"
                        {% if url_name == 'index' %}aria-current="page"{% endif %}>{% translate "Home" %}</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link{% if request.resolver_match.namespace == 'catalog' %} active{% endif %}" href="{% url 'catalog:list' %}"
+                       {% if url_name == 'list' and request.resolver_match.namespace == 'catalog' %}aria-current="page"{% endif %}>{% translate "Catalog" %}</a>
+                </li>
                 {% if user.is_authenticated %}
                     {% if user.is_staff %}
                         <li class="nav-item">
@@ -28,6 +32,11 @@
                     {% endif %}
                 {% endif %}
             </ul>
+
+            <form class="d-flex my-2 my-md-0 me-md-3" role="search" method="get" action="{% url 'catalog:list' %}">
+                <input class="form-control form-control-sm" type="search" name="q" value="{% if request.resolver_match.namespace == 'catalog' %}{{ request.GET.q }}{% endif %}"
+                       placeholder="{% translate "SKU or part name" %}" aria-label="{% translate "Search" %}">
+            </form>
 
             <ul class="navbar-nav align-items-md-center">
                 {% if user.is_authenticated %}

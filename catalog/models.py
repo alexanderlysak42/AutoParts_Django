@@ -1,9 +1,15 @@
+from django.contrib.postgres.indexes import GinIndex
+from django.contrib.postgres.search import SearchVector
 from django.db import models
 from django.db.models import Q
+from django.urls import reverse
+from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
 from core.models import money_field
+
+LOW_STOCK_THRESHOLD = 5
 
 
 class Part(models.Model):
@@ -19,6 +25,9 @@ class Part(models.Model):
         verbose_name = _('Part')
         verbose_name_plural = _('Parts')
         ordering = ['name']
+        indexes = [
+            GinIndex(SearchVector('name', 'manufacturer', config='simple'), name='catalog_part_search_idx'),
+        ]
         constraints = [
             models.CheckConstraint(condition=Q(retail_price__gte=0), name='catalog_part_retail_price_gte_0'),
         ]
@@ -29,6 +38,29 @@ class Part(models.Model):
     def save(self, *args, **kwargs):
         self.sku_normalized = self.normalize_sku(self.sku)
         super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        if self.slug:
+            return reverse('catalog:detail', kwargs={'pk': self.pk, 'slug': self.slug})
+        return reverse('catalog:detail', kwargs={'pk': self.pk})
+
+    @property
+    def slug(self):
+        return slugify(self.sku)
+
+    @property
+    def available_quantity(self):
+        stock = getattr(self, 'stock', None)
+        return stock.quantity if stock else 0
+
+    @property
+    def availability(self):
+        quantity = self.available_quantity
+        if quantity >= LOW_STOCK_THRESHOLD:
+            return 'in_stock'
+        if quantity > 0:
+            return 'low'
+        return 'on_order'
 
     @staticmethod
     def normalize_sku(sku):

@@ -1,0 +1,65 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6 max-w-4xl">
+    <div class="flex flex-row items-center gap-4">
+        <a href="{{ changelist_url }}" class="text-primary-600 dark:text-primary-500">&larr; {% translate "Back to parts" %}</a>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="border border-base-200 rounded-default p-6 dark:border-base-800">
+        {% csrf_token %}
+        {% include "unfold/helpers/form_errors.html" with errors=form.non_field_errors %}
+        {% include "unfold/helpers/field.html" with field=form.file %}
+        {% include "unfold/helpers/field.html" with field=form.mode %}
+        <p class="text-sm text-base-500 mb-4">
+            {% translate "Existing parts are found by SKU; spaces, dashes, dots and letter case in the SKU do not matter. New SKUs create new parts." %}
+        </p>
+        <button type="submit" class="bg-primary-600 text-white font-semibold px-4 py-2 rounded-default">{% translate "Run" %}</button>
+    </form>
+
+    {% if result %}
+        <div class="border border-base-200 rounded-default p-6 dark:border-base-800">
+            <h2 class="font-semibold text-lg mb-4 text-font-important-light dark:text-font-important-dark">
+                {% if result.dry_run %}{% translate "Check result" %}{% else %}{% translate "Import result" %}{% endif %}
+            </h2>
+            <dl class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-4">
+                <div><dt class="text-sm text-base-500">{% translate "Rows in file" %}</dt><dd class="text-xl font-semibold">{{ result.total_rows }}</dd></div>
+                <div><dt class="text-sm text-base-500">{% if result.dry_run %}{% translate "Will be created" %}{% else %}{% translate "Created" %}{% endif %}</dt><dd class="text-xl font-semibold">{{ result.created }}</dd></div>
+                <div><dt class="text-sm text-base-500">{% if result.dry_run %}{% translate "Will be updated" %}{% else %}{% translate "Updated" %}{% endif %}</dt><dd class="text-xl font-semibold">{{ result.updated }}</dd></div>
+                <div><dt class="text-sm text-base-500">{% translate "Unchanged" %}</dt><dd class="text-xl font-semibold">{{ result.unchanged }}</dd></div>
+                <div><dt class="text-sm text-base-500">{% translate "Errors" %}</dt><dd class="text-xl font-semibold {% if result.errors %}text-red-600{% endif %}">{{ result.errors|length }}</dd></div>
+            </dl>
+
+            {% if result.errors %}
+                <p class="mb-4">
+                    <a href="{% url 'admin:catalog_part_import_errors' %}" class="text-primary-600 dark:text-primary-500">{% translate "Download error report (CSV)" %}</a>
+                </p>
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="text-left border-b border-base-200 dark:border-base-800">
+                            <th class="py-2 pr-4">{% translate "Row" %}</th>
+                            <th class="py-2 pr-4">{% translate "Column" %}</th>
+                            <th class="py-2">{% translate "Error" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for error in result.errors|slice:":200" %}
+                            <tr class="border-b border-base-100 dark:border-base-800">
+                                <td class="py-2 pr-4">{{ error.row }}</td>
+                                <td class="py-2 pr-4"><code>{{ error.column }}</code></td>
+                                <td class="py-2">{{ error.message }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if result.errors|length > 200 %}
+                    <p class="mt-2 text-sm text-base-500">{% translate "Only the first 200 errors are shown. Download the report to see all of them." %}</p>
+                {% endif %}
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

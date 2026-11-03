@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-03 06:03+0200\n"
+"POT-Creation-Date: 2026-11-03 06:56+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -71,8 +71,64 @@ msgstr "Сделать выбранные активными"
 msgid "Mark selected as inactive"
 msgstr "Сделать выбранные неактивными"
 
+msgid "Import price list"
+msgstr "Импорт прайса"
+
+#, python-format
+msgid "Price list imported: %(created)d created, %(updated)d updated."
+msgstr "Прайс импортирован: создано %(created)d, обновлено %(updated)d."
+
+msgid "Price list import"
+msgstr "Импорт прайса"
+
+#, python-format
+msgid "Price list import: %(created)d created, %(updated)d updated."
+msgstr "Импорт прайса: создано %(created)d, обновлено %(updated)d."
+
 msgid "Catalog"
 msgstr "Каталог"
+
+msgid "Search"
+msgstr "Поиск"
+
+msgid "SKU or part name"
+msgstr "Артикул или название детали"
+
+msgid "Manufacturer"
+msgstr "Производитель"
+
+msgid "In stock only"
+msgstr "Только в наличии"
+
+msgid "Sort by"
+msgstr "Сортировка"
+
+msgid "Best match"
+msgstr "По соответствию"
+
+msgid "Name"
+msgstr "Название"
+
+msgid "Price: low to high"
+msgstr "Цена: по возрастанию"
+
+msgid "Price: high to low"
+msgstr "Цена: по убыванию"
+
+msgid "Price list file"
+msgstr "Файл прайса"
+
+msgid "CSV (UTF-8) or XLSX. Columns: sku, name, manufacturer, retail_price; optional: note, is_active."
+msgstr "CSV (UTF-8) или XLSX. Колонки: sku, name, manufacturer, retail_price; необязательные: note, is_active."
+
+msgid "Mode"
+msgstr "Режим"
+
+msgid "Check only, do not change data"
+msgstr "Только проверить, не менять данные"
+
+msgid "Load valid rows"
+msgstr "Загрузить корректные строки"
 
 msgid "SKU"
 msgstr "артикул"
@@ -101,6 +157,68 @@ msgstr "Деталь"
 
 msgid "Parts"
 msgstr "Детали"
+
+msgid "The CSV file must be in UTF-8 encoding."
+msgstr "Файл CSV должен быть в кодировке UTF-8."
+
+msgid "The XLSX file could not be read."
+msgstr "Не удалось прочитать файл XLSX."
+
+#, python-format
+msgid "The file is too large. Maximum size is %(size)d MB."
+msgstr "Файл слишком большой. Максимальный размер — %(size)d МБ."
+
+msgid "Unsupported file type. Upload a CSV or XLSX file."
+msgstr "Неподдерживаемый тип файла. Загрузите CSV или XLSX."
+
+msgid "The file is empty."
+msgstr "Файл пуст."
+
+#, python-format
+msgid "Required columns are missing: %(columns)s."
+msgstr "Не хватает обязательных колонок: %(columns)s."
+
+#, python-format
+msgid "Too many rows. Maximum is %(count)d."
+msgstr "Слишком много строк. Максимум — %(count)d."
+
+msgid "Enter a number."
+msgstr "Введите число."
+
+msgid "The price cannot be negative."
+msgstr "Цена не может быть отрицательной."
+
+msgid "The price is too large."
+msgstr "Цена слишком большая."
+
+msgid "Use at most 2 decimal places."
+msgstr "Не больше 2 знаков после запятой."
+
+msgid "This field is required."
+msgstr "Это поле обязательно."
+
+#, python-format
+msgid "Too long: at most %(count)d characters."
+msgstr "Слишком длинно: не более %(count)d символов."
+
+msgid "The SKU must contain letters or digits."
+msgstr "Артикул должен содержать буквы или цифры."
+
+msgid "Use yes or no."
+msgstr "Укажите «да» или «нет»."
+
+#, python-format
+msgid "Duplicate SKU, already in row %(row)d."
+msgstr "Артикул повторяется, уже есть в строке %(row)d."
+
+msgid "Row"
+msgstr "Строка"
+
+msgid "Column"
+msgstr "Колонка"
+
+msgid "Error"
+msgstr "Ошибка"
 
 msgid "Yes"
 msgstr "Да"
@@ -402,9 +520,6 @@ msgstr "Компания с таким ЕГРПОУ уже зарегистри�
 msgid "Passwords do not match."
 msgstr "Пароли не совпадают."
 
-msgid "This field is required."
-msgstr "Это поле обязательно."
-
 msgid "Individual"
 msgstr "Физическое лицо"
 
@@ -692,6 +807,103 @@ msgstr "возврат поставщику"
 msgid "supplier returns"
 msgstr "возвраты поставщикам"
 
+msgid "Back to parts"
+msgstr "К списку деталей"
+
+msgid "Existing parts are found by SKU; spaces, dashes, dots and letter case in the SKU do not matter. New SKUs create new parts."
+msgstr "Существующие детали ищутся по артикулу; пробелы, дефисы, точки и регистр не важны. Новые артикулы создают новые детали."
+
+msgid "Check result"
+msgstr "Результат проверки"
+
+msgid "Import result"
+msgstr "Результат импорта"
+
+msgid "Rows in file"
+msgstr "Строк в файле"
+
+msgid "Will be created"
+msgstr "Будет создано"
+
+msgid "Created"
+msgstr "Создано"
+
+msgid "Will be updated"
+msgstr "Будет обновлено"
+
+msgid "Updated"
+msgstr "Обновлено"
+
+msgid "Unchanged"
+msgstr "Без изменений"
+
+msgid "Errors"
+msgstr "Ошибки"
+
+msgid "Download error report (CSV)"
+msgstr "Скачать отчёт об ошибках (CSV)"
+
+msgid "Only the first 200 errors are shown. Download the report to see all of them."
+msgstr "Показаны первые 200 ошибок. Скачайте отчёт, чтобы увидеть все."
+
+msgid "In stock"
+msgstr "В наличии"
+
+msgid "Few left"
+msgstr "Заканчивается"
+
+msgid "On order"
+msgstr "Под заказ"
+
+msgid "%(quantity)s pcs."
+msgstr "%(quantity)s шт."
+
+#, python-format
+msgid "%(price)s UAH"
+msgstr "%(price)s грн"
+
+#, python-format
+msgid "price for group “%(group)s”"
+msgstr "цена для группы «%(group)s»"
+
+msgid "Back to results"
+msgstr "Назад к результатам"
+
+msgid "Description"
+msgstr "Описание"
+
+msgid "Add to cart"
+msgstr "В корзину"
+
+msgid "Online ordering will be available soon."
+msgstr "Онлайн-заказ скоро станет доступен."
+
+msgid "Find"
+msgstr "Найти"
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Apply"
+msgstr "Применить"
+
+#, python-format
+msgid "%(counter)s part found"
+msgid_plural "%(counter)s parts found"
+msgstr[0] "Найдена %(counter)s деталь"
+msgstr[1] "Найдены %(counter)s детали"
+msgstr[2] "Найдено %(counter)s деталей"
+msgstr[3] "Найдено %(counter)s деталей"
+
+msgid "Pages"
+msgstr "Страницы"
+
+msgid "Nothing found"
+msgstr "Ничего не найдено"
+
+msgid "Check the SKU or try a shorter query. Spaces, dashes and dots in the SKU do not matter."
+msgstr "Проверьте артикул или попробуйте запрос короче. Пробелы, дефисы и точки в артикуле не важны."
+
 msgid "Auto parts for individuals and companies. Register to place orders and track them in your personal cabinet."
 msgstr "Автозапчасти для частных клиентов и компаний. Зарегистрируйтесь, чтобы оформлять заказы и отслеживать их в личном кабинете."
 
@@ -706,6 +918,12 @@ msgstr "Регистрация"
 
 msgid "Log in"
 msgstr "Войти"
+
+msgid "Find a part"
+msgstr "Найти деталь"
+
+msgid "Browse the whole catalog"
+msgstr "Смотреть весь каталог"
 
 msgid "For individuals"
 msgstr "Для физических лиц"

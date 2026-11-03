@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.postgres',
     'core',
     'accounts',
     'customers',
@@ -142,6 +143,10 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+
+PRICE_IMPORT_MAX_SIZE = 5 * 1024 * 1024
+
+PRICE_IMPORT_MAX_ROWS = 10000
 
 
 UNFOLD = {

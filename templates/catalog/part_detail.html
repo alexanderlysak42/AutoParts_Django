@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{{ part.name }} {{ part.sku }} — AutoParts{% endblock %}
+
+{% block content %}
+<nav class="mb-3">
+    <a href="{{ back_url }}" class="link-secondary">&larr; {% translate "Back to results" %}</a>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <p class="text-muted mb-1">{{ part.manufacturer }}</p>
+        <h1 class="h3">{{ part.name }}</h1>
+        <dl class="row mt-3">
+            <dt class="col-sm-4">{% translate "SKU" %}</dt>
+            <dd class="col-sm-8"><code>{{ part.sku }}</code></dd>
+            <dt class="col-sm-4">{% translate "Manufacturer" %}</dt>
+            <dd class="col-sm-8">{{ part.manufacturer }}</dd>
+        </dl>
+        {% if part.note %}
+            <h2 class="h6">{% translate "Description" %}</h2>
+            <p class="text-muted">{{ part.note|linebreaksbr }}</p>
+        {% endif %}
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                {% include 'catalog/includes/price.html' with size='fs-3' %}
+                <div class="my-3">{% include 'catalog/includes/availability.html' %}</div>
+                <button class="btn btn-primary w-100" type="button" disabled>{% translate "Add to cart" %}</button>
+                <p class="small text-muted mt-2 mb-0">{% translate "Online ordering will be available soon." %}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

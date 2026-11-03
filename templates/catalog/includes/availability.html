@@ -1,0 +1,11 @@
+{% load i18n %}
+{% if part.availability == 'in_stock' %}
+    <span class="badge text-bg-success">{% translate "In stock" %}</span>
+{% elif part.availability == 'low' %}
+    <span class="badge text-bg-warning">{% translate "Few left" %}</span>
+{% else %}
+    <span class="badge text-bg-secondary">{% translate "On order" %}</span>
+{% endif %}
+{% if user.is_staff %}
+    <span class="small text-muted ms-1">{% blocktranslate with quantity=part.available_quantity %}{{ quantity }} pcs.{% endblocktranslate %}</span>
+{% endif %}

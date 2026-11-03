@@ -22,6 +22,19 @@
     {% endif %}
 </div>
 
+<form class="row g-2 mb-5" method="get" action="{% url 'catalog:list' %}" role="search">
+    <div class="col-md">
+        <input class="form-control form-control-lg" type="search" name="q" placeholder="{% translate "SKU or part name" %}"
+               aria-label="{% translate "Search" %}">
+    </div>
+    <div class="col-md-auto d-grid">
+        <button class="btn btn-primary btn-lg" type="submit">{% translate "Find a part" %}</button>
+    </div>
+    <div class="col-12">
+        <a href="{% url 'catalog:list' %}">{% translate "Browse the whole catalog" %}</a>
+    </div>
+</form>
+
 <div class="row g-4">
     <div class="col-md-6">
         <div class="card h-100 shadow-sm">

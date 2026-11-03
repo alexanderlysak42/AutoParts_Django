@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% translate "Catalog" %} — AutoParts{% endblock %}
+
+{% block content %}
+<form method="get" action="{% url 'catalog:list' %}" id="catalog-form">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+        <h1 class="h3 mb-0 me-auto">{% translate "Catalog" %}</h1>
+        <div class="input-group" style="max-width: 28rem;">
+            {{ form.q }}
+            <button class="btn btn-primary" type="submit">{% translate "Find" %}</button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <button class="btn btn-outline-secondary w-100 d-lg-none" type="button" data-bs-toggle="offcanvas"
+                    data-bs-target="#catalog-filters" aria-controls="catalog-filters">
+                {% translate "Filters" %}
+            </button>
+            <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="catalog-filters" aria-labelledby="catalog-filters-title">
+                <div class="offcanvas-header">
+                    <h2 class="offcanvas-title h5" id="catalog-filters-title">{% translate "Filters" %}</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#catalog-filters"
+                            aria-label="{% translate "Close" %}"></button>
+                </div>
+                <div class="offcanvas-body flex-column">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ form.sort.id_for_label }}">{{ form.sort.label }}</label>
+                        {{ form.sort }}
+                    </div>
+                    <div class="form-check mb-3">
+                        {{ form.in_stock }}
+                        <label class="form-check-label" for="{{ form.in_stock.id_for_label }}">{{ form.in_stock.label }}</label>
+                    </div>
+                    <fieldset class="mb-3">
+                        <legend class="form-label fw-semibold fs-6">{{ form.manufacturer.label }}</legend>
+                        {% for checkbox in form.manufacturer %}
+                            <div class="form-check">
+                                {{ checkbox.tag }}
+                                <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+                            </div>
+                        {% endfor %}
+                    </fieldset>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" type="submit">{% translate "Apply" %}</button>
+                        <a class="btn btn-link" href="{% url 'catalog:list' %}">{% translate "Reset filters" %}</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <p class="text-muted small">
+                {% blocktranslate count counter=paginator.count %}{{ counter }} part found{% plural %}{{ counter }} parts found{% endblocktranslate %}
+            </p>
+
+            {% if parts %}
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
+                    {% for part in parts %}
+                        <div class="col">
+                            <div class="card h-100 shadow-sm">
+                                <div class="card-body d-flex flex-column">
+                                    <div class="small text-muted">{{ part.manufacturer }} · {{ part.sku }}</div>
+                                    <h2 class="h6 card-title mt-1">
+                                        <a class="stretched-link text-decoration-none" href="{{ part.get_absolute_url }}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">{{ part.name }}</a>
+                                    </h2>
+                                    <div class="mt-auto pt-2">
+                                        {% include 'catalog/includes/price.html' %}
+                                        <div class="mt-1">{% include 'catalog/includes/availability.html' %}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {% if is_paginated %}
+                    <nav class="mt-4" aria-label="{% translate "Pages" %}">
+                        <ul class="pagination flex-wrap">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item"><a class="page-link" href="{% querystring page=page_obj.previous_page_number %}">{% translate "Previous" %}</a></li>
+                            {% endif %}
+                            {% for number in page_obj.paginator.get_elided_page_range %}
+                                {% if number == page_obj.number %}
+                                    <li class="page-item active" aria-current="page"><span class="page-link">{{ number }}</span></li>
+                                {% elif number == page_obj.paginator.ELLIPSIS %}
+                                    <li class="page-item disabled"><span class="page-link">{{ number }}</span></li>
+                                {% else %}
+                                    <li class="page-item"><a class="page-link" href="{% querystring page=number %}">{{ number }}</a></li>
+                                {% endif %}
+                            {% endfor %}
+                            {% if page_obj.has_next %}
+                                <li class="page-item"><a class="page-link" href="{% querystring page=page_obj.next_page_number %}">{% translate "Next" %}</a></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-light border">
+                    <p class="fw-semibold mb-1">{% translate "Nothing found" %}</p>
+                    <p class="mb-0 text-muted">{% translate "Check the SKU or try a shorter query. Spaces, dashes and dots in the SKU do not matter." %}</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('{{ form.sort.id_for_label }}').addEventListener('change', function () {
+        this.form.submit();
+    });
+</script>
+{% endblock %}

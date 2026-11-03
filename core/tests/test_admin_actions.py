@@ -26,7 +26,14 @@ def parts():
 def customer():
     group = PriceGroup.objects.create(name='Wholesale', discount_percent=Decimal('10'))
     user = User.objects.create_user('client@example.com', 'Pass-12345', last_name='Shevchenko')
-    return Customer.objects.create(user=user, type=Customer.Type.PERSON, price_group=group)
+    return Customer.objects.create(
+        user=user,
+        type=Customer.Type.COMPANY,
+        company_name='Company',
+        edrpou='12345678',
+        contact_person='Ivan',
+        price_group=group,
+    )
 
 
 @pytest.fixture
