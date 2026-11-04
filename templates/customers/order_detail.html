@@ -1,0 +1,114 @@
+{% extends 'customers/cabinet_base.html' %}
+{% load i18n %}
+
+{% block title %}{% blocktranslate with number=order.number %}Order {{ number }}{% endblocktranslate %} — AutoParts{% endblock %}
+
+{% block cabinet_content %}
+<a href="{% url 'cabinet_orders' %}" class="small">← {% translate "My orders" %}</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-3">
+    <h1 class="h3 mb-0">{% blocktranslate with number=order.number %}Order {{ number }}{% endblocktranslate %}</h1>
+    <span class="badge fs-6 text-bg-{{ order.status_badge }}">{{ order.get_status_display }}</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <h2 class="h5">{% translate "Status history" %}</h2>
+        <ol class="list-unstyled border-start ps-3 mb-4">
+            {% for change in order.status_changes.all %}
+                <li class="mb-2">
+                    <span class="badge text-bg-{{ change.status_badge }}">{{ change.get_status_display }}</span>
+                    <span class="small text-muted ms-1">{{ change.changed_at|date:"SHORT_DATETIME_FORMAT" }}</span>
+                    {% if change.comment %}<div class="small">{{ change.comment }}</div>{% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+    </div>
+    <div class="col-md-5">
+        <dl class="row small mb-0">
+            <dt class="col-5 mb-2">{% translate "Ordered at" %}</dt>
+            <dd class="col-7">{{ order.ordered_at|date:"SHORT_DATETIME_FORMAT" }}</dd>
+            <dt class="col-5 mb-2">{% translate "Delivery method" %}</dt>
+            <dd class="col-7">{{ order.get_delivery_method_display }}{% if order.delivery_address %}<div class="text-muted">{{ order.delivery_address }}</div>{% endif %}</dd>
+            <dt class="col-5 mb-2">{% translate "Payment method" %}</dt>
+            <dd class="col-7">{{ order.get_payment_method_display }}</dd>
+            <dt class="col-5 mb-2">{% translate "Phone" %}</dt>
+            <dd class="col-7">{{ order.contact_phone|default:"—" }}</dd>
+            {% if order.shipped_at %}
+                <dt class="col-5 mb-2">{% translate "Shipped at" %}</dt>
+                <dd class="col-7">{{ order.shipped_at|date:"SHORT_DATE_FORMAT" }}</dd>
+            {% endif %}
+            <dt class="col-5 mb-2">{% translate "Waybill" %}</dt>
+            <dd class="col-7">
+                {% if order.waybill_number %}
+                    {{ order.waybill_number }}
+                    <div><a href="{{ order.tracking_url }}" target="_blank" rel="noopener noreferrer">{% translate "Track parcel" %}</a></div>
+                {% else %}
+                    <span class="text-muted">{% translate "will appear after shipment" %}</span>
+                {% endif %}
+            </dd>
+            {% if balance is not None %}
+                <dt class="col-5 mb-2">{% translate "Left to pay" %}</dt>
+                <dd class="col-7">{% blocktranslate with price=balance|floatformat:"2g" %}{{ price }} UAH{% endblocktranslate %}
+                    {% if due_date %}<div class="text-muted">{% blocktranslate with date=due_date|date:"SHORT_DATE_FORMAT" %}due {{ date }}{% endblocktranslate %}</div>{% endif %}
+                </dd>
+            {% endif %}
+            {% if order.cancel_reason %}
+                <dt class="col-5 mb-2">{% translate "Cancellation reason" %}</dt>
+                <dd class="col-7">{{ order.cancel_reason }}</dd>
+            {% endif %}
+        </dl>
+    </div>
+</div>
+
+<h2 class="h5 mt-2">{% translate "Items" %}</h2>
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>{% translate "Part" %}</th>
+                <th class="text-end">{% translate "Quantity" %}</th>
+                <th class="text-end d-none d-sm-table-cell">{% translate "Price" %}</th>
+                <th class="text-end">{% translate "Amount" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items.all %}
+                <tr>
+                    <td>
+                        {{ item.part.name }}
+                        <div class="small text-muted">{{ item.part.manufacturer }} · {{ item.part.sku }}</div>
+                        {% if item.returned %}<div class="small text-warning-emphasis">{% blocktranslate with count=item.returned %}returned or requested: {{ count }} pcs.{% endblocktranslate %}</div>{% endif %}
+                    </td>
+                    <td class="text-end">{{ item.quantity }}</td>
+                    <td class="text-end text-nowrap d-none d-sm-table-cell">{{ item.sale_price|floatformat:"2g" }}</td>
+                    <td class="text-end text-nowrap">{{ item.line_total|floatformat:"2g" }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="2" class="text-end d-sm-none">{% translate "Delivery" %}</td>
+                <td colspan="3" class="text-end d-none d-sm-table-cell">{% translate "Delivery" %}</td>
+                <td class="text-end text-nowrap">{{ order.delivery_cost|floatformat:"2g" }}</td>
+            </tr>
+            <tr>
+                <th colspan="2" class="text-end d-sm-none">{% translate "Total" %}</th>
+                <th colspan="3" class="text-end d-none d-sm-table-cell">{% translate "Total" %}</th>
+                <th class="text-end text-nowrap">{% blocktranslate with price=order.total|floatformat:"2g" %}{{ price }} UAH{% endblocktranslate %}</th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+{% if can_return %}
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+        <a href="{% url 'cabinet_order_return' order.pk %}" class="btn btn-outline-primary">{% translate "Request a return" %}</a>
+        <span class="small text-muted">{% blocktranslate with date=return_deadline|date:"SHORT_DATE_FORMAT" %}Returns are accepted until {{ date }}.{% endblocktranslate %}</span>
+    </div>
+{% endif %}
+
+{% if returns %}
+    <h2 class="h5">{% translate "Returns" %}</h2>
+    {% include 'customers/includes/return_rows.html' %}
+{% endif %}
+{% endblock %}

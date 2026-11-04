@@ -6,10 +6,9 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from catalog.models import Part
+from core.testing import PASSWORD
 from orders.cart import SESSION_KEY
 from orders.models import Cart, CartItem
-
-from .conftest import PASSWORD
 
 pytestmark = pytest.mark.django_db
 

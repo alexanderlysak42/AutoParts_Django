@@ -1,0 +1,30 @@
+{% load i18n %}
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>{% translate "Order" %}</th>
+                <th class="d-none d-md-table-cell">{% translate "Date" %}</th>
+                <th>{% translate "Status" %}</th>
+                <th class="d-none d-md-table-cell">{% translate "Payment method" %}</th>
+                <th class="text-end d-none d-sm-table-cell">{% translate "Items" %}</th>
+                <th class="text-end">{% translate "Total" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+                <tr>
+                    <td>
+                        <a href="{% url 'cabinet_order' order.pk %}" class="fw-semibold text-nowrap">{{ order.number }}</a>
+                        <div class="small text-muted d-md-none">{{ order.ordered_at|date:"SHORT_DATE_FORMAT" }}</div>
+                    </td>
+                    <td class="d-none d-md-table-cell text-nowrap">{{ order.ordered_at|date:"SHORT_DATE_FORMAT" }}</td>
+                    <td><span class="badge text-bg-{{ order.status_badge }}">{{ order.get_status_display }}</span></td>
+                    <td class="d-none d-md-table-cell">{{ order.get_payment_method_display }}</td>
+                    <td class="text-end d-none d-sm-table-cell">{{ order.items_count }}</td>
+                    <td class="text-end text-nowrap">{{ order.total|floatformat:"2g" }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

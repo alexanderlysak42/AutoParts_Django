@@ -1,19 +1,23 @@
 import random
+from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.utils import timezone
 from faker import Faker
 
 from accounts import roles
 from accounts.services import sync_roles, sync_staff_flag
 from catalog.models import Part
+from core.choices import DeliveryMethod, PaymentMethod, ReturnReason
 from customers.models import Customer
 from customers.services import register_customer
 from finance.models import CustomerPayment, SupplierPayment
-from orders.models import CustomerReturn, Order
+from orders.models import CustomerReturn, Order, OrderStatusChange
+from orders.services import CheckoutError, change_order_status, create_return_request, place_order
 from pricing.models import PriceGroup, WholesalePrice
 from purchasing.models import Purchase, Supplier, SupplierOffer, SupplierReturn
 from warehouse.models import Stock, StockMovement
@@ -27,6 +31,35 @@ COMPANY_COUNT = 5
 SUPPLIER_COUNT = 6
 WHOLESALE_PART_COUNT = 10
 SHORTAGE_SHARE = 0.15
+ORDER_PEOPLE = 10
+ORDER_COMPANIES = 5
+RETURN_COUNT = 3
+
+STATUS_PATHS = {
+    Order.Status.NEW: [],
+    Order.Status.CONFIRMED: [Order.Status.CONFIRMED],
+    Order.Status.ASSEMBLED: [Order.Status.CONFIRMED, Order.Status.ASSEMBLED],
+    Order.Status.SHIPPED: [Order.Status.CONFIRMED, Order.Status.ASSEMBLED, Order.Status.SHIPPED],
+    Order.Status.COMPLETED: [
+        Order.Status.CONFIRMED,
+        Order.Status.ASSEMBLED,
+        Order.Status.SHIPPED,
+        Order.Status.COMPLETED,
+    ],
+    Order.Status.CANCELLED: [Order.Status.CANCELLED],
+}
+FINAL_STATUSES = [
+    Order.Status.NEW,
+    Order.Status.CONFIRMED,
+    Order.Status.ASSEMBLED,
+    Order.Status.SHIPPED,
+    Order.Status.SHIPPED,
+    Order.Status.COMPLETED,
+    Order.Status.COMPLETED,
+    Order.Status.COMPLETED,
+    Order.Status.CANCELLED,
+]
+CANCEL_REASONS = ['Клієнт відмовився від замовлення', 'Дублікат замовлення', 'Не вдалося зв’язатися з клієнтом']
 
 STAFF = [
     ('sales', roles.SALES_MANAGER),
@@ -106,6 +139,7 @@ class Command(BaseCommand):
         SupplierPayment.objects.all().delete()
         CustomerReturn.objects.all().delete()
         SupplierReturn.objects.all().delete()
+        OrderStatusChange.objects.all().delete()
         Order.objects.all().delete()
         Purchase.objects.all().delete()
         SupplierOffer.objects.all().delete()
@@ -130,6 +164,7 @@ class Command(BaseCommand):
         self.create_stock(offer_prices)
         self.create_people()
         self.create_companies()
+        self.create_orders()
 
     def create_staff(self):
         staff = {}
@@ -264,6 +299,107 @@ class Command(BaseCommand):
                 payment_delay_days=self.rng.choice([7, 14, 30]),
             )
 
+    def create_orders(self):
+        self.manager = self.staff[roles.SALES_MANAGER]
+        self.now = timezone.now()
+        self.shipped_orders = []
+        people = list(Customer.objects.filter(type=Customer.Type.PERSON).order_by('pk')[:ORDER_PEOPLE])
+        companies = list(Customer.objects.filter(type=Customer.Type.COMPANY).order_by('pk')[:ORDER_COMPANIES])
+        for customer in people + companies:
+            for _number in range(self.rng.randint(2, 5)):
+                self.create_order(customer)
+        self.create_payments()
+        self.create_returns()
+
+    def create_order(self, customer):
+        available = list(
+            Stock.objects.filter(part__is_active=True, quantity__gt=0)
+            .order_by('part_id')
+            .values_list('part_id', 'quantity', 'reserved')
+        )
+        choices = [(part_id, quantity - reserved) for part_id, quantity, reserved in available if quantity > reserved]
+        items = {
+            part_id: self.rng.randint(1, min(free, 3))
+            for part_id, free in self.rng.sample(choices, self.rng.randint(1, 3))
+        }
+        is_company = customer.type == Customer.Type.COMPANY
+        payment_method = PaymentMethod.DEFERRED if is_company and self.rng.random() < 0.7 else PaymentMethod.ON_DELIVERY
+        delivery_method = self.rng.choice([DeliveryMethod.PICKUP, DeliveryMethod.COURIER])
+        try:
+            order = place_order(
+                customer,
+                items,
+                payment_method=payment_method,
+                delivery_method=delivery_method,
+                contact_phone=f'+38050{self.rng.randint(1_000_000, 9_999_999)}',
+                delivery_address=customer.delivery_address or 'Київ',
+            )
+        except CheckoutError:
+            return
+        status = self.rng.choice(FINAL_STATUSES)
+        for step in STATUS_PATHS[status]:
+            reason = self.rng.choice(CANCEL_REASONS) if step == Order.Status.CANCELLED else ''
+            change_order_status(order, step, self.manager, reason)
+        self.backdate(order, status, payment_method)
+
+    def backdate(self, order, status, payment_method):
+        shipped_days_ago = self.rng.choice([2, 5, 10, 20, 40, 60])
+        if status in Order.SHIPPED_STATUSES:
+            shipped_at = self.now - timedelta(days=shipped_days_ago, hours=self.rng.randint(0, 8))
+            ordered_at = shipped_at - timedelta(days=self.rng.randint(1, 3), hours=self.rng.randint(1, 8))
+        else:
+            shipped_at = None
+            ordered_at = self.now - timedelta(days=self.rng.randint(0, 4), hours=self.rng.randint(1, 8))
+        changes = list(order.status_changes.order_by('changed_at', 'id'))
+        step = ((shipped_at or self.now) - ordered_at) / max(len(changes), 1)
+        for index, change in enumerate(changes):
+            change.changed_at = ordered_at + step * index
+            if change.status == Order.Status.SHIPPED:
+                change.changed_at = shipped_at
+            if change.status == Order.Status.COMPLETED:
+                change.changed_at = shipped_at + timedelta(days=2)
+        OrderStatusChange.objects.bulk_update(changes, ['changed_at'])
+        Order.objects.filter(pk=order.pk).update(
+            ordered_at=ordered_at,
+            shipped_at=shipped_at,
+            waybill_number=f'2045{self.rng.randint(10**9, 10**10 - 1)}' if shipped_at else '',
+        )
+        if shipped_at:
+            self.shipped_orders.append((order.pk, payment_method, shipped_days_ago))
+
+    def create_payments(self):
+        payment_methods = {
+            PaymentMethod.DEFERRED: CustomerPayment.Method.BANK_TRANSFER,
+            PaymentMethod.ON_DELIVERY: CustomerPayment.Method.CASH,
+        }
+        for order_id, payment_method, _days in self.shipped_orders:
+            order = Order.objects.get(pk=order_id)
+            if payment_method == PaymentMethod.DEFERRED:
+                share = self.rng.choice([Decimal('0'), Decimal('0.5'), Decimal('1')])
+            else:
+                share = Decimal('1')
+            amount = money(order.total * share)
+            if amount:
+                CustomerPayment.objects.create(
+                    customer=order.customer,
+                    order=order,
+                    amount=amount,
+                    method=payment_methods[payment_method],
+                    paid_on=timezone.localdate(order.shipped_at),
+                )
+
+    def create_returns(self):
+        recent = [order_id for order_id, _method, days in self.shipped_orders if days <= 10]
+        for order_id in recent[:RETURN_COUNT]:
+            order = Order.objects.get(pk=order_id)
+            item = order.items.order_by('id').first()
+            create_return_request(
+                order.customer,
+                order,
+                {item.pk: (1, self.rng.choice(ReturnReason.values))},
+                'Деталь не підійшла до автомобіля',
+            )
+
     def print_summary(self):
         rows = [
             ('Price groups', PriceGroup.objects.count()),
@@ -275,6 +411,10 @@ class Command(BaseCommand):
             ('Parts below minimum', sum(stock.is_below_minimum for stock in Stock.objects.all())),
             ('Individuals', Customer.objects.filter(type=Customer.Type.PERSON).count()),
             ('Companies', Customer.objects.filter(type=Customer.Type.COMPANY).count()),
+            ('Orders', Order.objects.count()),
+            ('Shipped orders', Order.objects.filter(status__in=Order.SHIPPED_STATUSES).count()),
+            ('Customer payments', CustomerPayment.objects.count()),
+            ('Return requests', CustomerReturn.objects.count()),
         ]
         self.stdout.write(self.style.SUCCESS('Demo data created.'))
         for title, count in rows:

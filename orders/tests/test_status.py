@@ -4,6 +4,7 @@ import pytest
 from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
 from django.contrib.admin.models import LogEntry
 from django.urls import reverse
+from django.utils import timezone
 
 from orders import admin as orders_admin
 from orders.models import Order
@@ -27,6 +28,11 @@ def reserved(part):
     return Stock.objects.get(part=part).reserved
 
 
+def set_status(order, status):
+    shipped_at = timezone.now() if status in Order.SHIPPED_STATUSES else None
+    Order.objects.filter(pk=order.pk).update(status=status, shipped_at=shipped_at)
+
+
 @pytest.mark.parametrize(
     ('current', 'new'),
     [
@@ -34,11 +40,12 @@ def reserved(part):
         (Order.Status.NEW, Order.Status.AWAITING_PAYMENT),
         (Order.Status.PAID, Order.Status.CONFIRMED),
         (Order.Status.CONFIRMED, Order.Status.ASSEMBLED),
+        (Order.Status.ASSEMBLED, Order.Status.SHIPPED),
         (Order.Status.SHIPPED, Order.Status.COMPLETED),
     ],
 )
 def test_allowed_transition(order, admin_user, current, new):
-    Order.objects.filter(pk=order.pk).update(status=current)
+    set_status(order, current)
 
     changed = change_order_status(order, new, admin_user)
 
@@ -58,7 +65,7 @@ def test_allowed_transition(order, admin_user, current, new):
     ],
 )
 def test_forbidden_transition(order, admin_user, current, new):
-    Order.objects.filter(pk=order.pk).update(status=current)
+    set_status(order, current)
 
     with pytest.raises(StatusChangeError):
         change_order_status(order, new, admin_user, 'Reason')

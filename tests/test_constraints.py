@@ -2,6 +2,7 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
+from django.utils import timezone
 
 from catalog.models import Part
 from customers.models import Customer
@@ -190,3 +191,19 @@ def test_valid_data_is_saved(customer, supplier, purchase, order, part, staff):
     assert purchase.number == f'ЗК-{purchase.pk:06d}'
     assert order_item.line_total == 490
     assert sum(part.stock_movements.values_list('quantity', flat=True)) == part.stock.quantity
+
+
+@pytest.mark.parametrize(
+    ('status', 'shipped'),
+    [('shipped', False), ('completed', False), ('new', True), ('cancelled', True)],
+)
+def test_shipped_at_matches_status(customer, status, shipped):
+    assert_rejected(
+        lambda: Order.objects.create(
+            customer=customer,
+            payment_method='online',
+            delivery_method='pickup',
+            status=status,
+            shipped_at=timezone.now() if shipped else None,
+        )
+    )

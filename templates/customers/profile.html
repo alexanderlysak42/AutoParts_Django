@@ -1,0 +1,39 @@
+{% extends 'customers/cabinet_base.html' %}
+{% load i18n %}
+
+{% block title %}{% translate "Contact details" %} — AutoParts{% endblock %}
+
+{% block cabinet_content %}
+<h1 class="h3 mb-3">{% translate "Contact details" %}</h1>
+<div class="row g-4">
+    <div class="col-md-7">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+                {% include 'includes/field.html' %}
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">{% translate "Save" %}</button>
+        </form>
+    </div>
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-body">
+                <dl class="small mb-0">
+                    <dt>{% translate "E-mail" %}</dt>
+                    <dd>{{ customer.user.email }}</dd>
+                    <dt>{% translate "Client type" %}</dt>
+                    <dd>{{ customer.get_type_display }}</dd>
+                    {% if is_company %}
+                        <dt>{% translate "Company name" %}</dt>
+                        <dd>{{ customer.company_name }}</dd>
+                        <dt>{% translate "EDRPOU" %}</dt>
+                        <dd>{{ customer.edrpou }}</dd>
+                    {% endif %}
+                </dl>
+                <p class="small text-muted mt-2">{% translate "To change these details, contact your manager." %}</p>
+                <a href="{% url 'password_change' %}" class="btn btn-sm btn-outline-secondary">{% translate "Change password" %}</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

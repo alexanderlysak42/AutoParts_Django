@@ -3,6 +3,7 @@ from decimal import Decimal
 import pytest
 from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts.models import User
 from catalog.models import Part
@@ -76,7 +77,11 @@ def test_make_inactive(admin_client, parts):
 def test_cancel_action_asks_reason_and_skips_not_allowed(admin_client, customer):
     new = Order.objects.create(customer=customer, payment_method='online', delivery_method='pickup')
     completed = Order.objects.create(
-        customer=customer, payment_method='online', delivery_method='pickup', status=Order.Status.COMPLETED
+        customer=customer,
+        payment_method='online',
+        delivery_method='pickup',
+        status=Order.Status.COMPLETED,
+        shipped_at=timezone.now(),
     )
     url = 'admin:orders_order_changelist'
 

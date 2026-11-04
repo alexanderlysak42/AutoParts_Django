@@ -154,6 +154,10 @@ DELIVERY_COST = Decimal('150.00')
 
 FREE_DELIVERY_FROM = Decimal('3000.00')
 
+RETURN_PERIOD_DAYS = 14
+
+TRACKING_URL = 'https://novaposhta.ua/tracking/?cargo_number={number}'
+
 
 UNFOLD = {
     'SITE_TITLE': 'AutoParts',

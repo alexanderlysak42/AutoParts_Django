@@ -1,23 +1,10 @@
-import re
-
 from django import forms
-from django.core.validators import RegexValidator
 from django.utils.translation import gettext_lazy as _
 
-from core.choices import DeliveryMethod, PaymentMethod
+from core.choices import DeliveryMethod, PaymentMethod, ReturnReason
+from core.validators import normalize_phone, phone_validator
 
 from .services import can_use_deferred_payment
-
-phone_validator = RegexValidator(r'^\+380\d{9}$', _('Enter the phone number in the format +380XXXXXXXXX.'))
-
-
-def normalize_phone(value):
-    digits = re.sub(r'[\s\-()]', '', value or '')
-    if re.fullmatch(r'0\d{9}', digits):
-        return f'+38{digits}'
-    if re.fullmatch(r'380\d{9}', digits):
-        return f'+{digits}'
-    return digits
 
 
 class CheckoutForm(forms.Form):
@@ -84,3 +71,60 @@ class CheckoutForm(forms.Form):
 
 class CancelOrderForm(forms.Form):
     reason = forms.CharField(label=_('Cancellation reason'), max_length=500, widget=forms.Textarea(attrs={'rows': 3}))
+
+
+class ReturnRequestForm(forms.Form):
+    comment = forms.CharField(
+        label=_('Comment'),
+        required=False,
+        max_length=500,
+        widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+    )
+
+    def __init__(self, *args, items, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.items = items
+        for item in items:
+            self.fields[f'quantity_{item.pk}'] = forms.IntegerField(
+                label=_('Quantity'),
+                min_value=0,
+                max_value=item.returnable,
+                initial=0,
+                error_messages={'max_value': _('You can return at most %(limit_value)s pcs.')},
+                widget=forms.NumberInput(attrs={'class': 'form-control', 'min': 0, 'max': item.returnable}),
+            )
+            self.fields[f'reason_{item.pk}'] = forms.ChoiceField(
+                label=_('Reason'),
+                required=False,
+                choices=[('', '—'), *ReturnReason.choices],
+                widget=forms.Select(attrs={'class': 'form-select'}),
+            )
+
+    def rows(self):
+        return [(item, self[f'quantity_{item.pk}'], self[f'reason_{item.pk}']) for item in self.items]
+
+    def full_clean(self):
+        super().full_clean()
+        for name in self.errors:
+            if name in self.fields:
+                css = self.fields[name].widget.attrs.get('class', '')
+                self.fields[name].widget.attrs['class'] = f'{css} is-invalid'
+
+    def clean(self):
+        cleaned_data = super().clean()
+        selected = False
+        for item in self.items:
+            quantity = cleaned_data.get(f'quantity_{item.pk}')
+            if quantity:
+                selected = True
+                if not cleaned_data.get(f'reason_{item.pk}'):
+                    self.add_error(f'reason_{item.pk}', _('Select a return reason.'))
+        if not self.errors and not selected:
+            raise forms.ValidationError(_('Select at least one part to return.'))
+        return cleaned_data
+
+    def lines(self):
+        return {
+            item.pk: (self.cleaned_data[f'quantity_{item.pk}'] or 0, self.cleaned_data[f'reason_{item.pk}'])
+            for item in self.items
+        }

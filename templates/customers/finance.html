@@ -1,0 +1,47 @@
+{% extends 'customers/cabinet_base.html' %}
+{% load i18n %}
+
+{% block title %}{% translate "Finance" %} — AutoParts{% endblock %}
+
+{% block cabinet_content %}
+<h1 class="h3 mb-3">{% translate "Finance" %}</h1>
+{% include 'customers/includes/finance_card.html' %}
+
+<h2 class="h5 mt-4">{% translate "Overdue orders" %}</h2>
+{% if finance.overdue_orders %}
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>{% translate "Order" %}</th>
+                    <th class="d-none d-md-table-cell">{% translate "Shipped at" %}</th>
+                    <th class="d-none d-sm-table-cell">{% translate "Payment due" %}</th>
+                    <th class="text-end d-none d-sm-table-cell">{% translate "Days overdue" %}</th>
+                    <th class="text-end">{% translate "Left to pay" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in finance.overdue_orders %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'cabinet_order' order.pk %}" class="text-nowrap">{{ order.number }}</a>
+                            <div class="small text-muted d-sm-none">{% blocktranslate with date=order.due_date|date:"SHORT_DATE_FORMAT" %}due {{ date }}{% endblocktranslate %}</div>
+                            <div class="small text-danger d-sm-none">{% translate "Days overdue" %}: {{ order.days_overdue }}</div>
+                        </td>
+                        <td class="d-none d-md-table-cell">{{ order.shipped_at|date:"SHORT_DATE_FORMAT" }}</td>
+                        <td class="d-none d-sm-table-cell">{{ order.due_date|date:"SHORT_DATE_FORMAT" }}</td>
+                        <td class="text-end text-danger d-none d-sm-table-cell">{{ order.days_overdue }}</td>
+                        <td class="text-end text-nowrap">{{ order.balance|floatformat:"2g" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="d-flex justify-content-between fw-semibold">
+        <span>{% translate "Total" %}</span>
+        <span class="text-danger text-nowrap">{% blocktranslate with price=finance.overdue_total|floatformat:"2g" %}{{ price }} UAH{% endblocktranslate %}</span>
+    </p>
+{% else %}
+    <div class="alert alert-success">{% translate "You have no overdue payments." %}</div>
+{% endif %}
+{% endblock %}

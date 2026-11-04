@@ -1,0 +1,30 @@
+{% load i18n %}
+<div class="row g-3">
+    <div class="col-6 col-md-3">
+        <div class="border rounded p-3 h-100">
+            <div class="small text-muted">{% translate "Credit limit" %}</div>
+            <div class="fs-5 fw-semibold text-nowrap">{{ finance.credit_limit|floatformat:"2g" }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="border rounded p-3 h-100">
+            <div class="small text-muted">{% translate "Available limit" %}</div>
+            <div class="fs-5 fw-semibold text-nowrap">{{ finance.free|floatformat:"2g" }}</div>
+            <div class="small text-muted">{% blocktranslate with amount=finance.used|floatformat:"2g" %}used {{ amount }}{% endblocktranslate %}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="border rounded p-3 h-100">
+            <div class="small text-muted">{% translate "Debt" %}</div>
+            <div class="fs-5 fw-semibold text-nowrap">{{ finance.receivable|floatformat:"2g" }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="border rounded p-3 h-100{% if finance.overdue_total %} border-danger{% endif %}">
+            <div class="small text-muted">{% translate "Overdue" %}</div>
+            <div class="fs-5 fw-semibold text-nowrap{% if finance.overdue_total %} text-danger{% endif %}">{{ finance.overdue_total|floatformat:"2g" }}</div>
+            <div class="small text-muted">{% blocktranslate count days=finance.payment_delay_days %}payment term {{ days }} day{% plural %}payment term {{ days }} days{% endblocktranslate %}</div>
+        </div>
+    </div>
+</div>
+<p class="small text-muted mt-2 mb-0">{% translate "Amounts in UAH." %}</p>

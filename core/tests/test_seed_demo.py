@@ -7,6 +7,9 @@ from django.db.models import Sum
 
 from catalog.models import Part
 from customers.models import Customer
+from finance.models import CustomerPayment
+from finance.services import get_overdue_orders
+from orders.models import CustomerReturn, Order, OrderStatusChange
 from warehouse.models import Stock, StockMovement
 
 pytestmark = pytest.mark.django_db
@@ -51,3 +54,31 @@ def test_reset_recreates_same_data():
     seed('--reset')
 
     assert list(Part.objects.order_by('sku').values_list('sku', 'retail_price')) == first
+
+
+def test_seed_creates_orders_through_services():
+    seed()
+
+    statuses = set(Order.objects.values_list('status', flat=True))
+    assert {Order.Status.NEW, Order.Status.SHIPPED, Order.Status.COMPLETED, Order.Status.CANCELLED} <= statuses
+    assert not Order.objects.filter(status_changes__isnull=True).exists()
+    assert (
+        OrderStatusChange.objects.filter(status=Order.Status.SHIPPED).count()
+        == Order.objects.filter(status__in=Order.SHIPPED_STATUSES).count()
+    )
+    shipped = Order.objects.filter(status__in=Order.SHIPPED_STATUSES)
+    assert not shipped.filter(waybill_number='').exists()
+    assert CustomerPayment.objects.exists()
+    assert CustomerReturn.objects.count() == 3
+    assert not Order.objects.filter(status=Order.Status.CANCELLED, cancel_reason='').exists()
+    companies = Customer.objects.filter(type=Customer.Type.COMPANY)
+    assert any(get_overdue_orders(company) for company in companies)
+
+
+def test_reset_recreates_orders():
+    seed()
+    first = Order.objects.count()
+
+    seed('--reset')
+
+    assert Order.objects.count() == first
