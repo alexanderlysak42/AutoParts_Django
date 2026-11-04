@@ -14,10 +14,10 @@
                 <thead>
                     <tr>
                         <th>{% translate "Part" %}</th>
-                        <th class="text-end">{% translate "Price" %}</th>
-                        <th style="width: 8rem;">{% translate "Quantity" %}</th>
+                        <th class="text-end d-none d-md-table-cell">{% translate "Price" %}</th>
+                        <th style="width: 5.5rem;">{% translate "Quantity" %}</th>
                         <th class="text-end">{% translate "Amount" %}</th>
-                        <th></th>
+                        <th class="d-none d-md-table-cell"></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -26,30 +26,33 @@
                             <td>
                                 <a href="{{ line.part.get_absolute_url }}">{{ line.part.name }}</a>
                                 <div class="small text-muted">{{ line.part.manufacturer }} · {{ line.part.sku }}</div>
+                                <div class="small text-muted d-md-none">{% blocktranslate with price=line.price|floatformat:"2g" %}{{ price }} UAH{% endblocktranslate %}</div>
                                 {% if line.is_short %}
                                     <div class="small text-danger">
                                         {% blocktranslate with available=line.available %}Only {{ available }} pcs. available{% endblocktranslate %}
                                     </div>
                                 {% endif %}
+                                <button type="submit" class="btn btn-sm btn-link text-danger p-0 d-md-none" form="remove-{{ line.part.pk }}">{% translate "Remove" %}</button>
                             </td>
-                            <td class="text-end text-nowrap">{{ line.price|floatformat:"2g" }}</td>
+                            <td class="text-end text-nowrap d-none d-md-table-cell">{{ line.price|floatformat:"2g" }}</td>
                             <td>
                                 <input type="number" class="form-control form-control-sm{% if line.is_short %} is-invalid{% endif %}"
                                        name="quantity_{{ line.part.pk }}" value="{{ line.quantity }}" min="0" max="999"
                                        aria-label="{% translate "Quantity" %}">
                             </td>
                             <td class="text-end text-nowrap fw-semibold">{{ line.line_total|floatformat:"2g" }}</td>
-                            <td class="text-end">
-                                <button type="submit" class="btn btn-sm btn-link text-danger" form="remove-{{ line.part.pk }}">{% translate "Remove" %}</button>
+                            <td class="text-end d-none d-md-table-cell">
+                                <button type="submit" class="btn btn-sm btn-link text-danger px-0" form="remove-{{ line.part.pk }}">{% translate "Remove" %}</button>
                             </td>
                         </tr>
                     {% endfor %}
                 </tbody>
                 <tfoot>
                     <tr>
-                        <th colspan="3" class="text-end">{% translate "Total" %}</th>
+                        <th colspan="2" class="text-end d-md-none">{% translate "Total" %}</th>
+                        <th colspan="3" class="text-end d-none d-md-table-cell">{% translate "Total" %}</th>
                         <th class="text-end text-nowrap">{% blocktranslate with price=total|floatformat:"2g" %}{{ price }} UAH{% endblocktranslate %}</th>
-                        <th></th>
+                        <th class="d-none d-md-table-cell"></th>
                     </tr>
                 </tfoot>
             </table>

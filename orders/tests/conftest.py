@@ -1,0 +1,70 @@
+from decimal import Decimal
+
+import pytest
+
+from catalog.models import Part
+from customers.models import Customer
+from customers.services import register_customer
+from orders.services import place_order
+from pricing.models import PriceGroup
+from warehouse.models import Stock
+
+PASSWORD = 'Str0ng-pass-phrase'
+
+
+@pytest.fixture
+def make_part():
+    def make(sku, price='100.00', quantity=10, is_active=True):
+        part = Part.objects.create(
+            sku=sku, name=f'Part {sku}', manufacturer='Bosch', retail_price=Decimal(price), is_active=is_active
+        )
+        Stock.objects.create(part=part, quantity=quantity)
+        return part
+
+    return make
+
+
+@pytest.fixture
+def person():
+    user = register_customer(
+        email='person@example.com', password=PASSWORD, customer_type=Customer.Type.PERSON, first_name='Ivan'
+    )
+    return user.customer
+
+
+@pytest.fixture
+def company():
+    group = PriceGroup.objects.create(name='Wholesale', discount_percent=Decimal('10'))
+    user = register_customer(
+        email='company@example.com',
+        password=PASSWORD,
+        customer_type=Customer.Type.COMPANY,
+        company_name='Company',
+        edrpou='12345678',
+        contact_person='Petro',
+    )
+    Customer.objects.filter(user=user).update(price_group=group, credit_limit=Decimal('1000.00'))
+    return Customer.objects.select_related('price_group').get(user=user)
+
+
+@pytest.fixture
+def person_client(client, person):
+    client.force_login(person.user)
+    return client
+
+
+@pytest.fixture
+def checkout_data():
+    return {
+        'payment_method': 'on_delivery',
+        'delivery_method': 'pickup',
+        'contact_phone': '+380501234567',
+    }
+
+
+@pytest.fixture
+def make_order(checkout_data):
+    def make(customer, items, **overrides):
+        return place_order(customer, items, **{**checkout_data, **overrides})
+
+    return make

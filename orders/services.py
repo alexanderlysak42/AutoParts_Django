@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.conf import settings
+from django.contrib.admin.models import CHANGE, LogEntry
 from django.db import transaction
 from django.utils.translation import gettext as _
 
@@ -104,7 +105,7 @@ def place_order(customer, items, *, payment_method, delivery_method, contact_pho
     return order
 
 
-def change_order_status(order, status, reason=''):
+def change_order_status(order, status, user, reason=''):
     with transaction.atomic():
         order = Order.objects.select_for_update().get(pk=order.pk)
         if not order.can_change_to(status):
@@ -117,16 +118,25 @@ def change_order_status(order, status, reason=''):
                 }
             )
         update_fields = ['status', 'updated_at']
+        changed_fields = ['status']
         if status == Order.Status.CANCELLED:
             reason = reason.strip()
             if not reason:
                 raise StatusChangeError(_('Enter a cancellation reason.'))
             order.cancel_reason = reason
             update_fields.append('cancel_reason')
+            changed_fields.append('cancel_reason')
             quantities = {}
             for item in order.items.all():
                 quantities[item.part_id] = quantities.get(item.part_id, 0) + item.quantity
             release(quantities)
         order.status = status
         order.save(update_fields=update_fields)
+        LogEntry.objects.log_actions(
+            user_id=user.pk,
+            queryset=[order],
+            action_flag=CHANGE,
+            change_message=[{'changed': {'fields': changed_fields}}],
+            single_object=True,
+        )
     return order

@@ -48,11 +48,10 @@ class OrderAdmin(DocumentAdmin):
         changed = skipped = 0
         for order in queryset:
             try:
-                order = change_order_status(order, status, reason)
+                change_order_status(order, status, request.user, reason)
             except StatusChangeError:
                 skipped += 1
                 continue
-            self.log_status_change(request, order)
             changed += 1
         self.report_status_change(request, changed, skipped)
 

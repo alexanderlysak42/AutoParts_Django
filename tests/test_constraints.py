@@ -73,6 +73,14 @@ def test_negative_stock(part):
     assert_rejected(lambda: Stock.objects.create(part=part, quantity=-1))
 
 
+def test_reserved_over_quantity(part):
+    assert_rejected(lambda: Stock.objects.create(part=part, quantity=2, reserved=3))
+
+
+def test_negative_reserved(part):
+    assert_rejected(lambda: Stock.objects.create(part=part, quantity=2, reserved=-1))
+
+
 def test_duplicate_supplier_offer(supplier, part):
     SupplierOffer.objects.create(supplier=supplier, part=part, purchase_price=100)
 
