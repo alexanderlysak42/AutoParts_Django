@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% translate "Checkout" %} — AutoParts{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">{% translate "Checkout" %}</h1>
+
+{% if errors %}
+    <div class="alert alert-danger">
+        <p class="fw-semibold mb-1">{% translate "The order was not placed:" %}</p>
+        <ul class="mb-2">
+            {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+        <a href="{% url 'orders:cart' %}" class="alert-link">{% translate "Back to cart" %}</a>
+    </div>
+{% endif %}
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <fieldset class="mb-4">
+                <legend class="h5">{{ form.delivery_method.label }}</legend>
+                {% for radio in form.delivery_method %}
+                    <div class="form-check">
+                        {{ radio.tag }}
+                        <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                    </div>
+                {% endfor %}
+            </fieldset>
+            {% include 'includes/field.html' with field=form.delivery_address %}
+            {% include 'includes/field.html' with field=form.contact_phone %}
+            <fieldset class="mb-4">
+                <legend class="h5">{{ form.payment_method.label }}</legend>
+                {% for radio in form.payment_method %}
+                    <div class="form-check">
+                        {{ radio.tag }}
+                        <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                    </div>
+                {% endfor %}
+                {% if free_credit is not None %}
+                    <div class="form-text">
+                        {% blocktranslate with amount=free_credit|floatformat:"2g" %}Free credit limit: {{ amount }} UAH{% endblocktranslate %}
+                    </div>
+                {% endif %}
+            </fieldset>
+            {% include 'includes/field.html' with field=form.comment %}
+        </div>
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5">{% translate "Your order" %}</h2>
+                    <ul class="list-unstyled small">
+                        {% for line in lines %}
+                            <li class="d-flex justify-content-between gap-2 py-1 border-bottom">
+                                <span>{{ line.part.name }} × {{ line.quantity }}</span>
+                                <span class="text-nowrap">{{ line.line_total|floatformat:"2g" }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <dl class="row mb-0">
+                        <dt class="col-7 fw-normal">{% translate "Parts" %}</dt>
+                        <dd class="col-5 text-end">{{ items_total|floatformat:"2g" }}</dd>
+                        <dt class="col-7 fw-normal">{% translate "Delivery" %}</dt>
+                        <dd class="col-5 text-end">{{ delivery_cost|floatformat:"2g" }}</dd>
+                        <dt class="col-7">{% translate "Total" %}</dt>
+                        <dd class="col-5 text-end fw-semibold">{% blocktranslate with price=total|floatformat:"2g" %}{{ price }} UAH{% endblocktranslate %}</dd>
+                    </dl>
+                    <p class="small text-muted mt-2">{% translate "Delivery cost is recalculated when you place the order." %}</p>
+                    <button type="submit" class="btn btn-primary w-100">{% translate "Confirm order" %}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}

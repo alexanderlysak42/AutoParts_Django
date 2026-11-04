@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<form method="post" class="flex flex-col gap-4 max-w-2xl">
+    {% csrf_token %}
+    <p>{% translate "The following orders will be cancelled. Reserved parts will be released. Orders that can no longer be cancelled will be skipped." %}</p>
+    <ul class="list-disc pl-6">
+        {% for order in orders %}
+            <li>{{ order }} — {{ order.customer }} ({{ order.get_status_display }})</li>
+            <input type="hidden" name="{{ action_checkbox_name }}" value="{{ order.pk }}">
+        {% endfor %}
+    </ul>
+    {% include "unfold/helpers/field.html" with field=form.reason %}
+    <input type="hidden" name="action" value="mark_cancelled">
+    <input type="hidden" name="apply" value="1">
+    <div class="flex gap-4">
+        <button type="submit" class="bg-red-600 text-white font-semibold px-4 py-2 rounded-default">{% translate "Cancel orders" %}</button>
+        <a href="{% url 'admin:orders_order_changelist' %}" class="px-4 py-2">{% translate "Go back" %}</a>
+    </div>
+</form>
+{% endblock %}
