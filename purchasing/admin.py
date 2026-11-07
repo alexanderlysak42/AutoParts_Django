@@ -77,7 +77,7 @@ class PurchaseItemInline(TabularInline):
 
 class SupplierPaymentInline(ReadOnlyTabularInline):
     model = SupplierPayment
-    fields = ('paid_on', 'amount')
+    fields = ('number', 'paid_on', 'amount')
     readonly_fields = fields
 
 
@@ -113,10 +113,27 @@ class PurchaseAdmin(DocumentAdmin):
 
 @admin.register(SupplierReturn)
 class SupplierReturnAdmin(DocumentAdmin):
-    list_display = ('__str__', 'return_date', 'reason', 'quantity', 'amount', 'status')
+    list_display = (
+        'number',
+        'purchase_number',
+        'part',
+        'return_date',
+        'reason',
+        'quantity',
+        'amount',
+        'status',
+    )
     list_filter = ('status', 'reason', 'return_date')
     list_select_related = ('purchase_item__purchase', 'purchase_item__part')
     search_fields = ('purchase_item__part__sku', 'purchase_item__part__name', 'purchase_item__purchase__supplier__name')
     ordering = ('-return_date', '-id')
     raw_id_fields = ('purchase_item',)
     readonly_fields = ('status', 'created_at', 'updated_at')
+
+    @admin.display(description=_('purchase'), ordering='purchase_item__purchase')
+    def purchase_number(self, obj):
+        return obj.purchase_item.purchase.number
+
+    @admin.display(description=_('part'), ordering='purchase_item__part__name')
+    def part(self, obj):
+        return obj.purchase_item.part

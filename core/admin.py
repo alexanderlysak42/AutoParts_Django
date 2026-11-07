@@ -97,7 +97,7 @@ class ReadOnlyTabularInline(TabularInline):
         return False
 
 
-class DocumentAdmin(ModelAdmin):
+class NumberedAdmin(ModelAdmin):
     allow_bulk_delete = False
 
     @admin.display(description=_('number'), ordering='id')
@@ -110,6 +110,8 @@ class DocumentAdmin(ModelAdmin):
             return queryset.filter(pk=int(match.group(1))), False
         return super().get_search_results(request, queryset, search_term)
 
+
+class DocumentAdmin(NumberedAdmin):
     def get_readonly_fields(self, request, obj=None):
         fields = list(super().get_readonly_fields(request, obj))
         if obj is not None and obj.is_status_final:

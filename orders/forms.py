@@ -96,7 +96,7 @@ class ReturnRequestForm(forms.Form):
             self.fields[f'reason_{item.pk}'] = forms.ChoiceField(
                 label=_('Reason'),
                 required=False,
-                choices=[('', '—'), *ReturnReason.choices],
+                choices=[('', '-'), *ReturnReason.choices],
                 widget=forms.Select(attrs={'class': 'form-select'}),
             )
 

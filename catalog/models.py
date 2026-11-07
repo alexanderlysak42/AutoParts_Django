@@ -33,7 +33,7 @@ class Part(models.Model):
         ]
 
     def __str__(self):
-        return f'{self.sku} — {self.name}'
+        return f'{self.sku} - {self.name}'
 
     def save(self, *args, **kwargs):
         self.sku_normalized = self.normalize_sku(self.sku)

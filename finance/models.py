@@ -3,10 +3,12 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from core.models import TimeStampedModel, money_field
+from core.models import DocumentNumberMixin, StatusTransitionMixin, TimeStampedModel, money_field
 
 
-class CustomerPayment(TimeStampedModel):
+class CustomerPayment(DocumentNumberMixin, TimeStampedModel):
+    NUMBER_PREFIX = 'ПК'
+
     class Method(models.TextChoices):
         CARD = 'card', _('Online by card')
         CASH = 'cash', _('Cash on delivery')
@@ -45,10 +47,12 @@ class CustomerPayment(TimeStampedModel):
         ]
 
     def __str__(self):
-        return f'{self.customer}: {self.amount} ({self.paid_on})'
+        return f'{self.number}: {self.customer} - {self.amount} ({self.paid_on})'
 
 
-class SupplierPayment(TimeStampedModel):
+class SupplierPayment(DocumentNumberMixin, TimeStampedModel):
+    NUMBER_PREFIX = 'ОП'
+
     supplier = models.ForeignKey(
         'purchasing.Supplier', on_delete=models.PROTECT, related_name='payments', verbose_name=_('supplier')
     )
@@ -67,4 +71,21 @@ class SupplierPayment(TimeStampedModel):
         ]
 
     def __str__(self):
-        return f'{self.supplier}: {self.amount} ({self.paid_on})'
+        return f'{self.number}: {self.supplier} - {self.amount} ({self.paid_on})'
+
+
+class CustomerRefund(DocumentNumberMixin, StatusTransitionMixin, TimeStampedModel):
+    NUMBER_PREFIX = 'ВК'
+
+    class Status(models.TextChoices):
+        PENDING = 'pending', _('Awaiting payout')
+        PAID = 'paid', _('Paid out')
+
+    STATUS_TRANSITIONS = {
+        Status.PENDING: {Status.PAID}
+    }
+    STATUS_BADGES = {
+        Status.PENDING: 'warning',
+        Status.PAID: 'success',
+    }
+

@@ -19,7 +19,7 @@ class OrderInline(ReadOnlyTabularInline):
 
 class CustomerPaymentInline(ReadOnlyTabularInline):
     model = CustomerPayment
-    fields = ('paid_on', 'order', 'amount', 'method')
+    fields = ('number', 'paid_on', 'order', 'amount', 'method')
     readonly_fields = fields
     per_page = 10
 

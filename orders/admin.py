@@ -32,7 +32,7 @@ class OrderStatusChangeInline(ReadOnlyTabularInline):
 
 class CustomerPaymentInline(ReadOnlyTabularInline):
     model = CustomerPayment
-    fields = ('paid_on', 'amount', 'method', 'external_transaction_id')
+    fields = ('number', 'paid_on', 'amount', 'method', 'external_transaction_id')
     readonly_fields = fields
 
 

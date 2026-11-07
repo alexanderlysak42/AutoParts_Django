@@ -1,7 +1,7 @@
 {% extends 'customers/cabinet_base.html' %}
 {% load i18n %}
 
-{% block title %}{% translate "Request a return" %} — AutoParts{% endblock %}
+{% block title %}{% translate "Request a return" %} - AutoParts{% endblock %}
 
 {% block cabinet_content %}
 <a href="{% url 'cabinet_order' order.pk %}" class="small">← {% blocktranslate with number=order.number %}Order {{ number }}{% endblocktranslate %}</a>

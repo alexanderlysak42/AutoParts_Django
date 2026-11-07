@@ -56,8 +56,8 @@ class StockMovementAdmin(ModelAdmin):
         'performed_by',
         'purchase_item__purchase',
         'order_item__order',
-        'customer_return__order_item__order',
-        'supplier_return__purchase_item__purchase',
+        'customer_return',
+        'supplier_return',
     )
     date_hierarchy = 'moved_at'
     search_fields = ('part__sku', 'part__sku_normalized', 'part__name')
@@ -69,9 +69,9 @@ class StockMovementAdmin(ModelAdmin):
         if obj.order_item_id:
             return obj.order_item.order.number
         if obj.customer_return_id:
-            return obj.customer_return.order_item.order.number
+            return obj.customer_return.number
         if obj.supplier_return_id:
-            return obj.supplier_return.purchase_item.purchase.number
+            return obj.supplier_return.number
         return ''
 
     def has_add_permission(self, request):

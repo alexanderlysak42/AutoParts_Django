@@ -7,6 +7,7 @@ from catalog.models import Part
 from core.testing import CHECKOUT_DATA, PASSWORD
 from customers.models import Customer
 from customers.services import register_customer
+from finance.models import CustomerPayment
 from orders.services import place_order
 from pricing.models import PriceGroup
 from warehouse.models import Stock
@@ -75,3 +76,11 @@ def manager():
 def company_client(client, company):
     client.force_login(company.user)
     return client
+
+
+@pytest.fixture
+def customer_payment(person, make_part, make_order):
+    order = make_order(person, {make_part('PAY-1').pk: 1})
+    return CustomerPayment.objects.create(
+        customer=person, order=order, amount=order.total, method=CustomerPayment.Method.CASH
+    )

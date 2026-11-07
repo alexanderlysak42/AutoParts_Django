@@ -421,4 +421,4 @@ class Command(BaseCommand):
             self.stdout.write(f'  {title}: {count}')
         self.stdout.write(f'Staff logins (password {DEMO_PASSWORD}):')
         for login, role in STAFF:
-            self.stdout.write(f'  {login}@{DEMO_DOMAIN} — {role}')
+            self.stdout.write(f'  {login}@{DEMO_DOMAIN} - {role}')

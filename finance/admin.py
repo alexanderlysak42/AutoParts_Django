@@ -1,14 +1,13 @@
 from django.contrib import admin
 
-from core.admin import ModelAdmin
+from core.admin import NumberedAdmin
 
 from .models import CustomerPayment, SupplierPayment
 
 
 @admin.register(CustomerPayment)
-class CustomerPaymentAdmin(ModelAdmin):
-    allow_bulk_delete = False
-    list_display = ('paid_on', 'customer', 'order', 'amount', 'method')
+class CustomerPaymentAdmin(NumberedAdmin):
+    list_display = ('number', 'paid_on', 'customer', 'order', 'amount', 'method')
     list_filter = ('method', 'paid_on')
     list_select_related = ('customer', 'customer__user', 'order')
     date_hierarchy = 'paid_on'
@@ -23,9 +22,8 @@ class CustomerPaymentAdmin(ModelAdmin):
 
 
 @admin.register(SupplierPayment)
-class SupplierPaymentAdmin(ModelAdmin):
-    allow_bulk_delete = False
-    list_display = ('paid_on', 'supplier', 'purchase', 'amount')
+class SupplierPaymentAdmin(NumberedAdmin):
+    list_display = ('number', 'paid_on', 'supplier', 'purchase', 'amount')
     list_filter = ('supplier', 'paid_on')
     list_select_related = ('supplier', 'purchase')
     date_hierarchy = 'paid_on'

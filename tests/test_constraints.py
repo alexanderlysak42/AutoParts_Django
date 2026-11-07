@@ -186,7 +186,7 @@ def test_valid_data_is_saved(customer, supplier, purchase, order, part, staff):
     CustomerPayment.objects.create(customer=customer, order=order, amount=490, method='card')
 
     assert part.sku_normalized == 'OC901'
-    assert str(part) == 'oc-90.1 — Oil filter'
+    assert str(part) == 'oc-90.1 - Oil filter'
     assert order.number == f'З-{order.pk:06d}'
     assert purchase.number == f'ЗК-{purchase.pk:06d}'
     assert order_item.line_total == 490

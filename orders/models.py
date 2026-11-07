@@ -6,10 +6,10 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
 
 from core.choices import DeliveryMethod, PaymentMethod, ReturnReason
-from core.models import StatusTransitionMixin, TimeStampedModel, money_field
+from core.models import DocumentNumberMixin, StatusTransitionMixin, TimeStampedModel, money_field
 
 
-class Order(StatusTransitionMixin, TimeStampedModel):
+class Order(DocumentNumberMixin, StatusTransitionMixin, TimeStampedModel):
     NUMBER_PREFIX = 'З'
 
     class Status(models.TextChoices):
@@ -80,10 +80,6 @@ class Order(StatusTransitionMixin, TimeStampedModel):
             'number': self.number,
             'date': date_format(timezone.localtime(self.ordered_at), 'SHORT_DATE_FORMAT'),
         }
-
-    @property
-    def number(self):
-        return f'{self.NUMBER_PREFIX}-{self.pk:06d}' if self.pk else ''
 
     @property
     def status_badge(self):
@@ -163,7 +159,7 @@ class OrderItem(models.Model):
         return self.sale_price * self.quantity
 
 
-class CustomerReturn(StatusTransitionMixin, TimeStampedModel):
+class CustomerReturn(DocumentNumberMixin, StatusTransitionMixin, TimeStampedModel):
     NUMBER_PREFIX = 'В'
 
     class Status(models.TextChoices):
@@ -208,10 +204,6 @@ class CustomerReturn(StatusTransitionMixin, TimeStampedModel):
 
     def __str__(self):
         return f'{self.number}: {self.order_item.part} × {self.quantity}'
-
-    @property
-    def number(self):
-        return f'{self.NUMBER_PREFIX}-{self.pk:06d}' if self.pk else ''
 
     @property
     def status_badge(self):

@@ -1,7 +1,7 @@
 {% extends 'customers/cabinet_base.html' %}
 {% load i18n %}
 
-{% block title %}{% blocktranslate with number=order.number %}Order {{ number }}{% endblocktranslate %} — AutoParts{% endblock %}
+{% block title %}{% blocktranslate with number=order.number %}Order {{ number }}{% endblocktranslate %} - AutoParts{% endblock %}
 
 {% block cabinet_content %}
 <a href="{% url 'cabinet_orders' %}" class="small">← {% translate "My orders" %}</a>
@@ -32,7 +32,7 @@
             <dt class="col-5 mb-2">{% translate "Payment method" %}</dt>
             <dd class="col-7">{{ order.get_payment_method_display }}</dd>
             <dt class="col-5 mb-2">{% translate "Phone" %}</dt>
-            <dd class="col-7">{{ order.contact_phone|default:"—" }}</dd>
+            <dd class="col-7">{{ order.contact_phone|default:"-" }}</dd>
             {% if order.shipped_at %}
                 <dt class="col-5 mb-2">{% translate "Shipped at" %}</dt>
                 <dd class="col-7">{{ order.shipped_at|date:"SHORT_DATE_FORMAT" }}</dd>

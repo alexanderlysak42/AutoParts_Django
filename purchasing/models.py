@@ -8,7 +8,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
 from core.choices import ReturnReason
-from core.models import StatusTransitionMixin, TimeStampedModel, money_field
+from core.models import DocumentNumberMixin, StatusTransitionMixin, TimeStampedModel, money_field
 
 edrpou_validator = RegexValidator(r'^\d{8}$', _('The EDRPOU code must contain 8 digits.'))
 
@@ -49,10 +49,10 @@ class SupplierOffer(models.Model):
         ]
 
     def __str__(self):
-        return f'{self.supplier}: {self.part} — {self.purchase_price}'
+        return f'{self.supplier}: {self.part} - {self.purchase_price}'
 
 
-class Purchase(StatusTransitionMixin, TimeStampedModel):
+class Purchase(DocumentNumberMixin, StatusTransitionMixin, TimeStampedModel):
     NUMBER_PREFIX = 'ЗК'
 
     class Status(models.TextChoices):
@@ -94,10 +94,6 @@ class Purchase(StatusTransitionMixin, TimeStampedModel):
             'number': self.number,
             'date': date_format(self.purchase_date, 'SHORT_DATE_FORMAT'),
         }
-
-    @property
-    def number(self):
-        return f'{self.NUMBER_PREFIX}-{self.pk:06d}' if self.pk else ''
 
     def recalculate_total(self):
         total = self.items.aggregate(
@@ -144,7 +140,9 @@ class PurchaseItem(models.Model):
         return self.purchase_price * self.quantity_ordered
 
 
-class SupplierReturn(StatusTransitionMixin, TimeStampedModel):
+class SupplierReturn(DocumentNumberMixin, StatusTransitionMixin, TimeStampedModel):
+    NUMBER_PREFIX = 'ВП'
+
     class Status(models.TextChoices):
         PLACED = 'placed', _('Placed')
         SHIPPED = 'shipped', _('Shipped')
@@ -174,4 +172,4 @@ class SupplierReturn(StatusTransitionMixin, TimeStampedModel):
         ]
 
     def __str__(self):
-        return f'{self.purchase_item.purchase.number}: {self.purchase_item.part} × {self.quantity}'
+        return f'{self.number}: {self.purchase_item.part} × {self.quantity}'
