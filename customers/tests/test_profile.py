@@ -72,12 +72,24 @@ def test_protected_fields_are_ignored(company_client, company):
     assert str(company.credit_limit) == '1000.00'
 
 
-@pytest.mark.parametrize('phone', ['12345', '+79161234567', 'phone'])
+@pytest.mark.parametrize('phone', ['12345', '+0501234567', 'phone'])
 def test_invalid_phone(person_client, person, phone):
     response = post(person_client, last_name='A', first_name='B', phone=phone)
 
     assert response.status_code == 200
-    assert 'Enter the phone number in the format +380XXXXXXXXX.' in response.content.decode()
+    assert 'Enter the phone number in international format, for example +380501234567.' in response.content.decode()
+
+
+@pytest.mark.parametrize(
+    ('phone', 'expected'),
+    [('+48 601 234 567', '+48601234567'), ('0049 30 123456', '+4930123456')],
+)
+def test_foreign_phone(person_client, person, phone, expected):
+    response = post(person_client, last_name='A', first_name='B', phone=phone)
+
+    assert response.status_code == 302
+    person.refresh_from_db()
+    assert person.phone == expected
 
 
 def test_required_names(person_client):

@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 
 from core.choices import DeliveryMethod, PaymentMethod, ReturnReason
 from core.models import DocumentNumberMixin, StatusTransitionMixin, TimeStampedModel, money_field
+from core.validators import phone_validator
 
 
 class Order(DocumentNumberMixin, StatusTransitionMixin, TimeStampedModel):
@@ -54,7 +55,7 @@ class Order(DocumentNumberMixin, StatusTransitionMixin, TimeStampedModel):
     waybill_number = models.CharField(_('waybill number'), max_length=50, blank=True)
     shipped_at = models.DateTimeField(_('shipped at'), null=True, blank=True)
     total = money_field(_('total'), default=0)
-    contact_phone = models.CharField(_('contact phone'), max_length=20, blank=True)
+    contact_phone = models.CharField(_('contact phone'), max_length=20, blank=True, validators=[phone_validator])
     comment = models.TextField(_('comment'), blank=True)
     cancel_reason = models.TextField(_('cancellation reason'), blank=True)
 

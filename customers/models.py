@@ -5,6 +5,7 @@ from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from core.models import money_field
+from core.validators import normalize_phone, phone_validator
 
 
 class Customer(models.Model):
@@ -22,7 +23,7 @@ class Customer(models.Model):
         validators=[RegexValidator(r'^\d{8}$', _('The EDRPOU code must contain 8 digits.'))],
     )
     contact_person = models.CharField(_('Contact person'), max_length=255, blank=True)
-    phone = models.CharField(_('phone'), max_length=20, blank=True)
+    phone = models.CharField(_('phone'), max_length=20, blank=True, validators=[phone_validator])
     delivery_address = models.TextField(_('delivery address'), blank=True)
     middle_name = models.CharField(_('middle name'), max_length=150, blank=True)
     price_group = models.ForeignKey(
@@ -55,3 +56,7 @@ class Customer(models.Model):
             return self.company_name
         full_name = ' '.join(filter(None, [self.user.last_name, self.user.first_name, self.middle_name]))
         return full_name or self.user.email
+
+    def clean(self):
+        super().clean()
+        self.phone = normalize_phone(self.phone)

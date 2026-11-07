@@ -6,7 +6,7 @@ from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
 from core.forms import BootstrapFormMixin
-from core.validators import normalize_phone, phone_validator
+from core.validators import PHONE_HELP_TEXT, PHONE_PLACEHOLDER, normalize_phone, phone_validator
 from customers.models import Customer
 
 
@@ -115,7 +115,8 @@ class ProfileForm(BootstrapFormMixin, forms.ModelForm):
             self.order_fields(['last_name', 'first_name', 'middle_name', 'phone', 'delivery_address'])
             self.initial.setdefault('last_name', user.last_name)
             self.initial.setdefault('first_name', user.first_name)
-        self.fields['phone'].widget.attrs.update({'placeholder': '+380XXXXXXXXX', 'inputmode': 'tel'})
+        self.fields['phone'].widget.attrs.update({'placeholder': PHONE_PLACEHOLDER, 'inputmode': 'tel', 'type': 'tel'})
+        self.fields['phone'].help_text = PHONE_HELP_TEXT
         self.fields['delivery_address'].max_length = 500
 
     def clean_phone(self):

@@ -9,6 +9,7 @@ from django.utils.translation import pgettext_lazy
 
 from core.choices import ReturnReason
 from core.models import DocumentNumberMixin, StatusTransitionMixin, TimeStampedModel, money_field
+from core.validators import normalize_phone, phone_validator
 
 edrpou_validator = RegexValidator(r'^\d{8}$', _('The EDRPOU code must contain 8 digits.'))
 
@@ -16,7 +17,7 @@ edrpou_validator = RegexValidator(r'^\d{8}$', _('The EDRPOU code must contain 8 
 class Supplier(models.Model):
     name = models.CharField(_('name'), max_length=255, db_index=True)
     address = models.TextField(_('address'), blank=True)
-    phone = models.CharField(_('phone'), max_length=20, blank=True)
+    phone = models.CharField(_('phone'), max_length=20, blank=True, validators=[phone_validator])
     edrpou = models.CharField(_('EDRPOU'), max_length=8, unique=True, validators=[edrpou_validator])
     is_active = models.BooleanField(pgettext_lazy('supplier', 'active'), default=True)
 
@@ -30,6 +31,10 @@ class Supplier(models.Model):
 
     def __str__(self):
         return self.name
+
+    def clean(self):
+        super().clean()
+        self.phone = normalize_phone(self.phone)
 
 
 class SupplierOffer(models.Model):

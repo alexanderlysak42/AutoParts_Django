@@ -1,7 +1,9 @@
+from django import forms
 from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
 
 from core.admin import ModelAdmin, ReadOnlyTabularInline
+from core.forms import PhoneNormalizeMixin
 from finance.models import CustomerPayment
 from orders.models import Order
 
@@ -24,8 +26,27 @@ class CustomerPaymentInline(ReadOnlyTabularInline):
     per_page = 10
 
 
+class CustomerForm(PhoneNormalizeMixin, forms.ModelForm):
+    class Meta:
+        model = Customer
+        fields = (
+            'user',
+            'type',
+            'company_name',
+            'edrpou',
+            'contact_person',
+            'phone',
+            'delivery_address',
+            'middle_name',
+            'price_group',
+            'credit_limit',
+            'payment_delay_days',
+        )
+
+
 @admin.register(Customer)
 class CustomerAdmin(ModelAdmin):
+    form = CustomerForm
     list_display = ('__str__', 'type', 'email', 'phone', 'price_group', 'credit_limit', 'payment_delay_days')
     list_filter = ('type', 'price_group')
     list_select_related = ('user', 'price_group')

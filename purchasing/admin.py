@@ -1,9 +1,11 @@
+from django import forms
 from django.contrib import admin
 from django.db.models import Count
 from django.utils.translation import gettext_lazy as _
 from unfold.admin import TabularInline
 
 from core.admin import DocumentAdmin, ModelAdmin, ReadOnlyTabularInline
+from core.forms import PhoneNormalizeMixin
 from finance.models import SupplierPayment
 
 from .models import Purchase, PurchaseItem, Supplier, SupplierOffer, SupplierReturn
@@ -15,8 +17,15 @@ class SupplierOfferInline(TabularInline):
     autocomplete_fields = ('part',)
 
 
+class SupplierForm(PhoneNormalizeMixin, forms.ModelForm):
+    class Meta:
+        model = Supplier
+        fields = ('name', 'address', 'phone', 'edrpou', 'is_active')
+
+
 @admin.register(Supplier)
 class SupplierAdmin(ModelAdmin):
+    form = SupplierForm
     list_display = ('name', 'edrpou', 'phone', 'offers_count', 'is_active')
     list_filter = ('is_active',)
     search_fields = ('name', 'edrpou')

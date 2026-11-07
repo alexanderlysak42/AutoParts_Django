@@ -25,6 +25,7 @@ from warehouse.models import Stock, StockMovement
 SEED = 42
 DEMO_DOMAIN = 'demo.ua'
 DEMO_PASSWORD = 'Demo-pass-2026'
+MOBILE_OPERATOR_CODES = ('50', '63', '66', '67', '68', '73', '93', '95', '96', '97', '98', '99')
 PART_COUNT = 200
 PERSON_COUNT = 18
 COMPANY_COUNT = 5
@@ -188,7 +189,8 @@ class Command(BaseCommand):
                 return edrpou
 
     def phone(self):
-        return self.fake.phone_number()[:20]
+        operator = self.rng.choice(MOBILE_OPERATOR_CODES)
+        return f'+380{operator}{self.rng.randint(1_000_000, 9_999_999)}'
 
     def create_suppliers(self):
         return [

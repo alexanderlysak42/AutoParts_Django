@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-04 12:05+0200\n"
+"POT-Creation-Date: 2026-11-07 13:08+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -478,8 +478,11 @@ msgstr "Повернутися на сайт"
 msgid "Search apps and models..."
 msgstr "Пошук розділів і моделей..."
 
-msgid "Enter the phone number in the format +380XXXXXXXXX."
-msgstr "Введіть номер телефону у форматі +380XXXXXXXXX."
+msgid "International format: + country code and number."
+msgstr "Міжнародний формат: + код країни і номер."
+
+msgid "Enter the phone number in international format, for example +380501234567."
+msgstr "Введіть номер телефону в міжнародному форматі, наприклад +380501234567."
 
 msgid "e-mail"
 msgstr "e-mail"
@@ -628,6 +631,16 @@ msgstr "оплата постачальнику"
 
 msgid "supplier payments"
 msgstr "оплати постачальникам"
+
+#, fuzzy
+#| msgid "Awaiting payment"
+msgid "Awaiting payout"
+msgstr "Очікує оплати"
+
+#, fuzzy
+#| msgid "Paid"
+msgid "Paid out"
+msgstr "Оплачено"
 
 msgid "line total"
 msgstr "сума рядка"

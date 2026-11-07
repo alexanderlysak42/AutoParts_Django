@@ -2,7 +2,7 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from core.choices import DeliveryMethod, PaymentMethod, ReturnReason
-from core.validators import normalize_phone, phone_validator
+from core.validators import PHONE_HELP_TEXT, PHONE_PLACEHOLDER, normalize_phone, phone_validator
 
 from .services import can_use_deferred_payment
 
@@ -23,7 +23,10 @@ class CheckoutForm(forms.Form):
     contact_phone = forms.CharField(
         label=_('Phone'),
         max_length=20,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '+380XXXXXXXXX', 'inputmode': 'tel'}),
+        help_text=PHONE_HELP_TEXT,
+        widget=forms.TextInput(
+            attrs={'class': 'form-control', 'placeholder': PHONE_PLACEHOLDER, 'inputmode': 'tel', 'type': 'tel'}
+        ),
     )
     payment_method = forms.ChoiceField(
         label=_('Payment method'),

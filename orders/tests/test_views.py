@@ -98,7 +98,7 @@ def test_place_order_redirects_and_resubmit_does_not_duplicate(person_client, fi
     ('overrides', 'field'),
     [
         ({'contact_phone': '050123456'}, 'contact_phone'),
-        ({'contact_phone': '+79161234567'}, 'contact_phone'),
+        ({'contact_phone': '+0501234567'}, 'contact_phone'),
         ({'contact_phone': ''}, 'contact_phone'),
         ({'delivery_method': 'courier', 'delivery_address': ''}, 'delivery_address'),
         ({'payment_method': 'deferred'}, 'payment_method'),
@@ -181,6 +181,13 @@ def test_phone_is_normalized(person_client, filled_cart, phone):
 
     assert response.status_code == 302
     assert Order.objects.get().contact_phone == '+380501234567'
+
+
+def test_foreign_phone_at_checkout(person_client, filled_cart):
+    response = checkout_post(person_client, contact_phone='+48 601 234 567')
+
+    assert response.status_code == 302
+    assert Order.objects.get().contact_phone == '+48601234567'
 
 
 def test_profile_phone_is_prefilled_normalized(person_client, person, filled_cart):
