@@ -7,6 +7,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from catalog.models import Part
+from core.choices import DeliveryMethod
 from customers.selectors import get_request_customer
 from finance.services import get_free_credit
 
@@ -104,6 +105,8 @@ def checkout(request):
         'lines': lines,
         'items_total': items_total,
         'delivery_cost': delivery_cost,
+        'courier': DeliveryMethod.COURIER,
+        'courier_cost': get_delivery_cost(DeliveryMethod.COURIER, items_total),
         'total': items_total + delivery_cost,
         'free_credit': get_free_credit(customer) if can_use_deferred_payment(customer) else None,
     }

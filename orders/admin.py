@@ -8,7 +8,7 @@ from core.admin import DocumentAdmin, ReadOnlyTabularInline
 from finance.models import CustomerPayment
 
 from .forms import CancelOrderForm
-from .models import CustomerReturn, Order, OrderItem
+from .models import CustomerReturn, Order, OrderItem, OrderStatusChange
 from .services import StatusChangeError, change_order_status
 
 
@@ -21,6 +21,13 @@ class OrderItemInline(ReadOnlyTabularInline):
     @admin.display(description=_('line total'))
     def line_total(self, obj):
         return obj.line_total
+
+
+class OrderStatusChangeInline(ReadOnlyTabularInline):
+    model = OrderStatusChange
+    show_change_link = False
+    fields = ('changed_at', 'status', 'changed_by', 'comment')
+    readonly_fields = fields
 
 
 class CustomerPaymentInline(ReadOnlyTabularInline):
@@ -37,8 +44,17 @@ class OrderAdmin(DocumentAdmin):
     date_hierarchy = 'ordered_at'
     search_fields = ('customer__company_name', 'customer__user__email', 'customer__user__last_name', 'waybill_number')
     autocomplete_fields = ('customer',)
-    readonly_fields = ('customer', 'status', 'payment_method', 'delivery_cost', 'total', 'created_at', 'updated_at')
-    inlines = (OrderItemInline, CustomerPaymentInline)
+    readonly_fields = (
+        'customer',
+        'status',
+        'payment_method',
+        'delivery_cost',
+        'total',
+        'shipped_at',
+        'created_at',
+        'updated_at',
+    )
+    inlines = (OrderItemInline, OrderStatusChangeInline, CustomerPaymentInline)
     actions = ('mark_confirmed', 'mark_cancelled')
 
     def has_add_permission(self, request):
@@ -48,11 +64,10 @@ class OrderAdmin(DocumentAdmin):
         changed = skipped = 0
         for order in queryset:
             try:
-                order = change_order_status(order, status, reason)
+                change_order_status(order, status, request.user, reason)
             except StatusChangeError:
                 skipped += 1
                 continue
-            self.log_status_change(request, order)
             changed += 1
         self.report_status_change(request, changed, skipped)
 
@@ -79,14 +94,32 @@ class OrderAdmin(DocumentAdmin):
 
 @admin.register(CustomerReturn)
 class CustomerReturnAdmin(DocumentAdmin):
-    list_display = ('__str__', 'return_date', 'reason', 'quantity', 'refund_amount', 'status', 'is_defective')
+    list_display = (
+        'number',
+        'order_number',
+        'part',
+        'return_date',
+        'reason',
+        'quantity',
+        'refund_amount',
+        'status',
+        'is_defective',
+    )
     list_filter = ('status', 'reason', 'is_defective', 'return_date')
     list_select_related = ('order_item__order', 'order_item__part')
     search_fields = ('order_item__part__sku', 'order_item__part__name', 'order_item__order__customer__user__email')
     ordering = ('-return_date', '-id')
     raw_id_fields = ('order_item',)
-    readonly_fields = ('status', 'created_at', 'updated_at')
+    readonly_fields = ('status', 'comment', 'created_at', 'updated_at')
     actions = ('mark_approved', 'mark_rejected')
+
+    @admin.display(description=_('order'), ordering='order_item__order')
+    def order_number(self, obj):
+        return obj.order_item.order.number
+
+    @admin.display(description=_('part'), ordering='order_item__part__name')
+    def part(self, obj):
+        return obj.order_item.part
 
     @admin.action(description=_('Approve selected returns'), permissions=['change'])
     def mark_approved(self, request, queryset):

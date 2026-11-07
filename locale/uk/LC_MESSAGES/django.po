@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-03 06:56+0200\n"
+"POT-Creation-Date: 2026-11-04 12:05+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -478,6 +478,9 @@ msgstr "Повернутися на сайт"
 msgid "Search apps and models..."
 msgstr "Пошук розділів і моделей..."
 
+msgid "Enter the phone number in the format +380XXXXXXXXX."
+msgstr "Введіть номер телефону у форматі +380XXXXXXXXX."
+
 msgid "e-mail"
 msgstr "e-mail"
 
@@ -520,6 +523,15 @@ msgstr "Компанія з таким ЄДРПОУ вже зареєстров�
 msgid "Passwords do not match."
 msgstr "Паролі не збігаються."
 
+msgid "Middle name"
+msgstr "По батькові"
+
+msgid "Phone"
+msgstr "Телефон"
+
+msgid "Delivery address"
+msgstr "Адреса доставки"
+
 msgid "Individual"
 msgstr "Фізична особа"
 
@@ -552,6 +564,28 @@ msgstr "Клієнт"
 
 msgid "Can manage customer credit terms"
 msgstr "Може змінювати кредитні умови клієнта"
+
+msgid "All"
+msgstr "Усі"
+
+msgid "Active"
+msgstr "Активні"
+
+msgid "Completed"
+msgstr "Виконано"
+
+msgid "Cancelled"
+msgstr "Скасовано"
+
+msgid "This order cannot be returned."
+msgstr "Це замовлення не можна повернути."
+
+#, python-format
+msgid "Return request %(numbers)s has been sent. A manager will review it."
+msgstr "Заявку %(numbers)s надіслано. Менеджер її розгляне."
+
+msgid "Your contact details have been saved."
+msgstr "Контактні дані збережено."
 
 msgid "Cash on delivery"
 msgstr "Готівкою при отриманні"
@@ -604,6 +638,12 @@ msgstr "Підтвердити вибрані замовлення"
 msgid "Cancel selected orders"
 msgstr "Скасувати вибрані замовлення"
 
+msgid "Cancel orders"
+msgstr "Скасувати замовлення"
+
+msgid "part"
+msgstr "деталь"
+
 msgid "Approve selected returns"
 msgstr "Погодити вибрані повернення"
 
@@ -612,6 +652,37 @@ msgstr "Відхилити вибрані повернення"
 
 msgid "Orders"
 msgstr "Замовлення"
+
+msgid "Delivery method"
+msgstr "Спосіб доставки"
+
+msgid "Payment method"
+msgstr "Спосіб оплати"
+
+msgid "Comment"
+msgstr "Коментар"
+
+msgid "Enter a delivery address."
+msgstr "Вкажіть адресу доставки."
+
+msgid "Cancellation reason"
+msgstr "Причина скасування"
+
+msgid "Quantity"
+msgstr "Кількість"
+
+#, python-format
+msgid "You can return at most %(limit_value)s pcs."
+msgstr "Можна повернути не більше %(limit_value)s шт."
+
+msgid "Reason"
+msgstr "Причина"
+
+msgid "Select a return reason."
+msgstr "Виберіть причину повернення."
+
+msgid "Select at least one part to return."
+msgstr "Виберіть хоча б одну деталь для повернення."
 
 msgid "New"
 msgstr "Новий"
@@ -631,12 +702,6 @@ msgstr "Зібрано"
 msgid "Shipped"
 msgstr "Відвантажено"
 
-msgid "Completed"
-msgstr "Виконано"
-
-msgid "Cancelled"
-msgstr "Скасовано"
-
 msgid "ordered at"
 msgstr "дата замовлення"
 
@@ -652,8 +717,17 @@ msgstr "вартість доставки"
 msgid "waybill number"
 msgstr "номер ТТН"
 
+msgid "shipped at"
+msgstr "дата відвантаження"
+
 msgid "total"
 msgstr "сума"
+
+msgid "contact phone"
+msgstr "контактний телефон"
+
+msgid "comment"
+msgstr "коментар"
 
 msgid "cancellation reason"
 msgstr "причина скасування"
@@ -665,8 +739,17 @@ msgstr "замовлення"
 msgid "%(number)s of %(date)s"
 msgstr "%(number)s від %(date)s"
 
-msgid "part"
-msgstr "деталь"
+msgid "changed at"
+msgstr "час зміни"
+
+msgid "changed by"
+msgstr "хто змінив"
+
+msgid "order status change"
+msgstr "зміна статусу замовлення"
+
+msgid "order status history"
+msgstr "історія статусів замовлення"
 
 msgid "quantity"
 msgstr "кількість"
@@ -710,11 +793,89 @@ msgstr "сума повернення"
 msgid "defective"
 msgstr "брак"
 
+msgid "customer comment"
+msgstr "коментар клієнта"
+
 msgid "customer return"
 msgstr "повернення від клієнта"
 
 msgid "customer returns"
 msgstr "повернення від клієнтів"
+
+msgid "cart"
+msgstr "кошик"
+
+msgid "carts"
+msgstr "кошики"
+
+msgid "cart item"
+msgstr "позиція кошика"
+
+msgid "cart items"
+msgstr "позиції кошика"
+
+msgid "Your cart is empty."
+msgstr "Ваш кошик порожній."
+
+msgid "Deferred payment is not available for your account."
+msgstr "Відстрочка платежу недоступна для вашого облікового запису."
+
+#, python-format
+msgid "Part #%(id)d is no longer sold."
+msgstr "Деталь №%(id)d більше не продається."
+
+#, python-format
+msgid "%(name)s (%(sku)s): only %(available)d pcs. available."
+msgstr "%(name)s (%(sku)s): доступно лише %(available)d шт."
+
+#, python-format
+msgid "The order total %(total)s UAH exceeds your free credit limit %(free)s UAH."
+msgstr "Сума замовлення %(total)s грн перевищує вільний кредитний ліміт %(free)s грн."
+
+#, python-format
+msgid "The order %(number)s cannot be changed from “%(current)s” to “%(new)s”."
+msgstr "Замовлення %(number)s не можна перевести зі статусу «%(current)s» у «%(new)s»."
+
+msgid "Enter a cancellation reason."
+msgstr "Вкажіть причину скасування."
+
+msgid "Order not found."
+msgstr "Замовлення не знайдено."
+
+msgid "Only shipped orders can be returned."
+msgstr "Повернути можна лише відвантажене замовлення."
+
+#, python-format
+msgid "The return period ended on %(date)s."
+msgstr "Строк повернення минув %(date)s."
+
+msgid "The part is not in this order."
+msgstr "Цієї деталі немає в замовленні."
+
+#, python-format
+msgid "%(name)s: you can return at most %(available)d pcs."
+msgstr "%(name)s: можна повернути не більше %(available)d шт."
+
+#, python-format
+msgid "%(name)s: select a return reason."
+msgstr "%(name)s: виберіть причину повернення."
+
+#, python-format
+msgid "%(name)s is no longer sold and was removed from the cart."
+msgstr "%(name)s більше не продається і видалено з кошика."
+
+#, python-format
+msgid "%(name)s added to the cart."
+msgstr "%(name)s додано до кошика."
+
+msgid "The cart has been updated."
+msgstr "Кошик оновлено."
+
+msgid "Only customers can place orders."
+msgstr "Оформлювати замовлення можуть лише клієнти."
+
+msgid "Some parts are no longer sold and were removed from the cart."
+msgstr "Деякі деталі більше не продаються і видалені з кошика."
 
 msgid "customers"
 msgstr "клієнтів"
@@ -846,6 +1007,9 @@ msgstr "Завантажити звіт про помилки (CSV)"
 msgid "Only the first 200 errors are shown. Download the report to see all of them."
 msgstr "Показано перші 200 помилок. Завантажте звіт, щоб побачити всі."
 
+msgid "The following orders will be cancelled. Reserved parts will be released. Orders that can no longer be cancelled will be skipped."
+msgstr "Наступні замовлення буде скасовано. Зарезервовані деталі буде звільнено. Замовлення, які вже не можна скасувати, буде пропущено."
+
 msgid "In stock"
 msgstr "В наявності"
 
@@ -855,6 +1019,7 @@ msgstr "Закінчується"
 msgid "On order"
 msgstr "Під замовлення"
 
+#, python-format
 msgid "%(quantity)s pcs."
 msgstr "%(quantity)s шт."
 
@@ -874,9 +1039,6 @@ msgstr "Опис"
 
 msgid "Add to cart"
 msgstr "До кошика"
-
-msgid "Online ordering will be available soon."
-msgstr "Онлайн-замовлення скоро стане доступним."
 
 msgid "Find"
 msgstr "Знайти"
@@ -940,11 +1102,179 @@ msgstr "Зареєструйте компанію з кодом ЄДРПОУ т�
 msgid "Cabinet"
 msgstr "Кабінет"
 
+msgid "Details"
+msgstr "Докладніше"
+
+msgid "Recent orders"
+msgstr "Останні замовлення"
+
+msgid "All orders"
+msgstr "Усі замовлення"
+
+msgid "You have no orders yet."
+msgstr "У вас ще немає замовлень."
+
+msgid "Go to catalog"
+msgstr "До каталогу"
+
+msgid "Returns in progress"
+msgstr "Повернення в роботі"
+
+msgid "All returns"
+msgstr "Усі повернення"
+
+msgid "Overview"
+msgstr "Огляд"
+
+msgid "My orders"
+msgstr "Мої замовлення"
+
+msgid "My returns"
+msgstr "Мої повернення"
+
+msgid "Contact details"
+msgstr "Контактні дані"
+
+msgid "Overdue orders"
+msgstr "Прострочені замовлення"
+
+msgid "Order"
+msgstr "Замовлення"
+
+msgid "Shipped at"
+msgstr "Відвантажено"
+
+msgid "Payment due"
+msgstr "Сплатити до"
+
+msgid "Days overdue"
+msgstr "Днів прострочення"
+
+msgid "Left to pay"
+msgstr "Залишилось сплатити"
+
+#, python-format
+msgid "due %(date)s"
+msgstr "сплатити до %(date)s"
+
+msgid "Total"
+msgstr "Разом"
+
+msgid "You have no overdue payments."
+msgstr "У вас немає прострочених платежів."
+
+msgid "Credit limit"
+msgstr "Кредитний ліміт"
+
+msgid "Available limit"
+msgstr "Вільний ліміт"
+
+#, python-format
+msgid "used %(amount)s"
+msgstr "використано %(amount)s"
+
+msgid "Debt"
+msgstr "Заборгованість"
+
+msgid "Overdue"
+msgstr "Прострочено"
+
+#, python-format
+msgid "payment term %(days)s day"
+msgid_plural "payment term %(days)s days"
+msgstr[0] "відстрочка %(days)s день"
+msgstr[1] "відстрочка %(days)s дні"
+msgstr[2] "відстрочка %(days)s днів"
+msgstr[3] "відстрочка %(days)s дня"
+
+msgid "Amounts in UAH."
+msgstr "Суми в гривнях."
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "Items"
+msgstr "Склад замовлення"
+
+msgid "Return"
+msgstr "Повернення"
+
+msgid "Amount"
+msgstr "Сума"
+
+#, python-format
+msgid "Order %(number)s"
+msgstr "Замовлення %(number)s"
+
+msgid "Status history"
+msgstr "Історія статусів"
+
+msgid "Ordered at"
+msgstr "Дата замовлення"
+
+msgid "Waybill"
+msgstr "Накладна"
+
+msgid "Track parcel"
+msgstr "Відстежити посилку"
+
+msgid "will appear after shipment"
+msgstr "з’явиться після відвантаження"
+
+msgid "Price"
+msgstr "Ціна"
+
+#, python-format
+msgid "returned or requested: %(count)s pcs."
+msgstr "повернуто або заявлено: %(count)s шт."
+
+msgid "Delivery"
+msgstr "Доставка"
+
+msgid "Request a return"
+msgstr "Оформити повернення"
+
+#, python-format
+msgid "Returns are accepted until %(date)s."
+msgstr "Повернення приймаються до %(date)s."
+
+msgid "Returns"
+msgstr "Повернення"
+
+#, python-format
+msgid "Specify how many pieces you want to return and why. Returns are accepted until %(date)s."
+msgstr "Вкажіть, скільки штук і чому ви хочете повернути. Повернення приймаються до %(date)s."
+
+#, python-format
+msgid "Bought: %(bought)s pcs., can be returned: %(available)s pcs."
+msgstr "Куплено: %(bought)s шт., можна повернути: %(available)s шт."
+
+msgid "Send request"
+msgstr "Надіслати заявку"
+
+msgid "Order number"
+msgstr "Номер замовлення"
+
+msgid "No orders found."
+msgstr "Замовлень не знайдено."
+
+msgid "Save"
+msgstr "Зберегти"
+
+msgid "To change these details, contact your manager."
+msgstr "Щоб змінити ці дані, зверніться до менеджера."
+
+msgid "Change password"
+msgstr "Змінити пароль"
+
 msgid "Registration"
 msgstr "Реєстрація"
 
 msgid "Already have an account?"
 msgstr "Вже маєте акаунт?"
+
+msgid "You have no returns. A return can be requested on the page of a shipped order."
+msgstr "У вас немає повернень. Оформити повернення можна на сторінці відвантаженого замовлення."
 
 msgid "Toggle navigation"
 msgstr "Перемкнути навігацію"
@@ -955,11 +1285,68 @@ msgstr "Головна"
 msgid "Admin"
 msgstr "Адмінпанель"
 
+msgid "Cart"
+msgstr "Кошик"
+
 msgid "Log out"
 msgstr "Вийти"
 
 msgid "Language"
 msgstr "Мова"
+
+#, python-format
+msgid "Only %(available)s pcs. available"
+msgstr "Доступно лише %(available)s шт."
+
+msgid "Remove"
+msgstr "Видалити"
+
+msgid "Continue shopping"
+msgstr "Продовжити покупки"
+
+msgid "Update cart"
+msgstr "Оновити кошик"
+
+msgid "Place order"
+msgstr "Оформити замовлення"
+
+msgid "Reduce the quantity of parts that are not available to place the order."
+msgstr "Щоб оформити замовлення, зменште кількість деталей, яких немає в наявності."
+
+msgid "Checkout"
+msgstr "Оформлення замовлення"
+
+msgid "The order was not placed:"
+msgstr "Замовлення не оформлено:"
+
+msgid "Back to cart"
+msgstr "Повернутися до кошика"
+
+#, python-format
+msgid "Free credit limit: %(amount)s UAH"
+msgstr "Вільний кредитний ліміт: %(amount)s грн"
+
+msgid "Your order"
+msgstr "Ваше замовлення"
+
+msgid "Delivery cost is recalculated when you place the order."
+msgstr "Вартість доставки перераховується під час оформлення замовлення."
+
+msgid "Confirm order"
+msgstr "Підтвердити замовлення"
+
+msgid "Order placed"
+msgstr "Замовлення оформлено"
+
+#, python-format
+msgid "Order %(number)s has been placed"
+msgstr "Замовлення %(number)s оформлено"
+
+msgid "A manager will contact you to confirm the order."
+msgstr "Менеджер зв’яжеться з вами, щоб підтвердити замовлення."
+
+msgid "Go to order"
+msgstr "Перейти до замовлення"
 
 msgid "Login"
 msgstr "Вхід"
@@ -973,14 +1360,17 @@ msgstr "Ще немає акаунта?"
 msgid "Password changed"
 msgstr "Пароль змінено"
 
+msgid "Your password has been changed."
+msgstr "Пароль змінено."
+
+msgid "Back"
+msgstr "Назад"
+
 msgid "Your password has been set. You can now log in."
 msgstr "Пароль встановлено. Тепер ви можете увійти."
 
 msgid "New password"
 msgstr "Новий пароль"
-
-msgid "Change password"
-msgstr "Змінити пароль"
 
 msgid "Invalid link"
 msgstr "Недійсне посилання"
@@ -1015,8 +1405,14 @@ msgstr "Надіслати посилання"
 msgid "Below minimum"
 msgstr "Нижче мінімуму"
 
+msgid "available"
+msgstr "доступно"
+
 msgid "document"
 msgstr "документ"
+
+msgid "reserved"
+msgstr "резерв"
 
 msgid "minimum quantity"
 msgstr "мінімальний залишок"
@@ -1056,3 +1452,6 @@ msgstr "рух товару"
 
 msgid "stock movements"
 msgstr "рух товарів"
+
+#~ msgid "Online ordering will be available soon."
+#~ msgstr "Онлайн-замовлення скоро стане доступним."

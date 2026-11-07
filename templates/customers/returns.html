@@ -1,0 +1,14 @@
+{% extends 'customers/cabinet_base.html' %}
+{% load i18n %}
+
+{% block title %}{% translate "My returns" %} — AutoParts{% endblock %}
+
+{% block cabinet_content %}
+<h1 class="h3 mb-3">{% translate "My returns" %}</h1>
+{% if page.object_list %}
+    {% include 'customers/includes/return_rows.html' with returns=page.object_list show_order=True %}
+    {% include 'includes/pagination.html' %}
+{% else %}
+    <div class="alert alert-light border">{% translate "You have no returns. A return can be requested on the page of a shipped order." %}</div>
+{% endif %}
+{% endblock %}

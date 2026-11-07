@@ -2,6 +2,7 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
+from django.utils import timezone
 
 from catalog.models import Part
 from customers.models import Customer
@@ -71,6 +72,14 @@ def test_duplicate_part_in_order(order, part):
 
 def test_negative_stock(part):
     assert_rejected(lambda: Stock.objects.create(part=part, quantity=-1))
+
+
+def test_reserved_over_quantity(part):
+    assert_rejected(lambda: Stock.objects.create(part=part, quantity=2, reserved=3))
+
+
+def test_negative_reserved(part):
+    assert_rejected(lambda: Stock.objects.create(part=part, quantity=2, reserved=-1))
 
 
 def test_duplicate_supplier_offer(supplier, part):
@@ -182,3 +191,19 @@ def test_valid_data_is_saved(customer, supplier, purchase, order, part, staff):
     assert purchase.number == f'ЗК-{purchase.pk:06d}'
     assert order_item.line_total == 490
     assert sum(part.stock_movements.values_list('quantity', flat=True)) == part.stock.quantity
+
+
+@pytest.mark.parametrize(
+    ('status', 'shipped'),
+    [('shipped', False), ('completed', False), ('new', True), ('cancelled', True)],
+)
+def test_shipped_at_matches_status(customer, status, shipped):
+    assert_rejected(
+        lambda: Order.objects.create(
+            customer=customer,
+            payment_method='online',
+            delivery_method='pickup',
+            status=status,
+            shipped_at=timezone.now() if shipped else None,
+        )
+    )

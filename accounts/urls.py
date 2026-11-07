@@ -2,7 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
 from . import views
-from .forms import LoginForm, NewPasswordForm, ResetPasswordForm
+from .forms import ChangePasswordForm, LoginForm, NewPasswordForm, ResetPasswordForm
 
 urlpatterns = [
     path('home/', views.home, name='home'),
@@ -20,6 +20,11 @@ urlpatterns = [
         'reset/<uidb64>/<token>/',
         auth_views.PasswordResetConfirmView.as_view(form_class=NewPasswordForm),
         name='password_reset_confirm',
+    ),
+    path(
+        'password_change/',
+        auth_views.PasswordChangeView.as_view(form_class=ChangePasswordForm),
+        name='password_change',
     ),
     path('', include('django.contrib.auth.urls')),
 ]

@@ -1,15 +1,43 @@
-{% extends 'base.html' %}
+{% extends 'customers/cabinet_base.html' %}
 {% load i18n %}
 
-{% block title %}{% translate "Cabinet" %}{% endblock %}
+{% block title %}{% translate "Cabinet" %} — AutoParts{% endblock %}
 
-{% block content %}
-<h1 class="h3 mb-4">{% translate "Cabinet" %}</h1>
+{% block cabinet_content %}
+<h1 class="h3 mb-1">{% translate "Cabinet" %}</h1>
+<p class="text-muted">{{ customer }} · {{ customer.get_type_display }} · {{ customer.user.email }}</p>
 
-<div class="card shadow-sm">
-    <div class="card-body">
-        <h2 class="h5 card-title">{{ customer }}</h2>
-        <p class="card-text text-muted mb-0">{{ customer.get_type_display }} · {{ customer.user.email }}</p>
-    </div>
-</div>
+{% if finance %}
+    <section class="mb-4">
+        <h2 class="h5 d-flex justify-content-between align-items-center">
+            {% translate "Finance" %}
+            <a href="{% url 'cabinet_finance' %}" class="small fw-normal">{% translate "Details" %}</a>
+        </h2>
+        {% include 'customers/includes/finance_card.html' %}
+    </section>
+{% endif %}
+
+<section class="mb-4">
+    <h2 class="h5 d-flex justify-content-between align-items-center">
+        {% translate "Recent orders" %}
+        <a href="{% url 'cabinet_orders' %}" class="small fw-normal">{% translate "All orders" %}</a>
+    </h2>
+    {% if orders %}
+        {% include 'customers/includes/order_rows.html' %}
+    {% else %}
+        <div class="alert alert-light border">
+            {% translate "You have no orders yet." %} <a href="{% url 'catalog:list' %}">{% translate "Go to catalog" %}</a>
+        </div>
+    {% endif %}
+</section>
+
+{% if returns %}
+    <section>
+        <h2 class="h5 d-flex justify-content-between align-items-center">
+            {% translate "Returns in progress" %}
+            <a href="{% url 'cabinet_returns' %}" class="small fw-normal">{% translate "All returns" %}</a>
+        </h2>
+        {% include 'customers/includes/return_rows.html' with show_order=True %}
+    </section>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-3">
+        <nav class="nav nav-pills flex-nowrap flex-lg-column overflow-auto gap-1 pb-2 pb-lg-0" aria-label="{% translate "Cabinet" %}">
+            {% url 'cabinet' as url %}<a class="nav-link text-nowrap{% if section == 'dashboard' %} active{% endif %}" href="{{ url }}" {% if section == 'dashboard' %}aria-current="page"{% endif %}>{% translate "Overview" %}</a>
+            {% url 'cabinet_orders' as url %}<a class="nav-link text-nowrap{% if section == 'orders' %} active{% endif %}" href="{{ url }}" {% if section == 'orders' %}aria-current="page"{% endif %}>{% translate "My orders" %}</a>
+            {% url 'cabinet_returns' as url %}<a class="nav-link text-nowrap{% if section == 'returns' %} active{% endif %}" href="{{ url }}" {% if section == 'returns' %}aria-current="page"{% endif %}>{% translate "My returns" %}</a>
+            {% if is_company %}
+                {% url 'cabinet_finance' as url %}<a class="nav-link text-nowrap{% if section == 'finance' %} active{% endif %}" href="{{ url }}" {% if section == 'finance' %}aria-current="page"{% endif %}>{% translate "Finance" %}</a>
+            {% endif %}
+            {% url 'cabinet_profile' as url %}<a class="nav-link text-nowrap{% if section == 'profile' %} active{% endif %}" href="{{ url }}" {% if section == 'profile' %}aria-current="page"{% endif %}>{% translate "Contact details" %}</a>
+        </nav>
+    </div>
+    <div class="col-lg-9">
+        {% block cabinet_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

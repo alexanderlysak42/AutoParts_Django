@@ -2,9 +2,11 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
 from core.forms import BootstrapFormMixin
+from core.validators import normalize_phone, phone_validator
 from customers.models import Customer
 
 
@@ -84,3 +86,54 @@ class RegistrationForm(BootstrapFormMixin, forms.Form):
                 'contact_person': data['contact_person'],
             }
         return {**common, 'first_name': data['first_name'], 'last_name': data['last_name']}
+
+
+class ProfileForm(BootstrapFormMixin, forms.ModelForm):
+    last_name = forms.CharField(label=_('Last name'), max_length=150)
+    first_name = forms.CharField(label=_('First name'), max_length=150)
+
+    class Meta:
+        model = Customer
+        fields = ('contact_person', 'middle_name', 'phone', 'delivery_address')
+        labels = {
+            'contact_person': _('Contact person'),
+            'middle_name': _('Middle name'),
+            'phone': _('Phone'),
+            'delivery_address': _('Delivery address'),
+        }
+        widgets = {'delivery_address': forms.Textarea(attrs={'rows': 2})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        user = self.instance.user
+        if self.instance.type == Customer.Type.COMPANY:
+            for name in ('last_name', 'first_name', 'middle_name'):
+                del self.fields[name]
+            self.fields['contact_person'].required = True
+        else:
+            del self.fields['contact_person']
+            self.order_fields(['last_name', 'first_name', 'middle_name', 'phone', 'delivery_address'])
+            self.initial.setdefault('last_name', user.last_name)
+            self.initial.setdefault('first_name', user.first_name)
+        self.fields['phone'].widget.attrs.update({'placeholder': '+380XXXXXXXXX', 'inputmode': 'tel'})
+        self.fields['delivery_address'].max_length = 500
+
+    def clean_phone(self):
+        phone = self.cleaned_data['phone'].strip()
+        if not phone:
+            return ''
+        phone = normalize_phone(phone)
+        phone_validator(phone)
+        return phone
+
+    def save(self, commit=True):
+        customer = super().save(commit=False)
+        if commit:
+            with transaction.atomic():
+                customer.save()
+                if customer.type == Customer.Type.PERSON:
+                    user = customer.user
+                    user.last_name = self.cleaned_data['last_name']
+                    user.first_name = self.cleaned_data['first_name']
+                    user.save(update_fields=['last_name', 'first_name'])
+        return customer

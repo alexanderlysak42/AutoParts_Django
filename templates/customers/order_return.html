@@ -1,0 +1,53 @@
+{% extends 'customers/cabinet_base.html' %}
+{% load i18n %}
+
+{% block title %}{% translate "Request a return" %} — AutoParts{% endblock %}
+
+{% block cabinet_content %}
+<a href="{% url 'cabinet_order' order.pk %}" class="small">← {% blocktranslate with number=order.number %}Order {{ number }}{% endblocktranslate %}</a>
+<h1 class="h3 mt-2">{% translate "Request a return" %}</h1>
+<p class="text-muted">{% blocktranslate with date=return_deadline|date:"SHORT_DATE_FORMAT" %}Specify how many pieces you want to return and why. Returns are accepted until {{ date }}.{% endblocktranslate %}</p>
+
+{% if errors or form.non_field_errors %}
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+            {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    <div class="list-group mb-3">
+        {% for item, quantity, reason in form.rows %}
+            <div class="list-group-item">
+                <div class="row g-2 align-items-start">
+                    <div class="col-md-6">
+                        <div class="fw-semibold">{{ item.part.name }}</div>
+                        <div class="small text-muted">{{ item.part.manufacturer }} · {{ item.part.sku }}</div>
+                        <div class="small">
+                            {% blocktranslate with bought=item.quantity available=item.returnable %}Bought: {{ bought }} pcs., can be returned: {{ available }} pcs.{% endblocktranslate %}
+                        </div>
+                    </div>
+                    <div class="col-5 col-md-2">
+                        <label class="form-label small mb-1" for="{{ quantity.id_for_label }}">{{ quantity.label }}</label>
+                        {{ quantity }}
+                        {% for error in quantity.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-7 col-md-4">
+                        <label class="form-label small mb-1" for="{{ reason.id_for_label }}">{{ reason.label }}</label>
+                        {{ reason }}
+                        {% for error in reason.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    {% include 'includes/field.html' with field=form.comment %}
+    <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">{% translate "Send request" %}</button>
+        <a href="{% url 'cabinet_order' order.pk %}" class="btn btn-outline-secondary">{% translate "Cancel" %}</a>
+    </div>
+</form>
+{% endblock %}

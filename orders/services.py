@@ -1,17 +1,22 @@
+from datetime import timedelta
 from decimal import Decimal
 
 from django.conf import settings
+from django.contrib.admin.models import CHANGE, LogEntry
 from django.db import transaction
+from django.db.models import Sum
+from django.utils import timezone
+from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
 from catalog.models import Part
-from core.choices import DeliveryMethod, PaymentMethod
+from core.choices import DeliveryMethod, PaymentMethod, ReturnReason
 from customers.models import Customer
 from finance.services import get_free_credit
 from pricing.services import annotate_sale_price
 from warehouse.services import lock_stock, release, reserve
 
-from .models import CartItem, Order, OrderItem
+from .models import CartItem, CustomerReturn, Order, OrderItem, OrderStatusChange
 
 
 class CheckoutError(Exception):
@@ -22,6 +27,12 @@ class CheckoutError(Exception):
 
 class StatusChangeError(Exception):
     pass
+
+
+class ReturnRequestError(Exception):
+    def __init__(self, messages):
+        super().__init__(messages)
+        self.messages = messages
 
 
 def can_use_deferred_payment(customer):
@@ -91,6 +102,9 @@ def place_order(customer, items, *, payment_method, delivery_method, contact_pho
             comment=comment.strip(),
             total=total,
         )
+        OrderStatusChange.objects.create(
+            order=order, status=Order.Status.NEW, changed_at=order.ordered_at, changed_by=customer.user
+        )
         OrderItem.objects.bulk_create(
             OrderItem(order=order, part_id=part_id, quantity=quantity, sale_price=parts[part_id].sale_price)
             for part_id, quantity in sorted(items.items())
@@ -104,7 +118,7 @@ def place_order(customer, items, *, payment_method, delivery_method, contact_pho
     return order
 
 
-def change_order_status(order, status, reason=''):
+def change_order_status(order, status, user, reason=''):
     with transaction.atomic():
         order = Order.objects.select_for_update().get(pk=order.pk)
         if not order.can_change_to(status):
@@ -117,16 +131,100 @@ def change_order_status(order, status, reason=''):
                 }
             )
         update_fields = ['status', 'updated_at']
+        changed_fields = ['status']
         if status == Order.Status.CANCELLED:
             reason = reason.strip()
             if not reason:
                 raise StatusChangeError(_('Enter a cancellation reason.'))
             order.cancel_reason = reason
             update_fields.append('cancel_reason')
+            changed_fields.append('cancel_reason')
             quantities = {}
             for item in order.items.all():
                 quantities[item.part_id] = quantities.get(item.part_id, 0) + item.quantity
             release(quantities)
+        if status == Order.Status.SHIPPED:
+            order.shipped_at = timezone.now()
+            update_fields.append('shipped_at')
         order.status = status
         order.save(update_fields=update_fields)
+        OrderStatusChange.objects.create(
+            order=order,
+            status=status,
+            changed_by=user,
+            comment=order.cancel_reason if status == Order.Status.CANCELLED else '',
+        )
+        LogEntry.objects.log_actions(
+            user_id=user.pk,
+            queryset=[order],
+            action_flag=CHANGE,
+            change_message=[{'changed': {'fields': changed_fields}}],
+            single_object=True,
+        )
     return order
+
+
+def return_deadline(order):
+    if order.status not in Order.SHIPPED_STATUSES or order.shipped_at is None:
+        return None
+    return timezone.localdate(order.shipped_at) + timedelta(days=settings.RETURN_PERIOD_DAYS)
+
+
+def create_return_request(customer, order, lines, comment=''):
+    with transaction.atomic():
+        order = Order.objects.select_for_update().filter(pk=order.pk, customer=customer).first()
+        if order is None:
+            raise ReturnRequestError([_('Order not found.')])
+        deadline = return_deadline(order)
+        if deadline is None:
+            raise ReturnRequestError([_('Only shipped orders can be returned.')])
+        if deadline < timezone.localdate():
+            raise ReturnRequestError(
+                [_('The return period ended on %(date)s.') % {'date': date_format(deadline, 'SHORT_DATE_FORMAT')}]
+            )
+        items = {item.pk: item for item in order.items.select_for_update().select_related('part').order_by('pk')}
+        requested = {item_id: line for item_id, line in lines.items() if line[0]}
+        if not requested:
+            raise ReturnRequestError([_('Select at least one part to return.')])
+
+        returned = returned_quantities(items)
+        errors = []
+        for item_id, (quantity, reason) in sorted(requested.items()):
+            item = items.get(item_id)
+            if item is None:
+                errors.append(_('The part is not in this order.'))
+                continue
+            available = item.quantity - returned.get(item_id, 0)
+            if quantity < 0 or quantity > available:
+                errors.append(
+                    _('%(name)s: you can return at most %(available)d pcs.')
+                    % {'name': item.part.name, 'available': available}
+                )
+            if reason not in ReturnReason.values:
+                errors.append(_('%(name)s: select a return reason.') % {'name': item.part.name})
+        if errors:
+            raise ReturnRequestError(errors)
+
+        today = timezone.localdate()
+        return CustomerReturn.objects.bulk_create(
+            CustomerReturn(
+                order_item=items[item_id],
+                quantity=quantity,
+                reason=reason,
+                return_date=today,
+                refund_amount=items[item_id].sale_price * quantity,
+                status=CustomerReturn.Status.REQUESTED,
+                comment=comment.strip(),
+            )
+            for item_id, (quantity, reason) in sorted(requested.items())
+        )
+
+
+def returned_quantities(item_ids):
+    rows = (
+        CustomerReturn.objects.filter(order_item_id__in=list(item_ids))
+        .exclude(status=CustomerReturn.Status.REJECTED)
+        .values('order_item_id')
+        .annotate(total=Sum('quantity'))
+    )
+    return {row['order_item_id']: row['total'] for row in rows}

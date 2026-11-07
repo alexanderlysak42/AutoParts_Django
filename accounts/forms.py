@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, SetPasswordForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, PasswordResetForm, SetPasswordForm
 from django.utils.translation import gettext_lazy as _
 
 from core.forms import BootstrapFormMixin
@@ -25,4 +25,8 @@ class ResetPasswordForm(BootstrapFormMixin, PasswordResetForm):
 
 
 class NewPasswordForm(BootstrapFormMixin, SetPasswordForm):
+    pass
+
+
+class ChangePasswordForm(BootstrapFormMixin, PasswordChangeForm):
     pass

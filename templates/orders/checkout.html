@@ -16,7 +16,11 @@
     </div>
 {% endif %}
 
-<form method="post" novalidate>
+<form method="post" novalidate id="checkout-form"
+      data-items-total="{{ items_total|stringformat:".2f" }}"
+      data-courier-cost="{{ courier_cost|stringformat:".2f" }}"
+      data-courier="{{ courier }}"
+      data-price-template="{% blocktranslate with price="__PRICE__" %}{{ price }} UAH{% endblocktranslate %}">
     {% csrf_token %}
     <div class="row g-4">
         <div class="col-lg-7">
@@ -28,6 +32,9 @@
                         <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
                     </div>
                 {% endfor %}
+                {% for error in form.delivery_method.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
             </fieldset>
             {% include 'includes/field.html' with field=form.delivery_address %}
             {% include 'includes/field.html' with field=form.contact_phone %}
@@ -38,6 +45,9 @@
                         {{ radio.tag }}
                         <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
                     </div>
+                {% endfor %}
+                {% for error in form.payment_method.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
                 {% endfor %}
                 {% if free_credit is not None %}
                     <div class="form-text">
@@ -63,15 +73,37 @@
                         <dt class="col-7 fw-normal">{% translate "Parts" %}</dt>
                         <dd class="col-5 text-end">{{ items_total|floatformat:"2g" }}</dd>
                         <dt class="col-7 fw-normal">{% translate "Delivery" %}</dt>
-                        <dd class="col-5 text-end">{{ delivery_cost|floatformat:"2g" }}</dd>
+                        <dd class="col-5 text-end" id="checkout-delivery">{{ delivery_cost|floatformat:"2g" }}</dd>
                         <dt class="col-7">{% translate "Total" %}</dt>
-                        <dd class="col-5 text-end fw-semibold">{% blocktranslate with price=total|floatformat:"2g" %}{{ price }} UAH{% endblocktranslate %}</dd>
+                        <dd class="col-5 text-end fw-semibold" id="checkout-total">{% blocktranslate with price=total|floatformat:"2g" %}{{ price }} UAH{% endblocktranslate %}</dd>
                     </dl>
-                    <p class="small text-muted mt-2">{% translate "Delivery cost is recalculated when you place the order." %}</p>
+                    <noscript><p class="small text-muted mt-2">{% translate "Delivery cost is recalculated when you place the order." %}</p></noscript>
                     <button type="submit" class="btn btn-primary w-100">{% translate "Confirm order" %}</button>
                 </div>
             </div>
         </div>
     </div>
 </form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    const form = document.getElementById('checkout-form');
+    const itemsTotal = parseFloat(form.dataset.itemsTotal);
+    const courierCost = parseFloat(form.dataset.courierCost);
+    const delivery = document.getElementById('checkout-delivery');
+    const total = document.getElementById('checkout-total');
+    const format = new Intl.NumberFormat(document.documentElement.lang, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    function update() {
+        const checked = form.querySelector('input[name="delivery_method"]:checked');
+        const cost = checked && checked.value === form.dataset.courier ? courierCost : 0;
+        delivery.textContent = format.format(cost);
+        total.textContent = form.dataset.priceTemplate.replace('__PRICE__', format.format(itemsTotal + cost));
+    }
+    form.querySelectorAll('input[name="delivery_method"]').forEach(function (input) {
+        input.addEventListener('change', update);
+    });
+})();
+</script>
 {% endblock %}
