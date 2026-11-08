@@ -24,7 +24,11 @@ ACTIVE_RETURN_STATUSES = (
 
 
 def customer_orders(customer, group=None, query=''):
-    orders = Order.objects.filter(customer=customer).annotate(items_count=Count('items'))
+    orders = (
+        Order.objects.filter(customer=customer)
+        .select_related('payment_method', 'delivery_method')
+        .annotate(items_count=Count('items'))
+    )
     if group in STATUS_GROUPS:
         orders = orders.filter(STATUS_GROUPS[group])
     query = query.strip()
@@ -48,13 +52,13 @@ def with_returned(items):
 def customer_order(customer, pk):
     items = with_returned(OrderItem.objects.select_related('part')).order_by('id')
     return get_object_or_404(
-        Order.objects.prefetch_related(
+        Order.objects.select_related('payment_method', 'delivery_method').prefetch_related(
             Prefetch('items', queryset=items),
             'status_changes',
             'payments',
             Prefetch(
                 'items__returns',
-                queryset=CustomerReturn.objects.order_by('-id'),
+                queryset=CustomerReturn.objects.select_related('reason').order_by('-id'),
             ),
         ),
         pk=pk,
@@ -85,7 +89,7 @@ def can_request_return(order):
 
 def customer_returns(customer):
     return CustomerReturn.objects.filter(order_item__order__customer=customer).select_related(
-        'order_item__order', 'order_item__part'
+        'order_item__order', 'order_item__part', 'reason'
     )
 
 

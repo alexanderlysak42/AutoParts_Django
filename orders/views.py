@@ -1,3 +1,6 @@
+from decimal import Decimal
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.views import redirect_to_login
 from django.shortcuts import get_object_or_404, redirect, render
@@ -7,9 +10,11 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from catalog.models import Part
-from core.choices import DeliveryMethod
+from core.choices import DeliveryKind
 from customers.selectors import get_request_customer
 from finance.services import get_free_credit
+from integrations.delivery import DeliveryError, provider_requires_city
+from references.models import DeliveryMethod
 
 from .cart import Cart
 from .forms import CheckoutForm
@@ -97,20 +102,43 @@ def checkout(request):
             return redirect('orders:placed', pk=order.pk)
 
     items_total = Cart.total(lines)
-    delivery_method = form['delivery_method'].value()
-    delivery_cost = get_delivery_cost(delivery_method, items_total)
+    weight = sum((line.part.weight_kg * line.quantity for line in lines), Decimal('0'))
+    delivery_method = selected_delivery_method(form)
+    try:
+        delivery_cost = get_delivery_cost(delivery_method, items_total, weight, selected_city_ref(form))
+    except DeliveryError:
+        delivery_cost = Decimal('0.00')
+    if provider_requires_city():
+        courier_cost = delivery_cost
+    else:
+        courier_cost = settings.DELIVERY_COST if items_total < settings.FREE_DELIVERY_FROM else Decimal('0.00')
+    courier_codes = DeliveryMethod.objects.filter(is_active=True, kind=DeliveryKind.COURIER).values_list(
+        'code', flat=True
+    )
     context = {
         'form': form,
         'errors': errors,
         'lines': lines,
         'items_total': items_total,
         'delivery_cost': delivery_cost,
-        'courier': DeliveryMethod.COURIER,
-        'courier_cost': get_delivery_cost(DeliveryMethod.COURIER, items_total),
+        'courier_codes': ' '.join(courier_codes),
+        'courier_cost': courier_cost,
         'total': items_total + delivery_cost,
         'free_credit': get_free_credit(customer) if can_use_deferred_payment(customer) else None,
     }
     return render(request, 'orders/checkout.html', context)
+
+
+def selected_delivery_method(form):
+    if form.is_bound and hasattr(form, 'cleaned_data'):
+        return form.cleaned_data.get('delivery_method')
+    return form.initial.get('delivery_method')
+
+
+def selected_city_ref(form):
+    if form.is_bound and hasattr(form, 'cleaned_data'):
+        return form.cleaned_data.get('delivery_city_ref', '')
+    return ''
 
 
 def order_placed(request, pk):

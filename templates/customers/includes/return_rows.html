@@ -22,7 +22,7 @@
                     <td>{{ return.order_item.part.name }} <div class="small text-muted">{{ return.order_item.part.sku }}</div><div class="small d-sm-none">× {{ return.quantity }}</div></td>
                     <td class="text-end d-none d-sm-table-cell">{{ return.quantity }}</td>
                     <td class="text-end text-nowrap d-none d-md-table-cell">{{ return.refund_amount|floatformat:"2g" }}</td>
-                    <td class="d-none d-md-table-cell">{{ return.get_reason_display }}</td>
+                    <td class="d-none d-md-table-cell">{{ return.reason.label }}</td>
                     <td><span class="badge text-bg-{{ return.status_badge }}">{{ return.get_status_display }}</span></td>
                 </tr>
             {% endfor %}

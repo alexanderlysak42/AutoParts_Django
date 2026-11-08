@@ -4,13 +4,21 @@ import pytest
 from django.contrib.auth import get_user_model
 
 from catalog.models import Part
-from core.testing import CHECKOUT_DATA, PASSWORD
+from core.testing import CHECKOUT_DATA, PASSWORD, seed_references, with_references
 from customers.models import Customer
 from customers.services import register_customer
 from finance.models import CustomerPayment
 from orders.services import place_order
 from pricing.models import PriceGroup
 from warehouse.models import Stock
+
+
+@pytest.fixture(autouse=True)
+def reference_data(request):
+    marker = request.node.get_closest_marker('django_db')
+    if marker and marker.kwargs.get('transaction'):
+        request.getfixturevalue('transactional_db')
+        seed_references()
 
 
 @pytest.fixture
@@ -62,7 +70,7 @@ def checkout_data():
 @pytest.fixture
 def make_order(checkout_data):
     def make(customer, items, **overrides):
-        return place_order(customer, items, **{**checkout_data, **overrides})
+        return place_order(customer, items, **with_references({**checkout_data, **overrides}))
 
     return make
 

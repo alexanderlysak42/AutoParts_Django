@@ -23,6 +23,10 @@ ROLE_PERMISSIONS = {
         'warehouse.stock': ['view'],
         'warehouse.stockmovement': ['view'],
         'finance.customerpayment': ['view'],
+        'references.paymentmethod': ['view'],
+        'references.deliverymethod': ['view'],
+        'references.returnreason': ['view'],
+        'references.orderstatus': ['view'],
     },
     PURCHASING_MANAGER: {
         'catalog.part': ['view', 'add', 'change'],
@@ -76,5 +80,9 @@ ROLE_PERMISSIONS = {
         'orders.orderstatuschange': ['view'],
         'warehouse.stock': ['view'],
         'warehouse.stockmovement': ['view'],
+        'references.paymentmethod': CRUD,
+        'references.deliverymethod': CRUD,
+        'references.returnreason': CRUD,
+        'references.orderstatus': ['view', 'change'],
     },
 }

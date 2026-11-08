@@ -133,7 +133,7 @@ class SupplierReturnAdmin(DocumentAdmin):
         'status',
     )
     list_filter = ('status', 'reason', 'return_date')
-    list_select_related = ('purchase_item__purchase', 'purchase_item__part')
+    list_select_related = ('purchase_item__purchase', 'purchase_item__part', 'reason')
     search_fields = ('purchase_item__part__sku', 'purchase_item__part__name', 'purchase_item__purchase__supplier__name')
     ordering = ('-return_date', '-id')
     raw_id_fields = ('purchase_item',)

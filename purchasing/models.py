@@ -7,7 +7,6 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
-from core.choices import ReturnReason
 from core.models import DocumentNumberMixin, StatusTransitionMixin, TimeStampedModel, money_field
 from core.validators import normalize_phone, phone_validator
 
@@ -163,7 +162,14 @@ class SupplierReturn(DocumentNumberMixin, StatusTransitionMixin, TimeStampedMode
     )
     quantity = models.PositiveIntegerField(_('quantity'))
     return_date = models.DateField(_('return date'), default=timezone.localdate)
-    reason = models.CharField(_('reason'), max_length=20, choices=ReturnReason)
+    reason = models.ForeignKey(
+        'references.ReturnReason',
+        on_delete=models.PROTECT,
+        to_field='code',
+        db_column='reason',
+        related_name='supplier_returns',
+        verbose_name=_('reason'),
+    )
     amount = money_field(_('amount'))
     status = models.CharField(_('status'), max_length=20, choices=Status, default=Status.PLACED)
 

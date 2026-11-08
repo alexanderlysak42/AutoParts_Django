@@ -19,8 +19,8 @@
                         <div class="small text-muted d-md-none">{{ order.ordered_at|date:"SHORT_DATE_FORMAT" }}</div>
                     </td>
                     <td class="d-none d-md-table-cell text-nowrap">{{ order.ordered_at|date:"SHORT_DATE_FORMAT" }}</td>
-                    <td><span class="badge text-bg-{{ order.status_badge }}">{{ order.get_status_display }}</span></td>
-                    <td class="d-none d-md-table-cell">{{ order.get_payment_method_display }}</td>
+                    <td><span class="badge text-bg-{{ order.status_badge }}">{{ order.status_label }}</span></td>
+                    <td class="d-none d-md-table-cell">{{ order.payment_method.label }}</td>
                     <td class="text-end d-none d-sm-table-cell">{{ order.items_count }}</td>
                     <td class="text-end text-nowrap">{{ order.total|floatformat:"2g" }}</td>
                 </tr>

@@ -38,16 +38,18 @@ class CustomerPaymentInline(ReadOnlyTabularInline):
 
 @admin.register(Order)
 class OrderAdmin(DocumentAdmin):
-    list_display = ('number', 'ordered_at', 'customer', 'status', 'payment_method', 'delivery_method', 'total')
+    list_display = ('number', 'ordered_at', 'customer', 'status_label', 'payment_method', 'delivery_method', 'total')
     list_filter = ('status', 'payment_method', 'delivery_method', 'ordered_at')
-    list_select_related = ('customer', 'customer__user')
+    list_select_related = ('customer', 'customer__user', 'payment_method', 'delivery_method')
     date_hierarchy = 'ordered_at'
     search_fields = ('customer__company_name', 'customer__user__email', 'customer__user__last_name', 'waybill_number')
     autocomplete_fields = ('customer',)
     readonly_fields = (
         'customer',
-        'status',
+        'status_label',
         'payment_method',
+        'delivery_city',
+        'delivery_city_ref',
         'delivery_cost',
         'total',
         'shipped_at',
@@ -59,6 +61,10 @@ class OrderAdmin(DocumentAdmin):
 
     def has_add_permission(self, request):
         return False
+
+    @admin.display(description=_('status'), ordering='status')
+    def status_label(self, obj):
+        return obj.status_label
 
     def apply_status(self, request, queryset, status, reason=''):
         changed = skipped = 0
@@ -106,7 +112,7 @@ class CustomerReturnAdmin(DocumentAdmin):
         'is_defective',
     )
     list_filter = ('status', 'reason', 'is_defective', 'return_date')
-    list_select_related = ('order_item__order', 'order_item__part')
+    list_select_related = ('order_item__order', 'order_item__part', 'reason')
     search_fields = ('order_item__part__sku', 'order_item__part__name', 'order_item__order__customer__user__email')
     ordering = ('-return_date', '-id')
     raw_id_fields = ('order_item',)

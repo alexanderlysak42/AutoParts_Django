@@ -9,7 +9,7 @@
     <p>{% translate "The following orders will be cancelled. Reserved parts will be released. Orders that can no longer be cancelled will be skipped." %}</p>
     <ul class="list-disc pl-6">
         {% for order in orders %}
-            <li>{{ order }} - {{ order.customer }} ({{ order.get_status_display }})</li>
+            <li>{{ order }} - {{ order.customer }} ({{ order.status_label }})</li>
             <input type="hidden" name="{{ action_checkbox_name }}" value="{{ order.pk }}">
         {% endfor %}
     </ul>

@@ -81,11 +81,8 @@ class CustomerRefund(DocumentNumberMixin, StatusTransitionMixin, TimeStampedMode
         PENDING = 'pending', _('Awaiting payout')
         PAID = 'paid', _('Paid out')
 
-    STATUS_TRANSITIONS = {
-        Status.PENDING: {Status.PAID}
-    }
+    STATUS_TRANSITIONS = {Status.PENDING: {Status.PAID}}
     STATUS_BADGES = {
         Status.PENDING: 'warning',
         Status.PAID: 'success',
     }
-

@@ -20,6 +20,10 @@ VISIBLE_MODELS = {
         'stock',
         'stockmovement',
         'customerpayment',
+        'paymentmethod',
+        'deliverymethod',
+        'returnreason',
+        'orderstatus',
     },
     roles.PURCHASING_MANAGER: {
         'part',
@@ -55,6 +59,10 @@ VISIBLE_MODELS = {
         'order',
         'stock',
         'stockmovement',
+        'paymentmethod',
+        'deliverymethod',
+        'returnreason',
+        'orderstatus',
     },
 }
 
@@ -108,10 +116,30 @@ def test_role_page_access(client, role, url, status):
 @pytest.mark.parametrize(
     ('role', 'url', 'expected', 'absent'),
     [
-        (roles.SALES_MANAGER, 'admin:orders_order_changelist', {'export_csv', 'mark_confirmed'}, {'delete_selected'}),
-        (roles.ACCOUNTANT, 'admin:orders_order_changelist', {'export_csv'}, {'mark_confirmed', 'mark_cancelled'}),
-        (roles.PURCHASING_MANAGER, 'admin:purchasing_purchase_changelist', {'export_csv', 'mark_placed'}, set()),
-        (roles.ADMINISTRATOR, 'admin:catalog_part_changelist', {'export_csv', 'make_inactive'}, set()),
+        (
+            roles.SALES_MANAGER,
+            'admin:orders_order_changelist',
+            {'export_csv', 'export_xlsx', 'export_pdf', 'mark_confirmed'},
+            {'delete_selected'},
+        ),
+        (
+            roles.ACCOUNTANT,
+            'admin:orders_order_changelist',
+            {'export_csv', 'export_xlsx', 'export_pdf'},
+            {'mark_confirmed', 'mark_cancelled'},
+        ),
+        (
+            roles.PURCHASING_MANAGER,
+            'admin:purchasing_purchase_changelist',
+            {'export_csv', 'export_xlsx', 'export_pdf', 'mark_placed'},
+            set(),
+        ),
+        (
+            roles.ADMINISTRATOR,
+            'admin:catalog_part_changelist',
+            {'export_csv', 'export_xlsx', 'export_pdf', 'make_inactive'},
+            set(),
+        ),
     ],
 )
 def test_role_actions(client, role, url, expected, absent):

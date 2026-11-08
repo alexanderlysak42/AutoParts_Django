@@ -15,11 +15,11 @@
             <div class="card-body">
                 <dl class="row">
                     <dt class="col-sm-4">{% translate "Status" %}</dt>
-                    <dd class="col-sm-8">{{ order.get_status_display }}</dd>
+                    <dd class="col-sm-8">{{ order.status_label }}</dd>
                     <dt class="col-sm-4">{% translate "Payment method" %}</dt>
-                    <dd class="col-sm-8">{{ order.get_payment_method_display }}</dd>
+                    <dd class="col-sm-8">{{ order.payment_method.label }}</dd>
                     <dt class="col-sm-4">{% translate "Delivery method" %}</dt>
-                    <dd class="col-sm-8">{{ order.get_delivery_method_display }}{% if order.delivery_address %}: {{ order.delivery_address }}{% endif %}</dd>
+                    <dd class="col-sm-8">{{ order.delivery_method.label }}{% if order.delivery_city %}: {{ order.delivery_city }}{% endif %}{% if order.delivery_address %}, {{ order.delivery_address }}{% endif %}</dd>
                     <dt class="col-sm-4">{% translate "Phone" %}</dt>
                     <dd class="col-sm-8">{{ order.contact_phone }}</dd>
                 </dl>

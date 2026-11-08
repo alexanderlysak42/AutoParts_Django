@@ -2,19 +2,21 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 
-class PaymentMethod(models.TextChoices):
+class PaymentKind(models.TextChoices):
     ONLINE = 'online', _('Online by card')
     ON_DELIVERY = 'on_delivery', _('On delivery')
     DEFERRED = 'deferred', _('Deferred payment')
 
 
-class DeliveryMethod(models.TextChoices):
+class DeliveryKind(models.TextChoices):
     PICKUP = 'pickup', _('Pickup')
     COURIER = 'courier', _('Delivery service')
 
 
-class ReturnReason(models.TextChoices):
-    DEFECT = 'defect', _('Defect')
-    WRONG_PART = 'wrong_part', _('Wrong part')
-    NOT_NEEDED = 'not_needed', _('No longer needed')
-    OTHER = 'other', _('Other')
+class Badge(models.TextChoices):
+    PRIMARY = 'primary', _('Blue')
+    INFO = 'info', _('Light blue')
+    SUCCESS = 'success', _('Green')
+    WARNING = 'warning', _('Yellow')
+    DANGER = 'danger', _('Red')
+    SECONDARY = 'secondary', _('Grey')

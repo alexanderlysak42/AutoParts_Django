@@ -1,19 +1,34 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from core.choices import DeliveryMethod, PaymentMethod, ReturnReason
+from core.choices import DeliveryKind, PaymentKind
 from core.validators import PHONE_HELP_TEXT, PHONE_PLACEHOLDER, normalize_phone, phone_validator
+from integrations.delivery import provider_requires_city
+from references.models import DeliveryMethod, PaymentMethod, ReturnReason
 
 from .services import can_use_deferred_payment
 
 
+class ReferenceRadioField(forms.ModelChoiceField):
+    def __init__(self, model, **kwargs):
+        super().__init__(
+            queryset=model.objects.none(),
+            to_field_name='code',
+            empty_label=None,
+            widget=forms.RadioSelect(attrs={'class': 'form-check-input'}),
+            **kwargs,
+        )
+
+
 class CheckoutForm(forms.Form):
-    delivery_method = forms.ChoiceField(
-        label=_('Delivery method'),
-        choices=DeliveryMethod.choices,
-        initial=DeliveryMethod.PICKUP,
-        widget=forms.RadioSelect(attrs={'class': 'form-check-input'}),
+    delivery_method = ReferenceRadioField(DeliveryMethod, label=_('Delivery method'))
+    delivery_city = forms.CharField(
+        label=_('City'),
+        required=False,
+        max_length=255,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'list': 'delivery-cities', 'autocomplete': 'off'}),
     )
+    delivery_city_ref = forms.CharField(required=False, max_length=36, widget=forms.HiddenInput)
     delivery_address = forms.CharField(
         label=_('Delivery address'),
         required=False,
@@ -28,12 +43,7 @@ class CheckoutForm(forms.Form):
             attrs={'class': 'form-control', 'placeholder': PHONE_PLACEHOLDER, 'inputmode': 'tel', 'type': 'tel'}
         ),
     )
-    payment_method = forms.ChoiceField(
-        label=_('Payment method'),
-        choices=PaymentMethod.choices,
-        initial=PaymentMethod.ON_DELIVERY,
-        widget=forms.RadioSelect(attrs={'class': 'form-check-input'}),
-    )
+    payment_method = ReferenceRadioField(PaymentMethod, label=_('Payment method'))
     comment = forms.CharField(
         label=_('Comment'),
         required=False,
@@ -43,11 +53,18 @@ class CheckoutForm(forms.Form):
 
     def __init__(self, *args, customer, **kwargs):
         super().__init__(*args, **kwargs)
+        delivery_methods = DeliveryMethod.objects.filter(is_active=True)
+        payment_methods = PaymentMethod.objects.filter(is_active=True)
         if not can_use_deferred_payment(customer):
-            self.fields['payment_method'].choices = [
-                choice for choice in PaymentMethod.choices if choice[0] != PaymentMethod.DEFERRED
-            ]
+            payment_methods = payment_methods.exclude(kind=PaymentKind.DEFERRED)
+        self.fields['delivery_method'].queryset = delivery_methods
+        self.fields['payment_method'].queryset = payment_methods
+        if not provider_requires_city():
+            del self.fields['delivery_city']
+            del self.fields['delivery_city_ref']
         if not self.is_bound:
+            self.initial.setdefault('delivery_method', delivery_methods.filter(kind=DeliveryKind.PICKUP).first())
+            self.initial.setdefault('payment_method', payment_methods.filter(kind=PaymentKind.ON_DELIVERY).first())
             self.initial.setdefault('contact_phone', normalize_phone(customer.phone))
             self.initial.setdefault('delivery_address', customer.delivery_address)
 
@@ -64,11 +81,12 @@ class CheckoutForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
-        if (
-            cleaned_data.get('delivery_method') == DeliveryMethod.COURIER
-            and not cleaned_data.get('delivery_address', '').strip()
-        ):
-            self.add_error('delivery_address', _('Enter a delivery address.'))
+        delivery_method = cleaned_data.get('delivery_method')
+        if delivery_method is not None and delivery_method.kind == DeliveryKind.COURIER:
+            if not cleaned_data.get('delivery_address', '').strip():
+                self.add_error('delivery_address', _('Enter a delivery address.'))
+            if 'delivery_city' in self.fields and not cleaned_data.get('delivery_city_ref'):
+                self.add_error('delivery_city', _('Select a city from the list.'))
         return cleaned_data
 
 
@@ -96,10 +114,12 @@ class ReturnRequestForm(forms.Form):
                 error_messages={'max_value': _('You can return at most %(limit_value)s pcs.')},
                 widget=forms.NumberInput(attrs={'class': 'form-control', 'min': 0, 'max': item.returnable}),
             )
-            self.fields[f'reason_{item.pk}'] = forms.ChoiceField(
+            self.fields[f'reason_{item.pk}'] = forms.ModelChoiceField(
                 label=_('Reason'),
                 required=False,
-                choices=[('', '-'), *ReturnReason.choices],
+                queryset=ReturnReason.objects.filter(is_active=True),
+                to_field_name='code',
+                empty_label='-',
                 widget=forms.Select(attrs={'class': 'form-select'}),
             )
 

@@ -1,7 +1,7 @@
 import pytest
 from django.urls import reverse
 
-from core.testing import ship
+from core.testing import return_lines, ship
 from orders.models import CustomerReturn
 from orders.services import create_return_request
 
@@ -13,7 +13,7 @@ PAGES = ['cabinet', 'cabinet_orders', 'cabinet_returns', 'cabinet_profile', 'cab
 @pytest.fixture
 def company_order(make_order, company, make_part, manager):
     order = ship(make_order(company, {make_part('A1').pk: 2}), manager)
-    create_return_request(company, order, {order.items.get().pk: (1, 'defect')})
+    create_return_request(company, order, return_lines({order.items.get().pk: (1, 'defect')}))
     return order
 
 

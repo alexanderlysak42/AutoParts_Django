@@ -177,7 +177,7 @@ def test_return_form_uses_current_availability(person_client, orders):
     url = reverse('cabinet_order_return', args=[order.pk])
     person_client.get(url)
     CustomerReturn.objects.create(
-        order_item=item, quantity=2, reason='defect', refund_amount=item.sale_price * 2, return_date=order.ordered_at
+        order_item=item, quantity=2, reason_id='defect', refund_amount=item.sale_price * 2, return_date=order.ordered_at
     )
 
     response = person_client.post(url, {f'quantity_{item.pk}': '3', f'reason_{item.pk}': 'defect'})

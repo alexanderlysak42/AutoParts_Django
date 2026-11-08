@@ -12,7 +12,7 @@ from faker import Faker
 from accounts import roles
 from accounts.services import sync_roles, sync_staff_flag
 from catalog.models import Part
-from core.choices import DeliveryMethod, PaymentMethod, ReturnReason
+from core.choices import PaymentKind
 from customers.models import Customer
 from customers.services import register_customer
 from finance.models import CustomerPayment, SupplierPayment
@@ -20,6 +20,7 @@ from orders.models import CustomerReturn, Order, OrderStatusChange
 from orders.services import CheckoutError, change_order_status, create_return_request, place_order
 from pricing.models import PriceGroup, WholesalePrice
 from purchasing.models import Purchase, Supplier, SupplierOffer, SupplierReturn
+from references.models import DeliveryMethod, PaymentMethod, ReturnReason
 from warehouse.models import Stock, StockMovement
 
 SEED = 42
@@ -301,7 +302,13 @@ class Command(BaseCommand):
                 payment_delay_days=self.rng.choice([7, 14, 30]),
             )
 
+    def load_references(self):
+        self.payment_methods = {method.kind: method for method in PaymentMethod.objects.filter(is_active=True)}
+        self.delivery_methods = list(DeliveryMethod.objects.filter(is_active=True))
+        self.return_reasons = list(ReturnReason.objects.filter(is_active=True))
+
     def create_orders(self):
+        self.load_references()
         self.manager = self.staff[roles.SALES_MANAGER]
         self.now = timezone.now()
         self.shipped_orders = []
@@ -325,8 +332,12 @@ class Command(BaseCommand):
             for part_id, free in self.rng.sample(choices, self.rng.randint(1, 3))
         }
         is_company = customer.type == Customer.Type.COMPANY
-        payment_method = PaymentMethod.DEFERRED if is_company and self.rng.random() < 0.7 else PaymentMethod.ON_DELIVERY
-        delivery_method = self.rng.choice([DeliveryMethod.PICKUP, DeliveryMethod.COURIER])
+        payment_method = (
+            self.payment_methods[PaymentKind.DEFERRED]
+            if is_company and self.rng.random() < 0.7
+            else self.payment_methods[PaymentKind.ON_DELIVERY]
+        )
+        delivery_method = self.rng.choice(self.delivery_methods)
         try:
             order = place_order(
                 customer,
@@ -370,13 +381,13 @@ class Command(BaseCommand):
             self.shipped_orders.append((order.pk, payment_method, shipped_days_ago))
 
     def create_payments(self):
-        payment_methods = {
-            PaymentMethod.DEFERRED: CustomerPayment.Method.BANK_TRANSFER,
-            PaymentMethod.ON_DELIVERY: CustomerPayment.Method.CASH,
+        payment_kinds = {
+            PaymentKind.DEFERRED: CustomerPayment.Method.BANK_TRANSFER,
+            PaymentKind.ON_DELIVERY: CustomerPayment.Method.CASH,
         }
         for order_id, payment_method, _days in self.shipped_orders:
             order = Order.objects.get(pk=order_id)
-            if payment_method == PaymentMethod.DEFERRED:
+            if payment_method.kind == PaymentKind.DEFERRED:
                 share = self.rng.choice([Decimal('0'), Decimal('0.5'), Decimal('1')])
             else:
                 share = Decimal('1')
@@ -386,7 +397,7 @@ class Command(BaseCommand):
                     customer=order.customer,
                     order=order,
                     amount=amount,
-                    method=payment_methods[payment_method],
+                    method=payment_kinds[payment_method.kind],
                     paid_on=timezone.localdate(order.shipped_at),
                 )
 
@@ -398,7 +409,7 @@ class Command(BaseCommand):
             create_return_request(
                 order.customer,
                 order,
-                {item.pk: (1, self.rng.choice(ReturnReason.values))},
+                {item.pk: (1, self.rng.choice(self.return_reasons))},
                 'Деталь не підійшла до автомобіля',
             )
 

@@ -19,7 +19,9 @@
 <form method="post" novalidate id="checkout-form"
       data-items-total="{{ items_total|stringformat:".2f" }}"
       data-courier-cost="{{ courier_cost|stringformat:".2f" }}"
-      data-courier="{{ courier }}"
+      data-courier-codes="{{ courier_codes }}"
+      data-cities-url="{% url 'integrations:city_search' %}"
+      data-quote-url="{% url 'integrations:delivery_quote' %}"
       data-price-template="{% blocktranslate with price="__PRICE__" %}{{ price }} UAH{% endblocktranslate %}">
     {% csrf_token %}
     <div class="row g-4">
@@ -30,12 +32,21 @@
                     <div class="form-check">
                         {{ radio.tag }}
                         <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                        {% if radio.data.value.instance.description %}
+                            <div class="form-text">{{ radio.data.value.instance.description }}</div>
+                        {% endif %}
                     </div>
                 {% endfor %}
                 {% for error in form.delivery_method.errors %}
                     <div class="invalid-feedback d-block">{{ error }}</div>
                 {% endfor %}
             </fieldset>
+            {% if form.delivery_city %}
+                {% include 'includes/field.html' with field=form.delivery_city %}
+                {{ form.delivery_city_ref }}
+                <datalist id="delivery-cities"></datalist>
+                <div class="form-text text-danger d-none mb-3" id="delivery-error"></div>
+            {% endif %}
             {% include 'includes/field.html' with field=form.delivery_address %}
             {% include 'includes/field.html' with field=form.contact_phone %}
             <fieldset class="mb-4">
@@ -44,6 +55,9 @@
                     <div class="form-check">
                         {{ radio.tag }}
                         <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                        {% if radio.data.value.instance.description %}
+                            <div class="form-text">{{ radio.data.value.instance.description }}</div>
+                        {% endif %}
                     </div>
                 {% endfor %}
                 {% for error in form.payment_method.errors %}
@@ -91,19 +105,97 @@
 (function () {
     const form = document.getElementById('checkout-form');
     const itemsTotal = parseFloat(form.dataset.itemsTotal);
-    const courierCost = parseFloat(form.dataset.courierCost);
+    const courierCodes = form.dataset.courierCodes.split(' ');
     const delivery = document.getElementById('checkout-delivery');
     const total = document.getElementById('checkout-total');
+    const cityInput = document.getElementById('id_delivery_city');
+    const cityRef = document.getElementById('id_delivery_city_ref');
+    const cityList = document.getElementById('delivery-cities');
+    const errorBox = document.getElementById('delivery-error');
     const format = new Intl.NumberFormat(document.documentElement.lang, {minimumFractionDigits: 2, maximumFractionDigits: 2});
-    function update() {
+    let courierCost = parseFloat(form.dataset.courierCost);
+    let searchTimer = null;
+
+    function selectedMethod() {
         const checked = form.querySelector('input[name="delivery_method"]:checked');
-        const cost = checked && checked.value === form.dataset.courier ? courierCost : 0;
+        return checked ? checked.value : '';
+    }
+
+    function render() {
+        const cost = courierCodes.includes(selectedMethod()) ? courierCost : 0;
         delivery.textContent = format.format(cost);
         total.textContent = form.dataset.priceTemplate.replace('__PRICE__', format.format(itemsTotal + cost));
     }
+
+    function showError(message) {
+        if (!errorBox) {
+            return;
+        }
+        errorBox.textContent = message || '';
+        errorBox.classList.toggle('d-none', !message);
+    }
+
+    function requestQuote() {
+        const method = selectedMethod();
+        if (!courierCodes.includes(method) || (cityRef && !cityRef.value)) {
+            render();
+            return;
+        }
+        const params = new URLSearchParams({method: method, city_ref: cityRef ? cityRef.value : ''});
+        fetch(form.dataset.quoteUrl + '?' + params, {headers: {'Accept': 'application/json'}})
+            .then(function (response) { return response.json(); })
+            .then(function (data) {
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+                showError('');
+                courierCost = parseFloat(data.cost);
+                render();
+            })
+            .catch(function () { showError(''); });
+    }
+
+    function searchCities() {
+        const query = cityInput.value.trim();
+        if (query.length < 2) {
+            return;
+        }
+        fetch(form.dataset.citiesUrl + '?' + new URLSearchParams({q: query}), {headers: {'Accept': 'application/json'}})
+            .then(function (response) { return response.json(); })
+            .then(function (data) {
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+                showError('');
+                cityList.replaceChildren(...data.cities.map(function (city) {
+                    const option = document.createElement('option');
+                    option.value = city.name;
+                    option.dataset.ref = city.ref;
+                    return option;
+                }));
+            })
+            .catch(function () { showError(''); });
+    }
+
+    if (cityInput) {
+        cityInput.addEventListener('input', function () {
+            const match = Array.from(cityList.options).find(function (option) { return option.value === cityInput.value; });
+            cityRef.value = match ? match.dataset.ref : '';
+            if (match) {
+                requestQuote();
+                return;
+            }
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(searchCities, 300);
+        });
+    }
+
     form.querySelectorAll('input[name="delivery_method"]').forEach(function (input) {
-        input.addEventListener('change', update);
+        input.addEventListener('change', requestQuote);
     });
+    render();
 })();
 </script>
 {% endblock %}

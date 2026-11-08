@@ -42,8 +42,10 @@ def supplier():
     return Supplier.objects.create(name='Supplier', edrpou='12345678')
 
 
-def run_action(client, url, action, objects):
-    return client.post(reverse(url), {'action': action, ACTION_CHECKBOX_NAME: [obj.pk for obj in objects]})
+def run_action(client, url, action, objects, follow=False):
+    return client.post(
+        reverse(url), {'action': action, ACTION_CHECKBOX_NAME: [obj.pk for obj in objects]}, follow=follow
+    )
 
 
 def inline_management(prefix, total=0, initial=0):
@@ -75,11 +77,11 @@ def test_make_inactive(admin_client, parts):
 
 
 def test_cancel_action_asks_reason_and_skips_not_allowed(admin_client, customer):
-    new = Order.objects.create(customer=customer, payment_method='online', delivery_method='pickup')
+    new = Order.objects.create(customer=customer, payment_method_id='online', delivery_method_id='pickup')
     completed = Order.objects.create(
         customer=customer,
-        payment_method='online',
-        delivery_method='pickup',
+        payment_method_id='online',
+        delivery_method_id='pickup',
         status=Order.Status.COMPLETED,
         shipped_at=timezone.now(),
     )
@@ -107,7 +109,7 @@ def test_cancel_action_asks_reason_and_skips_not_allowed(admin_client, customer)
 
 
 def test_order_cannot_be_added_in_admin(admin_client, customer, parts):
-    order = Order.objects.create(customer=customer, payment_method='online', delivery_method='pickup')
+    order = Order.objects.create(customer=customer, payment_method_id='online', delivery_method_id='pickup')
     OrderItem.objects.create(order=order, part=parts[0], quantity=1, sale_price='10')
 
     assert admin_client.get(reverse('admin:orders_order_add')).status_code == 403
@@ -153,7 +155,8 @@ def test_placed_purchase_items_are_read_only(admin_client, admin_user, supplier,
 
 def test_document_search_by_number(admin_client, customer):
     orders = [
-        Order.objects.create(customer=customer, payment_method='online', delivery_method='pickup') for _ in range(3)
+        Order.objects.create(customer=customer, payment_method_id='online', delivery_method_id='pickup')
+        for _ in range(3)
     ]
     target = orders[1]
 

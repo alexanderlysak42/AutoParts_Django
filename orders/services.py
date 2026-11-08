@@ -10,9 +10,10 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
 from catalog.models import Part
-from core.choices import DeliveryMethod, PaymentMethod, ReturnReason
+from core.choices import DeliveryKind, PaymentKind
 from customers.models import Customer
 from finance.services import get_free_credit
+from integrations import delivery
 from pricing.services import annotate_sale_price
 from warehouse.services import lock_stock, release, reserve
 
@@ -39,23 +40,64 @@ def can_use_deferred_payment(customer):
     return customer.type == Customer.Type.COMPANY and customer.credit_limit > 0
 
 
-def get_delivery_cost(delivery_method, items_total):
-    if delivery_method != DeliveryMethod.COURIER or items_total >= settings.FREE_DELIVERY_FROM:
-        return Decimal('0.00')
-    return settings.DELIVERY_COST
+ZERO = Decimal('0.00')
+
+
+def cart_weight(parts, items):
+    return sum(
+        (parts[part_id].weight_kg * quantity for part_id, quantity in items.items() if part_id in parts),
+        Decimal('0'),
+    )
+
+
+def get_delivery_cost(delivery_method, items_total, weight=Decimal('0'), city_ref=''):
+    if delivery_method is None or delivery_method.kind != DeliveryKind.COURIER:
+        return ZERO
+    if items_total >= settings.FREE_DELIVERY_FROM:
+        return ZERO
+    if delivery.provider_requires_city() and not city_ref:
+        raise delivery.DeliveryError(_('Select a delivery city.'))
+    return delivery.quote(city_ref, weight, items_total)
 
 
 def format_money(value):
     return f'{value:.2f}'
 
 
-def place_order(customer, items, *, payment_method, delivery_method, contact_phone, delivery_address='', comment=''):
+def place_order(
+    customer,
+    items,
+    *,
+    payment_method,
+    delivery_method,
+    contact_phone,
+    delivery_address='',
+    delivery_city='',
+    delivery_city_ref='',
+    comment='',
+):
     if not items:
         raise CheckoutError([_('Your cart is empty.')])
-    if payment_method == PaymentMethod.DEFERRED and not can_use_deferred_payment(customer):
+    if not payment_method.is_active or not delivery_method.is_active:
+        raise CheckoutError([_('The selected payment or delivery method is no longer available.')])
+    is_deferred = payment_method.kind == PaymentKind.DEFERRED
+    is_courier = delivery_method.kind == DeliveryKind.COURIER
+    if is_deferred and not can_use_deferred_payment(customer):
         raise CheckoutError([_('Deferred payment is not available for your account.')])
-    if delivery_method == DeliveryMethod.COURIER and not delivery_address.strip():
+    if is_courier and not delivery_address.strip():
         raise CheckoutError([_('Enter a delivery address.')])
+
+    estimate = {part.pk: part for part in annotate_sale_price(Part.objects.filter(pk__in=items), customer)}
+    estimated_total = sum(
+        (estimate[part_id].sale_price * quantity for part_id, quantity in items.items() if part_id in estimate),
+        Decimal('0'),
+    )
+    try:
+        quoted_delivery = get_delivery_cost(
+            delivery_method, estimated_total, cart_weight(estimate, items), delivery_city_ref
+        )
+    except delivery.DeliveryError as error:
+        raise CheckoutError([str(error)]) from error
 
     with transaction.atomic():
         stocks = lock_stock(items)
@@ -77,10 +119,10 @@ def place_order(customer, items, *, payment_method, delivery_method, contact_pho
             raise CheckoutError(errors)
 
         items_total = sum((parts[part_id].sale_price * quantity for part_id, quantity in items.items()), Decimal('0'))
-        delivery_cost = get_delivery_cost(delivery_method, items_total)
+        delivery_cost = ZERO if items_total >= settings.FREE_DELIVERY_FROM else quoted_delivery
         total = items_total + delivery_cost
 
-        if payment_method == PaymentMethod.DEFERRED:
+        if is_deferred:
             locked_customer = Customer.objects.select_for_update().get(pk=customer.pk)
             free_credit = get_free_credit(locked_customer)
             if total > free_credit:
@@ -96,7 +138,9 @@ def place_order(customer, items, *, payment_method, delivery_method, contact_pho
             status=Order.Status.NEW,
             payment_method=payment_method,
             delivery_method=delivery_method,
-            delivery_address=delivery_address.strip() if delivery_method == DeliveryMethod.COURIER else '',
+            delivery_address=delivery_address.strip() if is_courier else '',
+            delivery_city=delivery_city.strip() if is_courier else '',
+            delivery_city_ref=delivery_city_ref if is_courier else '',
             delivery_cost=delivery_cost,
             contact_phone=contact_phone,
             comment=comment.strip(),
@@ -112,7 +156,7 @@ def place_order(customer, items, *, payment_method, delivery_method, contact_pho
         reserve(items)
         if not customer.phone:
             Customer.objects.filter(pk=customer.pk).update(phone=contact_phone)
-        if delivery_method == DeliveryMethod.COURIER and not customer.delivery_address:
+        if is_courier and not customer.delivery_address:
             Customer.objects.filter(pk=customer.pk).update(delivery_address=delivery_address.strip())
         CartItem.objects.filter(cart__customer=customer).delete()
     return order
@@ -200,7 +244,7 @@ def create_return_request(customer, order, lines, comment=''):
                     _('%(name)s: you can return at most %(available)d pcs.')
                     % {'name': item.part.name, 'available': available}
                 )
-            if reason not in ReturnReason.values:
+            if reason is None or not reason.is_active:
                 errors.append(_('%(name)s: select a return reason.') % {'name': item.part.name})
         if errors:
             raise ReturnRequestError(errors)

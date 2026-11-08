@@ -1,9 +1,12 @@
+import importlib
 from datetime import timedelta
 
+from django.apps import apps
 from django.utils import timezone
 
 from orders.models import Order
 from orders.services import change_order_status
+from references.models import DeliveryMethod, PaymentMethod, ReturnReason
 
 PASSWORD = 'Str0ng-pass-phrase'
 CHECKOUT_DATA = {
@@ -11,6 +14,25 @@ CHECKOUT_DATA = {
     'delivery_method': 'pickup',
     'contact_phone': '+380501234567',
 }
+
+
+def seed_references():
+    importlib.import_module('references.migrations.0001_initial_20261108182700').seed(apps, None)
+
+
+def with_references(data):
+    data = dict(data)
+    for name, model in (('payment_method', PaymentMethod), ('delivery_method', DeliveryMethod)):
+        if isinstance(data.get(name), str):
+            data[name] = model.objects.get(code=data[name])
+    return data
+
+
+def return_lines(lines):
+    return {
+        item_id: (quantity, ReturnReason.objects.filter(code=reason).first() if reason else None)
+        for item_id, (quantity, reason) in lines.items()
+    }
 
 
 def ship(order, user, days_ago=0, complete=False):

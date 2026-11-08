@@ -6,7 +6,7 @@ from django.db.models import DecimalField, OuterRef, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
-from core.choices import PaymentMethod
+from core.choices import PaymentKind
 from orders.models import CustomerReturn, Order
 
 from .models import CustomerPayment
@@ -16,7 +16,7 @@ MONEY = DecimalField(max_digits=12, decimal_places=2)
 
 
 def get_credit_exposure(customer):
-    orders = Order.objects.filter(customer=customer, payment_method=PaymentMethod.DEFERRED).exclude(
+    orders = Order.objects.filter(customer=customer, payment_method__kind=PaymentKind.DEFERRED).exclude(
         status=Order.Status.CANCELLED
     )
     ordered = orders.aggregate(total=Sum('total'))['total'] or Decimal('0')
@@ -78,7 +78,7 @@ def get_overdue_orders(customer, today=None):
     today = today or timezone.localdate()
     orders = annotate_balance(
         Order.objects.filter(
-            customer=customer, payment_method=PaymentMethod.DEFERRED, status__in=Order.SHIPPED_STATUSES
+            customer=customer, payment_method__kind=PaymentKind.DEFERRED, status__in=Order.SHIPPED_STATUSES
         )
     ).order_by('shipped_at', 'id')
     overdue = []

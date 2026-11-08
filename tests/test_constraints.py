@@ -44,7 +44,7 @@ def supplier():
 
 @pytest.fixture
 def order(customer):
-    return Order.objects.create(customer=customer, payment_method='online', delivery_method='pickup')
+    return Order.objects.create(customer=customer, payment_method_id='online', delivery_method_id='pickup')
 
 
 @pytest.fixture
@@ -201,8 +201,8 @@ def test_shipped_at_matches_status(customer, status, shipped):
     assert_rejected(
         lambda: Order.objects.create(
             customer=customer,
-            payment_method='online',
-            delivery_method='pickup',
+            payment_method_id='online',
+            delivery_method_id='pickup',
             status=status,
             shipped_at=timezone.now() if shipped else None,
         )

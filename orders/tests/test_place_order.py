@@ -147,12 +147,14 @@ def test_payments_and_cancellations_free_the_limit(make_order, company, make_par
     CustomerPayment.objects.create(customer=company, order=paid, amount=Decimal('400.00'), method='bank_transfer')
     Order.objects.create(
         customer=company,
-        payment_method='deferred',
-        delivery_method='pickup',
+        payment_method_id='deferred',
+        delivery_method_id='pickup',
         total=Decimal('900.00'),
         status=Order.Status.CANCELLED,
     )
-    Order.objects.create(customer=company, payment_method='online', delivery_method='pickup', total=Decimal('900.00'))
+    Order.objects.create(
+        customer=company, payment_method_id='online', delivery_method_id='pickup', total=Decimal('900.00')
+    )
 
     assert get_free_credit(company) == Decimal('500.00')
     make_order(company, {part.pk: 1}, payment_method='deferred')

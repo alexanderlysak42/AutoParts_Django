@@ -4,6 +4,7 @@ from decimal import Decimal
 import pytest
 from django.db import connection
 
+from core.testing import with_references
 from orders.models import Order
 from orders.services import CheckoutError, place_order
 from warehouse.models import Stock
@@ -34,7 +35,7 @@ def run_concurrently(*calls):
 
 def checkout(customer, items, **overrides):
     data = {'payment_method': 'on_delivery', 'delivery_method': 'pickup', 'contact_phone': '+380501234567'}
-    return lambda: place_order(customer, items, **{**data, **overrides})
+    return lambda: place_order(customer, items, **with_references({**data, **overrides}))
 
 
 def test_last_part_is_sold_once(person, company, make_part):

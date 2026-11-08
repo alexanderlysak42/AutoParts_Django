@@ -3,7 +3,7 @@ from decimal import Decimal
 import pytest
 from django.test import override_settings
 
-from core.testing import ship
+from core.testing import return_lines, ship
 from orders.models import CustomerReturn, Order
 from orders.services import ReturnRequestError, change_order_status, create_return_request
 
@@ -26,7 +26,7 @@ def items(order):
 
 
 def request(order, customer, lines, comment=''):
-    return create_return_request(customer, order, lines, comment)
+    return create_return_request(customer, order, return_lines(lines), comment)
 
 
 def test_return_request_is_created(order, company):
@@ -36,7 +36,7 @@ def test_return_request_is_created(order, company):
 
     assert len(created) == 1
     ret = CustomerReturn.objects.get()
-    assert (ret.order_item, ret.quantity, ret.reason, ret.status) == (first, 1, 'wrong_part', 'requested')
+    assert (ret.order_item, ret.quantity, ret.reason_id, ret.status) == (first, 1, 'wrong_part', 'requested')
     assert ret.refund_amount == Decimal('180.00')
     assert ret.comment == 'Did not fit'
     assert ret.number == f'В-{ret.pk:06d}'

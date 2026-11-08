@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.postgres.indexes import GinIndex
 from django.contrib.postgres.search import SearchVector
 from django.db import models
@@ -18,6 +19,9 @@ class Part(models.Model):
     name = models.CharField(_('name'), max_length=255, db_index=True)
     manufacturer = models.CharField(_('manufacturer'), max_length=100, db_index=True)
     retail_price = money_field(_('retail price'))
+    weight_kg = models.DecimalField(
+        _('weight, kg'), max_digits=7, decimal_places=3, default=settings.DEFAULT_PART_WEIGHT_KG
+    )
     note = models.TextField(_('note'), blank=True)
     is_active = models.BooleanField(pgettext_lazy('part', 'active'), default=True)
 
@@ -30,6 +34,7 @@ class Part(models.Model):
         ]
         constraints = [
             models.CheckConstraint(condition=Q(retail_price__gte=0), name='catalog_part_retail_price_gte_0'),
+            models.CheckConstraint(condition=Q(weight_kg__gt=0), name='catalog_part_weight_gt_0'),
         ]
 
     def __str__(self):

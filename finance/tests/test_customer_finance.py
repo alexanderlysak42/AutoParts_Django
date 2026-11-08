@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 from django.utils import timezone
 
-from core.testing import ship
+from core.testing import return_lines, ship
 from customers.models import Customer
 from finance.models import CustomerPayment
 from finance.services import (
@@ -47,7 +47,7 @@ def pay(order, amount):
 
 def refund(order, quantity, manager):
     item = order.items.get()
-    created = create_return_request(order.customer, order, {item.pk: (quantity, 'defect')})
+    created = create_return_request(order.customer, order, return_lines({item.pk: (quantity, 'defect')}))
     CustomerReturn.objects.filter(pk__in=[ret.pk for ret in created]).update(status=CustomerReturn.Status.REFUNDED)
 
 

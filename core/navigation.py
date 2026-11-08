@@ -43,6 +43,15 @@ SECTIONS = (
         ),
     ),
     (
+        _('References'),
+        (
+            ('references.paymentmethod', 'credit_card'),
+            ('references.deliverymethod', 'local_shipping'),
+            ('references.returnreason', 'report'),
+            ('references.orderstatus', 'label'),
+        ),
+    ),
+    (
         _('Users and roles'),
         (
             ('accounts.user', 'person'),

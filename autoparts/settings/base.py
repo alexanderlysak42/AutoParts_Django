@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.postgres',
     'core',
+    'references',
     'accounts',
     'customers',
     'catalog',
@@ -154,6 +155,22 @@ DELIVERY_COST = Decimal('150.00')
 
 FREE_DELIVERY_FROM = Decimal('3000.00')
 
+DELIVERY_PROVIDER = os.getenv('DELIVERY_PROVIDER', 'integrations.delivery.FlatRateProvider')
+
+DELIVERY_API_TIMEOUT = 5
+
+DELIVERY_QUOTE_TTL = 60 * 60
+
+DEFAULT_PART_WEIGHT_KG = Decimal('1.000')
+
+NOVA_POSHTA_API_URL = 'https://api.novaposhta.ua/v2.0/json/'
+
+NOVA_POSHTA_API_KEY = os.getenv('NOVA_POSHTA_API_KEY', '')
+
+NOVA_POSHTA_SENDER_CITY_REF = os.getenv('NOVA_POSHTA_SENDER_CITY_REF', '')
+
+NOVA_POSHTA_SERVICE_TYPE = os.getenv('NOVA_POSHTA_SERVICE_TYPE', 'WarehouseWarehouse')
+
 RETURN_PERIOD_DAYS = 14
 
 TRACKING_URL = 'https://novaposhta.ua/tracking/?cargo_number={number}'
@@ -187,3 +204,5 @@ AUTH_USER_MODEL = 'accounts.User'
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'login'
+
+PDF_EXPORT_MAX_ROWS = 2000

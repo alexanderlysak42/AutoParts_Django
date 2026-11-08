@@ -1,65 +1,69 @@
-import csv
-import datetime
 import re
-from decimal import Decimal
 
+from django.conf import settings
 from django.contrib import admin, messages
-from django.contrib.admin.utils import label_for_field, lookup_field
-from django.http import StreamingHttpResponse
-from django.utils import formats, timezone
+from django.http import HttpResponse, StreamingHttpResponse
+from django.utils import timezone
 from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 from unfold.admin import ModelAdmin as UnfoldModelAdmin
 from unfold.admin import TabularInline
 
+from core.exports import build_csv, build_pdf, build_xlsx, get_columns, iter_rows
+
 DOCUMENT_NUMBER = re.compile(r'(?:[^\d\s]+-)?0*(\d+)')
+XLSX_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
 
-class CsvBuffer:
-    def write(self, value):
-        return value
+def export_filename(modeladmin, extension):
+    return f'{modeladmin.model._meta.model_name}_{timezone.localdate():%Y-%m-%d}.{extension}'
 
 
-def format_export_value(field, value):
-    if field is not None and field.flatchoices:
-        return str(dict(field.flatchoices).get(value, value))
-    if value is None:
-        return ''
-    if isinstance(value, bool):
-        return str(_('Yes') if value else _('No'))
-    if isinstance(value, datetime.datetime):
-        return formats.date_format(timezone.localtime(value), 'SHORT_DATETIME_FORMAT')
-    if isinstance(value, datetime.date):
-        return formats.date_format(value, 'SHORT_DATE_FORMAT')
-    if isinstance(value, Decimal | float):
-        return str(value).replace('.', formats.get_format('DECIMAL_SEPARATOR'))
-    return str(value)
-
-
-@admin.action(description=_('Export selected to CSV'), permissions=['view'])
-def export_csv(modeladmin, request, queryset):
-    names = [name for name in modeladmin.get_list_display(request) if name != 'action_checkbox']
-    header = [capfirst(str(label_for_field(name, modeladmin.model, modeladmin))) for name in names]
-
-    def rows():
-        yield '﻿'
-        writer = csv.writer(CsvBuffer(), delimiter=';')
-        yield writer.writerow(header)
-        for obj in queryset.iterator(chunk_size=500):
-            values = []
-            for name in names:
-                field, _attr, value = lookup_field(name, obj, modeladmin)
-                values.append(format_export_value(field, value))
-            yield writer.writerow(values)
-
-    filename = f'{modeladmin.model._meta.model_name}_{timezone.localdate():%Y-%m-%d}.csv'
-    response = StreamingHttpResponse(rows(), content_type='text/csv; charset=utf-8')
+def as_attachment(response, filename):
     response['Content-Disposition'] = f'attachment; filename="{filename}"'
     return response
 
 
+def export_title(modeladmin):
+    return capfirst(str(modeladmin.model._meta.verbose_name_plural))
+
+
+@admin.action(description=_('Export selected to CSV'), permissions=['view'])
+def export_csv(modeladmin, request, queryset):
+    names, header = get_columns(modeladmin, request)
+    response = StreamingHttpResponse(
+        build_csv(header, iter_rows(modeladmin, queryset, names)), content_type='text/csv; charset=utf-8'
+    )
+    return as_attachment(response, export_filename(modeladmin, 'csv'))
+
+
+@admin.action(description=_('Export selected to Excel (XLSX)'), permissions=['view'])
+def export_xlsx(modeladmin, request, queryset):
+    names, header = get_columns(modeladmin, request)
+    content = build_xlsx(export_title(modeladmin), header, iter_rows(modeladmin, queryset, names))
+    return as_attachment(HttpResponse(content, content_type=XLSX_CONTENT_TYPE), export_filename(modeladmin, 'xlsx'))
+
+
+@admin.action(description=_('Export selected to PDF'), permissions=['view'])
+def export_pdf(modeladmin, request, queryset):
+    count = queryset.count()
+    if count > settings.PDF_EXPORT_MAX_ROWS:
+        modeladmin.message_user(
+            request,
+            _('PDF export is limited to %(limit)d rows, %(count)d selected. Use XLSX export.')
+            % {'limit': settings.PDF_EXPORT_MAX_ROWS, 'count': count},
+            messages.ERROR,
+        )
+        return None
+    names, header = get_columns(modeladmin, request)
+    content = build_pdf(export_title(modeladmin), header, iter_rows(modeladmin, queryset, names))
+    return as_attachment(HttpResponse(content, content_type='application/pdf'), export_filename(modeladmin, 'pdf'))
+
+
 admin.site.add_action(export_csv)
+admin.site.add_action(export_xlsx)
+admin.site.add_action(export_pdf)
 
 
 class ModelAdmin(UnfoldModelAdmin):

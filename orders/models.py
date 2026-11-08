@@ -5,9 +5,13 @@ from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
 
-from core.choices import DeliveryMethod, PaymentMethod, ReturnReason
 from core.models import DocumentNumberMixin, StatusTransitionMixin, TimeStampedModel, money_field
 from core.validators import phone_validator
+from references.models import OrderStatus
+
+
+def status_info(code):
+    return OrderStatus.get_map().get(code)
 
 
 class Order(DocumentNumberMixin, StatusTransitionMixin, TimeStampedModel):
@@ -48,9 +52,25 @@ class Order(DocumentNumberMixin, StatusTransitionMixin, TimeStampedModel):
     )
     ordered_at = models.DateTimeField(_('ordered at'), default=timezone.now, db_index=True)
     status = models.CharField(_('status'), max_length=20, choices=Status, default=Status.NEW, db_index=True)
-    payment_method = models.CharField(_('payment method'), max_length=20, choices=PaymentMethod)
-    delivery_method = models.CharField(_('delivery method'), max_length=20, choices=DeliveryMethod)
+    payment_method = models.ForeignKey(
+        'references.PaymentMethod',
+        on_delete=models.PROTECT,
+        to_field='code',
+        db_column='payment_method',
+        related_name='orders',
+        verbose_name=_('payment method'),
+    )
+    delivery_method = models.ForeignKey(
+        'references.DeliveryMethod',
+        on_delete=models.PROTECT,
+        to_field='code',
+        db_column='delivery_method',
+        related_name='orders',
+        verbose_name=_('delivery method'),
+    )
     delivery_address = models.TextField(_('delivery address'), blank=True)
+    delivery_city = models.CharField(_('delivery city'), max_length=255, blank=True)
+    delivery_city_ref = models.CharField(_('delivery city ID'), max_length=36, blank=True)
     delivery_cost = money_field(_('delivery cost'), default=0)
     waybill_number = models.CharField(_('waybill number'), max_length=50, blank=True)
     shipped_at = models.DateTimeField(_('shipped at'), null=True, blank=True)
@@ -83,8 +103,19 @@ class Order(DocumentNumberMixin, StatusTransitionMixin, TimeStampedModel):
         }
 
     @property
+    def status_label(self):
+        info = status_info(self.status)
+        return info.label if info else self.get_status_display()
+
+    @property
     def status_badge(self):
-        return self.STATUS_BADGES.get(self.status, 'secondary')
+        info = status_info(self.status)
+        return info.badge if info else self.STATUS_BADGES.get(self.status, 'secondary')
+
+    @property
+    def status_description(self):
+        info = status_info(self.status)
+        return info.client_description if info else ''
 
     @property
     def tracking_url(self):
@@ -126,8 +157,14 @@ class OrderStatusChange(models.Model):
         return f'{self.order.number}: {self.get_status_display()}'
 
     @property
+    def status_label(self):
+        info = status_info(self.status)
+        return info.label if info else self.get_status_display()
+
+    @property
     def status_badge(self):
-        return Order.STATUS_BADGES.get(self.status, 'secondary')
+        info = status_info(self.status)
+        return info.badge if info else Order.STATUS_BADGES.get(self.status, 'secondary')
 
 
 class OrderItem(models.Model):
@@ -188,7 +225,14 @@ class CustomerReturn(DocumentNumberMixin, StatusTransitionMixin, TimeStampedMode
     )
     quantity = models.PositiveIntegerField(_('quantity'))
     return_date = models.DateField(_('return date'), default=timezone.localdate)
-    reason = models.CharField(_('reason'), max_length=20, choices=ReturnReason)
+    reason = models.ForeignKey(
+        'references.ReturnReason',
+        on_delete=models.PROTECT,
+        to_field='code',
+        db_column='reason',
+        related_name='customer_returns',
+        verbose_name=_('reason'),
+    )
     refund_amount = money_field(_('refund amount'))
     status = models.CharField(_('status'), max_length=20, choices=Status, default=Status.REQUESTED)
     is_defective = models.BooleanField(_('defective'), default=False)

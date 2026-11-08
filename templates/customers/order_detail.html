@@ -7,8 +7,9 @@
 <a href="{% url 'cabinet_orders' %}" class="small">← {% translate "My orders" %}</a>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-3">
     <h1 class="h3 mb-0">{% blocktranslate with number=order.number %}Order {{ number }}{% endblocktranslate %}</h1>
-    <span class="badge fs-6 text-bg-{{ order.status_badge }}">{{ order.get_status_display }}</span>
+    <span class="badge fs-6 text-bg-{{ order.status_badge }}">{{ order.status_label }}</span>
 </div>
+{% if order.status_description %}<p class="text-muted">{{ order.status_description }}</p>{% endif %}
 
 <div class="row g-4">
     <div class="col-md-7">
@@ -16,7 +17,7 @@
         <ol class="list-unstyled border-start ps-3 mb-4">
             {% for change in order.status_changes.all %}
                 <li class="mb-2">
-                    <span class="badge text-bg-{{ change.status_badge }}">{{ change.get_status_display }}</span>
+                    <span class="badge text-bg-{{ change.status_badge }}">{{ change.status_label }}</span>
                     <span class="small text-muted ms-1">{{ change.changed_at|date:"SHORT_DATETIME_FORMAT" }}</span>
                     {% if change.comment %}<div class="small">{{ change.comment }}</div>{% endif %}
                 </li>
@@ -28,9 +29,9 @@
             <dt class="col-5 mb-2">{% translate "Ordered at" %}</dt>
             <dd class="col-7">{{ order.ordered_at|date:"SHORT_DATETIME_FORMAT" }}</dd>
             <dt class="col-5 mb-2">{% translate "Delivery method" %}</dt>
-            <dd class="col-7">{{ order.get_delivery_method_display }}{% if order.delivery_address %}<div class="text-muted">{{ order.delivery_address }}</div>{% endif %}</dd>
+            <dd class="col-7">{{ order.delivery_method.label }}{% if order.delivery_city %}<div class="text-muted">{{ order.delivery_city }}</div>{% endif %}{% if order.delivery_address %}<div class="text-muted">{{ order.delivery_address }}</div>{% endif %}</dd>
             <dt class="col-5 mb-2">{% translate "Payment method" %}</dt>
-            <dd class="col-7">{{ order.get_payment_method_display }}</dd>
+            <dd class="col-7">{{ order.payment_method.label }}</dd>
             <dt class="col-5 mb-2">{% translate "Phone" %}</dt>
             <dd class="col-7">{{ order.contact_phone|default:"-" }}</dd>
             {% if order.shipped_at %}

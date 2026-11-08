@@ -9,7 +9,7 @@ from django.views.generic import FormView
 
 from accounts.permissions import role_required
 from accounts.roles import CLIENT
-from core.choices import PaymentMethod
+from core.choices import PaymentKind
 from customers.forms import ProfileForm, RegistrationForm
 from customers.models import Customer
 from customers.services import register_customer
@@ -96,7 +96,7 @@ def order_detail(request, pk):
         'return_deadline': return_deadline(order),
         'returns': [ret for item in order.items.all() for ret in item.returns.all()],
     }
-    if order.payment_method == PaymentMethod.DEFERRED:
+    if order.payment_method.kind == PaymentKind.DEFERRED:
         context['balance'] = get_order_balance(order)
         context['due_date'] = due_date(order, customer.payment_delay_days)
     return render_cabinet(request, 'customers/order_detail.html', customer, 'orders', context)

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-07 13:08+0200\n"
+"POT-Creation-Date: 2026-11-08 20:44+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -145,6 +145,9 @@ msgstr "производитель"
 msgid "retail price"
 msgstr "розничная цена"
 
+msgid "weight, kg"
+msgstr "вес, кг"
+
 msgid "note"
 msgstr "примечание"
 
@@ -220,14 +223,18 @@ msgstr "Колонка"
 msgid "Error"
 msgstr "Ошибка"
 
-msgid "Yes"
-msgstr "Да"
-
-msgid "No"
-msgstr "Нет"
-
 msgid "Export selected to CSV"
 msgstr "Экспортировать выбранные в CSV"
+
+msgid "Export selected to Excel (XLSX)"
+msgstr "Экспортировать выбранные в Excel (XLSX)"
+
+msgid "Export selected to PDF"
+msgstr "Экспортировать выбранные в PDF"
+
+#, python-format
+msgid "PDF export is limited to %(limit)d rows, %(count)d selected. Use XLSX export."
+msgstr "Экспорт в PDF ограничен %(limit)d строками, выбрано %(count)d. Воспользуйтесь экспортом в XLSX."
 
 #, python-format
 msgid "%(count)d record updated."
@@ -271,17 +278,29 @@ msgstr "Самовывоз"
 msgid "Delivery service"
 msgstr "Служба доставки"
 
-msgid "Defect"
-msgstr "Брак"
+msgid "Blue"
+msgstr "Синий"
 
-msgid "Wrong part"
-msgstr "Не та деталь"
+msgid "Light blue"
+msgstr "Голубой"
 
-msgid "No longer needed"
-msgstr "Больше не нужна"
+msgid "Green"
+msgstr "Зелёный"
 
-msgid "Other"
-msgstr "Другое"
+msgid "Yellow"
+msgstr "Жёлтый"
+
+msgid "Red"
+msgstr "Красный"
+
+msgid "Grey"
+msgstr "Серый"
+
+msgid "Yes"
+msgstr "Да"
+
+msgid "No"
+msgstr "Нет"
 
 msgid "created at"
 msgstr "создано"
@@ -303,6 +322,9 @@ msgstr "Финансы"
 
 msgid "Catalog and prices"
 msgstr "Каталог и цены"
+
+msgid "References"
+msgstr "Справочники"
 
 msgid "Users and roles"
 msgstr "Пользователи и роли"
@@ -642,8 +664,27 @@ msgstr "Ожидает оплаты"
 msgid "Paid out"
 msgstr "Оплачен"
 
+msgid "The delivery service is not configured."
+msgstr "Служба доставки не настроена."
+
+msgid "The delivery service is temporarily unavailable. Try again later."
+msgstr "Служба доставки временно недоступна. Попробуйте позже."
+
+msgid "unknown error"
+msgstr "неизвестная ошибка"
+
+#, python-format
+msgid "The delivery service returned an error: %(errors)s"
+msgstr "Служба доставки вернула ошибку: %(errors)s"
+
+msgid "The delivery service returned an unexpected response."
+msgstr "Служба доставки вернула неожиданный ответ."
+
 msgid "line total"
 msgstr "сумма строки"
+
+msgid "status"
+msgstr "статус"
 
 msgid "Confirm selected orders"
 msgstr "Подтвердить выбранные заказы"
@@ -669,6 +710,9 @@ msgstr "Заказы"
 msgid "Delivery method"
 msgstr "Способ доставки"
 
+msgid "City"
+msgstr "Город"
+
 msgid "Payment method"
 msgstr "Способ оплаты"
 
@@ -677,6 +721,9 @@ msgstr "Комментарий"
 
 msgid "Enter a delivery address."
 msgstr "Укажите адрес доставки."
+
+msgid "Select a city from the list."
+msgstr "Выберите город из списка."
 
 msgid "Cancellation reason"
 msgstr "Причина отмены"
@@ -718,11 +765,14 @@ msgstr "Отгружен"
 msgid "ordered at"
 msgstr "дата заказа"
 
-msgid "status"
-msgstr "статус"
-
 msgid "delivery method"
 msgstr "способ доставки"
+
+msgid "delivery city"
+msgstr "город доставки"
+
+msgid "delivery city ID"
+msgstr "идентификатор города доставки"
 
 msgid "delivery cost"
 msgstr "стоимость доставки"
@@ -827,8 +877,14 @@ msgstr "позиция корзины"
 msgid "cart items"
 msgstr "позиции корзины"
 
+msgid "Select a delivery city."
+msgstr "Выберите город доставки."
+
 msgid "Your cart is empty."
 msgstr "Ваша корзина пуста."
+
+msgid "The selected payment or delivery method is no longer available."
+msgstr "Выбранный способ оплаты или доставки больше недоступен."
 
 msgid "Deferred payment is not available for your account."
 msgstr "Отсрочка платежа недоступна для вашей учётной записи."
@@ -980,6 +1036,52 @@ msgstr "возврат поставщику"
 
 msgid "supplier returns"
 msgstr "возвраты поставщикам"
+
+msgid "code"
+msgstr "код"
+
+msgid "name (Ukrainian)"
+msgstr "название (на украинском)"
+
+msgid "name (English)"
+msgstr "название (на английском)"
+
+msgid "name (Russian)"
+msgstr "название (на русском)"
+
+msgid "sort order"
+msgstr "порядок"
+
+msgctxt "reference"
+msgid "active"
+msgstr "активный"
+
+msgid "kind"
+msgstr "вид"
+
+msgid "description for customer"
+msgstr "описание для клиента"
+
+msgid "payment methods"
+msgstr "способы оплаты"
+
+msgid "delivery methods"
+msgstr "способы доставки"
+
+msgid "return reason"
+msgstr "причина возврата"
+
+msgid "return reasons"
+msgstr "причины возврата"
+
+msgid "badge colour"
+msgstr "цвет метки"
+
+msgid "order status"
+msgstr "статус заказа"
+
+msgid "order statuses"
+msgstr "статусы заказов"
 
 msgid "Back to parts"
 msgstr "К списку деталей"
@@ -1465,6 +1567,18 @@ msgstr "движение товара"
 
 msgid "stock movements"
 msgstr "движения товаров"
+
+#~ msgid "Defect"
+#~ msgstr "Брак"
+
+#~ msgid "Wrong part"
+#~ msgstr "Не та деталь"
+
+#~ msgid "No longer needed"
+#~ msgstr "Больше не нужна"
+
+#~ msgid "Other"
+#~ msgstr "Другое"
 
 #~ msgid "Online ordering will be available soon."
 #~ msgstr "Онлайн-заказ скоро станет доступен."
