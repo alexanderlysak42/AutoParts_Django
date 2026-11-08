@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
@@ -86,3 +87,42 @@ class CustomerRefund(DocumentNumberMixin, StatusTransitionMixin, TimeStampedMode
         Status.PENDING: 'warning',
         Status.PAID: 'success',
     }
+
+    customer = models.ForeignKey(
+        'customers.Customer', on_delete=models.PROTECT, related_name='refunds', verbose_name=_('customer')
+    )
+    order = models.ForeignKey('orders.Order', on_delete=models.PROTECT, related_name='refunds', verbose_name=_('order'))
+    amount = money_field(_('amount'))
+    reason = models.TextField(_('reason'))
+    status = models.CharField(_('status'), max_length=20, choices=Status, default=Status.PENDING, db_index=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='+',
+        verbose_name=_('created by'),
+    )
+    paid_on = models.DateField(_('payout date'), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _('customer refund')
+        verbose_name_plural = _('customer refunds')
+        ordering = ['-created_at', '-id']
+        indexes = [
+            models.Index(fields=['customer', '-created_at'], name='finance_refund_cust_date_idx'),
+        ]
+        constraints = [
+            models.CheckConstraint(condition=Q(amount__gt=0), name='finance_customerrefund_amount_gt_0'),
+            models.CheckConstraint(
+                condition=Q(status='paid', paid_on__isnull=False) | (~Q(status='paid') & Q(paid_on__isnull=True)),
+                name='finance_customerrefund_paid_on_matches_status',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.number}: {self.amount}'
+
+    @property
+    def status_badge(self):
+        return self.STATUS_BADGES.get(self.status, 'secondary')

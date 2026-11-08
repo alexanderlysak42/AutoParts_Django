@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<form method="post" class="flex flex-col gap-4 max-w-2xl">
+    {% csrf_token %}
+    <p>{% translate "The following return requests will be rejected. Requests that have already been reviewed will be skipped." %}</p>
+    <ul class="list-disc pl-6">
+        {% for customer_return in returns %}
+            <li>{{ customer_return }}</li>
+            <input type="hidden" name="{{ action_checkbox_name }}" value="{{ customer_return.pk }}">
+        {% endfor %}
+    </ul>
+    {% include "unfold/helpers/field.html" with field=form.comment %}
+    <input type="hidden" name="action" value="mark_rejected">
+    <input type="hidden" name="apply" value="1">
+    <div class="flex gap-4">
+        <button type="submit" class="bg-red-600 text-white font-semibold px-4 py-2 rounded-default">{% translate "Reject" %}</button>
+        <a href="{% url 'admin:orders_customerreturn_changelist' %}" class="px-4 py-2">{% translate "Go back" %}</a>
+    </div>
+</form>
+{% endblock %}

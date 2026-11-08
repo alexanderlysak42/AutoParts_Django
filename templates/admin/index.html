@@ -1,0 +1,23 @@
+{% extends 'admin/base.html' %}
+
+{% load i18n %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+    {% if sales_counters %}
+        <div class="grid gap-4 md:grid-cols-3 mb-8">
+            {% for title, count, url in sales_counters %}
+                <a href="{{ url }}" class="border border-base-200 rounded-default p-4 dark:border-base-800 hover:border-primary-600">
+                    <div class="text-sm text-base-500">{{ title }}</div>
+                    <div class="text-3xl font-semibold text-font-important-light dark:text-font-important-dark">{{ count }}</div>
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% include "unfold/helpers/dashboard_default.html" %}
+{% endblock %}

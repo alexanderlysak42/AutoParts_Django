@@ -2,8 +2,11 @@ import importlib
 from datetime import timedelta
 
 from django.apps import apps
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.utils import timezone
 
+from accounts.services import sync_roles, sync_staff_flag
 from orders.models import Order
 from orders.services import change_order_status
 from references.models import DeliveryMethod, PaymentMethod, ReturnReason
@@ -14,6 +17,14 @@ CHECKOUT_DATA = {
     'delivery_method': 'pickup',
     'contact_phone': '+380501234567',
 }
+
+
+def make_staff(role, email=None):
+    sync_roles()
+    user = get_user_model().objects.create_user(email or f'{role.replace(" ", "").lower()}@example.com', PASSWORD)
+    user.groups.add(Group.objects.get(name=role))
+    sync_staff_flag(user)
+    return user
 
 
 def seed_references():

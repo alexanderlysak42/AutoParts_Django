@@ -8,6 +8,7 @@ from django.utils.translation import gettext_lazy as _
 from core.forms import BootstrapFormMixin
 from core.validators import PHONE_HELP_TEXT, PHONE_PLACEHOLDER, normalize_phone, phone_validator
 from customers.models import Customer
+from pricing.models import PriceGroup
 
 
 class RegistrationForm(BootstrapFormMixin, forms.Form):
@@ -138,3 +139,7 @@ class ProfileForm(BootstrapFormMixin, forms.ModelForm):
                     user.first_name = self.cleaned_data['first_name']
                     user.save(update_fields=['last_name', 'first_name'])
         return customer
+
+
+class PriceGroupForm(forms.Form):
+    price_group = forms.ModelChoiceField(label=_('Price group'), queryset=PriceGroup.objects.order_by('name'))

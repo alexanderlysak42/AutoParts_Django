@@ -1,0 +1,4 @@
+{% load i18n %}{% blocktranslate with number=order.number %}Order {{ number }} is cancelled{% endblocktranslate %}
+{% blocktranslate with number=order.number %}Your order {{ number }} has been cancelled.{% endblocktranslate %}
+{% blocktranslate with reason=order.cancel_reason %}Reason: {{ reason }}{% endblocktranslate %}
+{% if refund %}{% blocktranslate with amount=refund.amount %}We will refund {{ amount }} UAH.{% endblocktranslate %}{% endif %}

@@ -1,0 +1,5 @@
+{% load i18n %}{% blocktranslate with number=order.number %}Order {{ number }} is confirmed{% endblocktranslate %}
+{% blocktranslate with number=order.number %}Your order {{ number }} has been confirmed and is being prepared.{% endblocktranslate %}
+{% blocktranslate with total=order.total %}Order total: {{ total }} UAH.{% endblocktranslate %}
+
+{% translate "You can follow the order status in your account." %}

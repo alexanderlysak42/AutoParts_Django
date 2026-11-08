@@ -57,6 +57,12 @@
                 <dt class="col-5 mb-2">{% translate "Cancellation reason" %}</dt>
                 <dd class="col-7">{{ order.cancel_reason }}</dd>
             {% endif %}
+            {% for refund in order.refunds.all %}
+                <dt class="col-5 mb-2">{% translate "Refund" %}</dt>
+                <dd class="col-7">{% blocktranslate with price=refund.amount|floatformat:"2g" %}{{ price }} UAH{% endblocktranslate %}
+                    <span class="badge text-bg-{{ refund.status_badge }}">{{ refund.get_status_display }}</span>
+                </dd>
+            {% endfor %}
         </dl>
     </div>
 </div>

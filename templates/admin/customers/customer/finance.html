@@ -1,0 +1,7 @@
+{% load i18n %}
+{% if customer_finance %}
+<div class="border border-base-200 rounded-default p-4 mb-8 dark:border-base-800 max-w-xl">
+    <h2 class="font-semibold mb-2 text-font-important-light dark:text-font-important-dark">{% translate "Customer finance" %}</h2>
+    {% include "admin/customers/customer/finance_block.html" with finance=customer_finance %}
+</div>
+{% endif %}

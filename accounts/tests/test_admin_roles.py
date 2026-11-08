@@ -20,6 +20,7 @@ VISIBLE_MODELS = {
         'stock',
         'stockmovement',
         'customerpayment',
+        'customerrefund',
         'paymentmethod',
         'deliverymethod',
         'returnreason',
@@ -44,6 +45,7 @@ VISIBLE_MODELS = {
         'supplierreturn',
         'customerpayment',
         'supplierpayment',
+        'customerrefund',
     },
     roles.WAREHOUSE_KEEPER: {'part', 'order', 'customerreturn', 'purchase', 'supplierreturn', 'stock', 'stockmovement'},
     roles.ADMINISTRATOR: {
@@ -63,6 +65,7 @@ VISIBLE_MODELS = {
         'deliverymethod',
         'returnreason',
         'orderstatus',
+        'customerrefund',
     },
 }
 

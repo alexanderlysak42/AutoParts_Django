@@ -94,6 +94,10 @@ class CancelOrderForm(forms.Form):
     reason = forms.CharField(label=_('Cancellation reason'), max_length=500, widget=forms.Textarea(attrs={'rows': 3}))
 
 
+class RejectReturnForm(forms.Form):
+    comment = forms.CharField(label=_('Rejection reason'), max_length=1000, widget=forms.Textarea(attrs={'rows': 3}))
+
+
 class ReturnRequestForm(forms.Form):
     comment = forms.CharField(
         label=_('Comment'),

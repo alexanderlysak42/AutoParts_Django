@@ -1,0 +1,29 @@
+{% load i18n %}
+{% if return_obj %}
+<div class="flex flex-col gap-4 mb-8">
+    <div class="border border-base-200 rounded-default p-4 dark:border-base-800 max-w-3xl">
+        <dl class="grid grid-cols-2 gap-1 text-sm">
+            <dt class="text-base-500">{% translate "Order" %}</dt><dd><a class="text-primary-600" href="{% url 'admin:orders_order_change' order_obj.pk %}">{{ order_obj.number }}</a> - {{ order_obj.customer }}</dd>
+            <dt class="text-base-500">{% translate "Part" %}</dt><dd>{{ return_obj.order_item.part }}</dd>
+            <dt class="text-base-500">{% translate "Bought / already returned" %}</dt><dd>{{ return_obj.order_item.quantity }} / {{ returned }}</dd>
+            <dt class="text-base-500">{% translate "Shipped at" %}</dt><dd>{{ order_obj.shipped_at|date:"SHORT_DATE_FORMAT"|default:"-" }}</dd>
+            <dt class="text-base-500">{% translate "Return deadline" %}</dt><dd>{{ deadline|date:"SHORT_DATE_FORMAT"|default:"-" }}</dd>
+            <dt class="text-base-500">{% translate "Customer comment" %}</dt><dd>{{ return_obj.comment|default:"-" }}</dd>
+        </dl>
+    </div>
+    {% if can_review %}
+    <div class="flex flex-wrap gap-4 items-start">
+        <form method="post" action="{% url 'admin:orders_customerreturn_review' return_obj.pk 'approve' %}" class="flex flex-col gap-2">
+            {% csrf_token %}
+            <textarea name="comment" rows="2" placeholder="{% translate 'Comment for the customer (optional)' %}" class="border border-base-200 rounded-default px-3 py-2 text-sm dark:border-base-700 dark:bg-base-900"></textarea>
+            <button type="submit" class="bg-primary-600 text-white font-semibold px-4 py-2 rounded-default">{% translate "Approve" %}</button>
+        </form>
+        <form method="post" action="{% url 'admin:orders_customerreturn_review' return_obj.pk 'reject' %}" class="flex flex-col gap-2">
+            {% csrf_token %}
+            <textarea name="comment" rows="2" required placeholder="{% translate 'Rejection reason' %}" class="border border-base-200 rounded-default px-3 py-2 text-sm dark:border-base-700 dark:bg-base-900"></textarea>
+            <button type="submit" class="bg-red-600 text-white font-semibold px-4 py-2 rounded-default">{% translate "Reject" %}</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endif %}

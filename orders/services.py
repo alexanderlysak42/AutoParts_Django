@@ -11,8 +11,10 @@ from django.utils.translation import gettext as _
 
 from catalog.models import Part
 from core.choices import DeliveryKind, PaymentKind
+from core.notifications import notify_customer
 from customers.models import Customer
-from finance.services import get_free_credit
+from finance.models import CustomerPayment, CustomerRefund
+from finance.services import get_credit_exposure, get_free_credit
 from integrations import delivery
 from pricing.services import annotate_sale_price
 from warehouse.services import lock_stock, release, reserve
@@ -27,6 +29,10 @@ class CheckoutError(Exception):
 
 
 class StatusChangeError(Exception):
+    pass
+
+
+class ReturnReviewError(Exception):
     pass
 
 
@@ -162,9 +168,40 @@ def place_order(
     return order
 
 
-def change_order_status(order, status, user, reason=''):
+def refund_due(order):
+    paid = CustomerPayment.objects.filter(order=order).aggregate(total=Sum('amount'))['total'] or ZERO
+    refunded = CustomerRefund.objects.filter(order=order).aggregate(total=Sum('amount'))['total'] or ZERO
+    return max(paid - refunded, ZERO)
+
+
+def check_confirmation(order, customer):
+    kind = order.payment_method.kind
+    if kind == PaymentKind.ONLINE and order.status != Order.Status.PAID:
+        raise StatusChangeError(_('The order %(number)s has not been paid yet.') % {'number': order.number})
+    if kind == PaymentKind.DEFERRED:
+        exposure = get_credit_exposure(customer)
+        if exposure > customer.credit_limit:
+            raise StatusChangeError(
+                _(
+                    'The order %(number)s exceeds the credit limit: used %(used)s UAH, '
+                    'limit %(limit)s UAH, over by %(over)s UAH.'
+                )
+                % {
+                    'number': order.number,
+                    'used': format_money(exposure),
+                    'limit': format_money(customer.credit_limit),
+                    'over': format_money(exposure - customer.credit_limit),
+                }
+            )
+
+
+def change_order_status(order, status, user, reason='', expected_status=None, comment=''):
     with transaction.atomic():
-        order = Order.objects.select_for_update().get(pk=order.pk)
+        order = Order.objects.select_for_update().select_related('payment_method').get(pk=order.pk)
+        if expected_status is not None and order.status != expected_status:
+            raise StatusChangeError(
+                _('The status of order %(number)s has already been changed.') % {'number': order.number}
+            )
         if not order.can_change_to(status):
             raise StatusChangeError(
                 _('The order %(number)s cannot be changed from “%(current)s” to “%(new)s”.')
@@ -176,6 +213,10 @@ def change_order_status(order, status, user, reason=''):
             )
         update_fields = ['status', 'updated_at']
         changed_fields = ['status']
+        refund = None
+        if status == Order.Status.CONFIRMED:
+            customer = Customer.objects.select_for_update().get(pk=order.customer_id)
+            check_confirmation(order, customer)
         if status == Order.Status.CANCELLED:
             reason = reason.strip()
             if not reason:
@@ -187,6 +228,11 @@ def change_order_status(order, status, user, reason=''):
             for item in order.items.all():
                 quantities[item.part_id] = quantities.get(item.part_id, 0) + item.quantity
             release(quantities)
+            amount = refund_due(order)
+            if amount > 0:
+                refund = CustomerRefund.objects.create(
+                    customer_id=order.customer_id, order=order, amount=amount, reason=reason, created_by=user
+                )
         if status == Order.Status.SHIPPED:
             order.shipped_at = timezone.now()
             update_fields.append('shipped_at')
@@ -196,7 +242,7 @@ def change_order_status(order, status, user, reason=''):
             order=order,
             status=status,
             changed_by=user,
-            comment=order.cancel_reason if status == Order.Status.CANCELLED else '',
+            comment=order.cancel_reason if status == Order.Status.CANCELLED else comment.strip(),
         )
         LogEntry.objects.log_actions(
             user_id=user.pk,
@@ -205,7 +251,45 @@ def change_order_status(order, status, user, reason=''):
             change_message=[{'changed': {'fields': changed_fields}}],
             single_object=True,
         )
+        if status == Order.Status.CONFIRMED:
+            notify_customer(order.customer, 'order_confirmed', {'order': order})
+        if status == Order.Status.CANCELLED:
+            notify_customer(order.customer, 'order_cancelled', {'order': order, 'refund': refund})
     return order
+
+
+def review_return(customer_return, approve, user, comment=''):
+    comment = comment.strip()
+    with transaction.atomic():
+        customer_return = (
+            CustomerReturn.objects.select_for_update()
+            .select_related('order_item__order__customer__user', 'order_item__part')
+            .get(pk=customer_return.pk)
+        )
+        if customer_return.status != CustomerReturn.Status.REQUESTED:
+            raise ReturnReviewError(
+                _('The return request %(number)s has already been reviewed.') % {'number': customer_return.number}
+            )
+        if not approve and not comment:
+            raise ReturnReviewError(_('Enter the reason for the rejection.'))
+        customer_return.status = CustomerReturn.Status.APPROVED if approve else CustomerReturn.Status.REJECTED
+        customer_return.manager_comment = comment
+        customer_return.reviewed_by = user
+        customer_return.reviewed_at = timezone.now()
+        customer_return.save(update_fields=['status', 'manager_comment', 'reviewed_by', 'reviewed_at', 'updated_at'])
+        LogEntry.objects.log_actions(
+            user_id=user.pk,
+            queryset=[customer_return],
+            action_flag=CHANGE,
+            change_message=[{'changed': {'fields': ['status', 'manager_comment']}}],
+            single_object=True,
+        )
+        notify_customer(
+            customer_return.order_item.order.customer,
+            'return_approved' if approve else 'return_rejected',
+            {'return': customer_return},
+        )
+    return customer_return
 
 
 def return_deadline(order):

@@ -38,7 +38,8 @@ def test_company_without_price_group_gets_retail(part):
 
 
 def test_person_with_price_group_gets_retail(part, group):
-    customer = make_customer(Customer.Type.PERSON, group)
+    customer = make_customer(Customer.Type.PERSON)
+    customer.price_group = group
 
     assert get_price_group(customer) is None
     assert get_sale_price(part, customer) == Decimal('245.50')
@@ -65,7 +66,7 @@ def test_annotation_matches_function(group, discount):
     ]
     WholesalePrice.objects.create(part=parts[0], price_group=group, price=Decimal('0.00'))
     WholesalePrice.objects.create(part=parts[3], price_group=group, price=Decimal('15.00'))
-    customers = [None, make_customer(Customer.Type.PERSON, group, 'p@example.com'), make_customer(price_group=group)]
+    customers = [None, make_customer(Customer.Type.PERSON, email='p@example.com'), make_customer(price_group=group)]
 
     for customer in customers:
         annotated = {part.pk: part.sale_price for part in annotate_sale_price(Part.objects.all(), customer)}

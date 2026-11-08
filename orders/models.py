@@ -237,6 +237,16 @@ class CustomerReturn(DocumentNumberMixin, StatusTransitionMixin, TimeStampedMode
     status = models.CharField(_('status'), max_length=20, choices=Status, default=Status.REQUESTED)
     is_defective = models.BooleanField(_('defective'), default=False)
     comment = models.TextField(_('customer comment'), blank=True)
+    manager_comment = models.TextField(_('manager comment'), blank=True)
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='+',
+        verbose_name=_('reviewed by'),
+    )
+    reviewed_at = models.DateTimeField(_('reviewed at'), null=True, blank=True)
 
     class Meta:
         verbose_name = _('customer return')
@@ -245,6 +255,11 @@ class CustomerReturn(DocumentNumberMixin, StatusTransitionMixin, TimeStampedMode
         constraints = [
             models.CheckConstraint(condition=Q(quantity__gt=0), name='orders_customerreturn_quantity_gt_0'),
             models.CheckConstraint(condition=Q(refund_amount__gte=0), name='orders_customerreturn_refund_gte_0'),
+            models.CheckConstraint(
+                condition=Q(status='requested', reviewed_at__isnull=True)
+                | (~Q(status='requested') & Q(reviewed_at__isnull=False)),
+                name='orders_customerreturn_reviewed_matches_status',
+            ),
         ]
 
     def __str__(self):

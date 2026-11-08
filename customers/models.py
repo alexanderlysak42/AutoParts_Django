@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Q
@@ -49,6 +50,10 @@ class Customer(models.Model):
                 name='customers_type_fields_valid',
             ),
             models.CheckConstraint(condition=Q(credit_limit__gte=0), name='customers_credit_limit_gte_0'),
+            models.CheckConstraint(
+                condition=Q(price_group__isnull=True) | Q(type='company'),
+                name='customers_customer_price_group_company_only',
+            ),
         ]
 
     def __str__(self):
@@ -60,3 +65,5 @@ class Customer(models.Model):
     def clean(self):
         super().clean()
         self.phone = normalize_phone(self.phone)
+        if self.type != self.Type.COMPANY and self.price_group_id:
+            raise ValidationError({'price_group': _('A price group can only be assigned to a company.')})

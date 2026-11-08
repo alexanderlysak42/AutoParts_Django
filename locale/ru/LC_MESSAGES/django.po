@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-08 20:44+0200\n"
+"POT-Creation-Date: 2026-11-08 21:26+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -296,6 +296,15 @@ msgstr "Красный"
 msgid "Grey"
 msgstr "Серый"
 
+msgid "Needs processing"
+msgstr "Требуют обработки"
+
+msgid "Awaiting payment"
+msgstr "Ожидает оплаты"
+
+msgid "Return requests"
+msgstr "Заявки на возврат"
+
 msgid "Yes"
 msgstr "Да"
 
@@ -509,6 +518,25 @@ msgstr "Введите номер телефона в международном
 msgid "e-mail"
 msgstr "e-mail"
 
+msgid "Assign price group"
+msgstr "Назначить группу цен"
+
+#, python-format
+msgid "Price group assigned to %(count)d company."
+msgid_plural "Price group assigned to %(count)d companies."
+msgstr[0] "Группа цен назначена %(count)d компании."
+msgstr[1] "Группа цен назначена %(count)d компаниям."
+msgstr[2] "Группа цен назначена %(count)d компаниям."
+msgstr[3] "Группа цен назначена %(count)d компаниям."
+
+#, python-format
+msgid "%(count)d individual skipped: a price group can only be assigned to a company."
+msgid_plural "%(count)d individuals skipped: a price group can only be assigned to a company."
+msgstr[0] "Пропущено %(count)d физическое лицо: группу цен можно назначить только компании."
+msgstr[1] "Пропущено %(count)d физических лица: группу цен можно назначить только компании."
+msgstr[2] "Пропущено %(count)d физических лиц: группу цен можно назначить только компании."
+msgstr[3] "Пропущено %(count)d физических лиц: группу цен можно назначить только компании."
+
 msgid "Customers"
 msgstr "Клиенты"
 
@@ -557,6 +585,9 @@ msgstr "Телефон"
 msgid "Delivery address"
 msgstr "Адрес доставки"
 
+msgid "Price group"
+msgstr "Группа цен"
+
 msgid "Individual"
 msgstr "Физическое лицо"
 
@@ -589,6 +620,9 @@ msgstr "Клиент"
 
 msgid "Can manage customer credit terms"
 msgstr "Может изменять кредитные условия клиента"
+
+msgid "A price group can only be assigned to a company."
+msgstr "Группу цен можно назначить только компании."
 
 msgid "All"
 msgstr "Все"
@@ -654,15 +688,29 @@ msgstr "оплата поставщику"
 msgid "supplier payments"
 msgstr "оплаты поставщикам"
 
-#, fuzzy
-#| msgid "Awaiting payment"
 msgid "Awaiting payout"
-msgstr "Ожидает оплаты"
+msgstr "Ожидает выплаты"
 
-#, fuzzy
-#| msgid "Paid"
 msgid "Paid out"
-msgstr "Оплачен"
+msgstr "Выплачено"
+
+msgid "reason"
+msgstr "причина"
+
+msgid "status"
+msgstr "статус"
+
+msgid "created by"
+msgstr "создал"
+
+msgid "payout date"
+msgstr "дата выплаты"
+
+msgid "customer refund"
+msgstr "возврат денег клиенту"
+
+msgid "customer refunds"
+msgstr "возвраты денег клиентам"
 
 msgid "The delivery service is not configured."
 msgstr "Служба доставки не настроена."
@@ -680,11 +728,35 @@ msgstr "Служба доставки вернула ошибку: %(errors)s"
 msgid "The delivery service returned an unexpected response."
 msgstr "Служба доставки вернула неожиданный ответ."
 
+msgid "queue"
+msgstr "очередь"
+
 msgid "line total"
 msgstr "сумма строки"
 
-msgid "status"
-msgstr "статус"
+msgid "customer type"
+msgstr "тип клиента"
+
+msgid "paid"
+msgstr "оплачено"
+
+msgid "items"
+msgstr "позиций"
+
+#, python-format
+msgid "Order %(number)s: %(status)s."
+msgstr "Заказ %(number)s: %(status)s."
+
+msgid "Cancel orders"
+msgstr "Отменить заказы"
+
+#, python-format
+msgid "Orders processed: %(count)d."
+msgstr "Обработано заказов: %(count)d."
+
+#, python-format
+msgid "Orders skipped: %(count)d. %(reasons)s"
+msgstr "Пропущено заказов: %(count)d. %(reasons)s"
 
 msgid "Confirm selected orders"
 msgstr "Подтвердить выбранные заказы"
@@ -692,17 +764,31 @@ msgstr "Подтвердить выбранные заказы"
 msgid "Cancel selected orders"
 msgstr "Отменить выбранные заказы"
 
-msgid "Cancel orders"
-msgstr "Отменить заказы"
-
 msgid "part"
 msgstr "деталь"
+
+msgid "customer comment"
+msgstr "комментарий клиента"
+
+msgid "The return request has been reviewed."
+msgstr "Заявка на возврат рассмотрена."
+
+#, python-format
+msgid "Return requests reviewed: %(count)d."
+msgstr "Рассмотрено заявок на возврат: %(count)d."
+
+#, python-format
+msgid "Return requests skipped: %(count)d. %(reasons)s"
+msgstr "Пропущено заявок на возврат: %(count)d. %(reasons)s"
 
 msgid "Approve selected returns"
 msgstr "Одобрить выбранные возвраты"
 
 msgid "Reject selected returns"
 msgstr "Отклонить выбранные возвраты"
+
+msgid "Reject return requests"
+msgstr "Отклонить заявки на возврат"
 
 msgid "Orders"
 msgstr "Заказы"
@@ -728,6 +814,9 @@ msgstr "Выберите город из списка."
 msgid "Cancellation reason"
 msgstr "Причина отмены"
 
+msgid "Rejection reason"
+msgstr "Причина отказа"
+
 msgid "Quantity"
 msgstr "Количество"
 
@@ -746,9 +835,6 @@ msgstr "Выберите хотя бы одну деталь для возвра
 
 msgid "New"
 msgstr "Новый"
-
-msgid "Awaiting payment"
-msgstr "Ожидает оплаты"
 
 msgid "Paid"
 msgstr "Оплачен"
@@ -847,17 +933,20 @@ msgstr "Деньги возвращены"
 msgid "return date"
 msgstr "дата возврата"
 
-msgid "reason"
-msgstr "причина"
-
 msgid "refund amount"
 msgstr "сумма возврата"
 
 msgid "defective"
 msgstr "брак"
 
-msgid "customer comment"
-msgstr "комментарий клиента"
+msgid "manager comment"
+msgstr "комментарий менеджера"
+
+msgid "reviewed by"
+msgstr "рассмотрел"
+
+msgid "reviewed at"
+msgstr "рассмотрено"
 
 msgid "customer return"
 msgstr "возврат от клиента"
@@ -876,6 +965,14 @@ msgstr "позиция корзины"
 
 msgid "cart items"
 msgstr "позиции корзины"
+
+#, python-format
+msgid "The customer has overdue payments: %(amount)s UAH."
+msgstr "У клиента есть просроченные платежи: %(amount)s грн."
+
+#, python-format
+msgid "An order in the status “%(status)s” cannot be confirmed."
+msgstr "Заказ в статусе «%(status)s» нельзя подтвердить."
 
 msgid "Select a delivery city."
 msgstr "Выберите город доставки."
@@ -902,11 +999,30 @@ msgid "The order total %(total)s UAH exceeds your free credit limit %(free)s UAH
 msgstr "Сумма заказа %(total)s грн превышает свободный кредитный лимит %(free)s грн."
 
 #, python-format
+msgid "The order %(number)s has not been paid yet."
+msgstr "Заказ %(number)s ещё не оплачен."
+
+#, python-format
+msgid "The order %(number)s exceeds the credit limit: used %(used)s UAH, limit %(limit)s UAH, over by %(over)s UAH."
+msgstr "Заказ %(number)s превышает кредитный лимит: использовано %(used)s грн, лимит %(limit)s грн, превышение %(over)s грн."
+
+#, python-format
+msgid "The status of order %(number)s has already been changed."
+msgstr "Статус заказа %(number)s уже изменён."
+
+#, python-format
 msgid "The order %(number)s cannot be changed from “%(current)s” to “%(new)s”."
 msgstr "Заказ %(number)s нельзя перевести из статуса «%(current)s» в «%(new)s»."
 
 msgid "Enter a cancellation reason."
 msgstr "Укажите причину отмены."
+
+#, python-format
+msgid "The return request %(number)s has already been reviewed."
+msgstr "Заявка на возврат %(number)s уже рассмотрена."
+
+msgid "Enter the reason for the rejection."
+msgstr "Укажите причину отказа."
 
 msgid "Order not found."
 msgstr "Заказ не найден."
@@ -1009,9 +1125,6 @@ msgstr "Получен"
 
 msgid "purchase date"
 msgstr "дата закупки"
-
-msgid "created by"
-msgstr "создал"
 
 msgid "purchases"
 msgstr "закупки"
@@ -1122,8 +1235,103 @@ msgstr "Скачать отчёт об ошибках (CSV)"
 msgid "Only the first 200 errors are shown. Download the report to see all of them."
 msgstr "Показаны первые 200 ошибок. Скачайте отчёт, чтобы увидеть все."
 
+msgid "Customer finance"
+msgstr "Финансы клиента"
+
+msgid "Credit limit"
+msgstr "Кредитный лимит"
+
+msgid "Used"
+msgstr "Использовано"
+
+msgid "Available"
+msgstr "Свободно"
+
+msgid "Debt"
+msgstr "Задолженность"
+
+msgid "Overdue"
+msgstr "Просрочено"
+
+msgid "Payment delay, days"
+msgstr "Отсрочка, дней"
+
+msgid "The price group will be assigned to the selected companies. Individuals will be skipped."
+msgstr "Группа цен будет назначена выбранным компаниям. Физические лица будут пропущены."
+
+msgid "Assign"
+msgstr "Назначить"
+
+msgid "Django site admin"
+msgstr "Администрирование сайта Django"
+
+msgid "The following return requests will be rejected. Requests that have already been reviewed will be skipped."
+msgstr "Следующие заявки на возврат будут отклонены. Уже рассмотренные заявки будут пропущены."
+
+msgid "Reject"
+msgstr "Отклонить"
+
+msgid "Order"
+msgstr "Заказ"
+
+msgid "Bought / already returned"
+msgstr "Куплено / уже возвращено"
+
+msgid "Shipped at"
+msgstr "Отгружен"
+
+msgid "Return deadline"
+msgstr "Срок возврата"
+
+msgid "Customer comment"
+msgstr "Комментарий клиента"
+
+msgid "Comment for the customer (optional)"
+msgstr "Комментарий для клиента (необязательно)"
+
+msgid "Approve"
+msgstr "Одобрить"
+
 msgid "The following orders will be cancelled. Reserved parts will be released. Orders that can no longer be cancelled will be skipped."
 msgstr "Следующие заказы будут отменены. Зарезервированные детали будут освобождены. Заказы, которые уже нельзя отменить, будут пропущены."
+
+#, python-format
+msgid "A refund of %(amount)s UAH will be created."
+msgstr "Будет создан возврат денег %(amount)s грн."
+
+msgid "Order processing"
+msgstr "Обработка заказа"
+
+#, python-format
+msgid "With this order: used %(used)s of %(limit)s UAH."
+msgstr "С этим заказом: использовано %(used)s из %(limit)s грн."
+
+msgid "Items"
+msgstr "Состав заказа"
+
+msgid "Price"
+msgstr "Цена"
+
+msgid "Sum"
+msgstr "Сумма"
+
+msgid "In stock / reserved"
+msgstr "На складе / в резерве"
+
+msgid "Total"
+msgstr "Итого"
+
+msgid "Balance"
+msgstr "Остаток"
+
+msgid "Internal note (optional)"
+msgstr "Внутренняя заметка (необязательно)"
+
+msgid "Confirm"
+msgstr "Подтвердить"
+
+msgid "Cancel order"
+msgstr "Отменить заказ"
 
 msgid "In stock"
 msgstr "В наличии"
@@ -1253,12 +1461,6 @@ msgstr "Контактные данные"
 msgid "Overdue orders"
 msgstr "Просроченные заказы"
 
-msgid "Order"
-msgstr "Заказ"
-
-msgid "Shipped at"
-msgstr "Отгружен"
-
 msgid "Payment due"
 msgstr "Оплатить до"
 
@@ -1272,14 +1474,8 @@ msgstr "Осталось оплатить"
 msgid "due %(date)s"
 msgstr "оплатить до %(date)s"
 
-msgid "Total"
-msgstr "Итого"
-
 msgid "You have no overdue payments."
 msgstr "У вас нет просроченных платежей."
-
-msgid "Credit limit"
-msgstr "Кредитный лимит"
 
 msgid "Available limit"
 msgstr "Свободный лимит"
@@ -1287,12 +1483,6 @@ msgstr "Свободный лимит"
 #, python-format
 msgid "used %(amount)s"
 msgstr "использовано %(amount)s"
-
-msgid "Debt"
-msgstr "Задолженность"
-
-msgid "Overdue"
-msgstr "Просрочено"
 
 #, python-format
 msgid "payment term %(days)s day"
@@ -1307,9 +1497,6 @@ msgstr "Суммы в гривнах."
 
 msgid "Status"
 msgstr "Статус"
-
-msgid "Items"
-msgstr "Состав заказа"
 
 msgid "Return"
 msgstr "Возврат"
@@ -1336,8 +1523,8 @@ msgstr "Отследить посылку"
 msgid "will appear after shipment"
 msgstr "появится после отгрузки"
 
-msgid "Price"
-msgstr "Цена"
+msgid "Refund"
+msgstr "Возврат денег"
 
 #, python-format
 msgid "returned or requested: %(count)s pcs."
@@ -1390,6 +1577,60 @@ msgstr "Уже есть аккаунт?"
 
 msgid "You have no returns. A return can be requested on the page of a shipped order."
 msgstr "У вас нет возвратов. Оформить возврат можно на странице отгруженного заказа."
+
+#, python-format
+msgid "Order %(number)s is cancelled"
+msgstr "Заказ %(number)s отменён"
+
+#, python-format
+msgid "Your order %(number)s has been cancelled."
+msgstr "Ваш заказ %(number)s отменён."
+
+#, python-format
+msgid "Reason: %(reason)s"
+msgstr "Причина: %(reason)s"
+
+#, python-format
+msgid "We will refund %(amount)s UAH."
+msgstr "Мы вернём %(amount)s грн."
+
+#, python-format
+msgid "Order %(number)s is confirmed"
+msgstr "Заказ %(number)s подтверждён"
+
+#, python-format
+msgid "Your order %(number)s has been confirmed and is being prepared."
+msgstr "Ваш заказ %(number)s подтверждён, мы его готовим."
+
+#, python-format
+msgid "Order total: %(total)s UAH."
+msgstr "Сумма заказа: %(total)s грн."
+
+msgid "You can follow the order status in your account."
+msgstr "Следить за статусом заказа можно в личном кабинете."
+
+#, python-format
+msgid "Return request %(number)s is approved"
+msgstr "Заявка на возврат %(number)s одобрена"
+
+#, python-format
+msgid "Your return request %(number)s (%(part)s, %(quantity)s pcs.) has been approved."
+msgstr "Ваша заявка на возврат %(number)s (%(part)s, %(quantity)s шт.) одобрена."
+
+msgid "Please bring the part to our store or send it by delivery service."
+msgstr "Привезите деталь в магазин или отправьте службой доставки."
+
+#, python-format
+msgid "Return request %(number)s is rejected"
+msgstr "Заявка на возврат %(number)s отклонена"
+
+#, python-format
+msgid "Your return request %(number)s (%(part)s, %(quantity)s pcs.) has been rejected."
+msgstr "Ваша заявка на возврат %(number)s (%(part)s, %(quantity)s шт.) отклонена."
+
+#, python-format
+msgid "Reason: %(comment)s"
+msgstr "Причина: %(comment)s"
 
 msgid "Toggle navigation"
 msgstr "Переключить навигацию"

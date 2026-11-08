@@ -1,12 +1,30 @@
+from dataclasses import dataclass, field
+
 from django.db.models import Count, IntegerField, OuterRef, Prefetch, Q, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from core.admin import DOCUMENT_NUMBER
+from core.choices import PaymentKind
+from customers.models import Customer
+from finance.services import get_credit_exposure, get_customer_finance
 
 from .models import CustomerReturn, Order, OrderItem
-from .services import return_deadline
+from .services import StatusChangeError, check_confirmation, refund_due, return_deadline
+
+NEEDS_PROCESSING = 'processing'
+AWAITING_PAYMENT = 'awaiting_payment'
+QUEUES = {
+    NEEDS_PROCESSING: Q(
+        status=Order.Status.NEW, payment_method__kind__in=[PaymentKind.ON_DELIVERY, PaymentKind.DEFERRED]
+    )
+    | Q(status=Order.Status.PAID),
+    AWAITING_PAYMENT: Q(
+        payment_method__kind=PaymentKind.ONLINE, status__in=[Order.Status.NEW, Order.Status.AWAITING_PAYMENT]
+    ),
+}
 
 ACTIVE = 'active'
 COMPLETED = 'completed'
@@ -56,6 +74,7 @@ def customer_order(customer, pk):
             Prefetch('items', queryset=items),
             'status_changes',
             'payments',
+            'refunds',
             Prefetch(
                 'items__returns',
                 queryset=CustomerReturn.objects.select_related('reason').order_by('-id'),
@@ -95,3 +114,49 @@ def customer_returns(customer):
 
 def active_returns(customer):
     return customer_returns(customer).filter(status__in=ACTIVE_RETURN_STATUSES)
+
+
+@dataclass
+class ConfirmationCheck:
+    can_confirm: bool
+    reasons: list = field(default_factory=list)
+    warnings: list = field(default_factory=list)
+    finance: object = None
+    exposure: object = None
+
+
+def confirmation_check(order):
+    customer = order.customer
+    check = ConfirmationCheck(can_confirm=True)
+    if customer.type == Customer.Type.COMPANY:
+        check.finance = get_customer_finance(customer)
+        if check.finance.overdue_orders:
+            check.warnings.append(
+                _('The customer has overdue payments: %(amount)s UAH.')
+                % {'amount': f'{check.finance.overdue_total:.2f}'}
+            )
+    if order.payment_method.kind == PaymentKind.DEFERRED:
+        check.exposure = get_credit_exposure(customer)
+    if not order.can_change_to(Order.Status.CONFIRMED):
+        check.reasons.append(
+            _('An order in the status “%(status)s” cannot be confirmed.') % {'status': order.status_label}
+        )
+    else:
+        try:
+            check_confirmation(order, customer)
+        except StatusChangeError as error:
+            check.reasons.append(str(error))
+    check.can_confirm = not check.reasons
+    return check
+
+
+def refund_preview(order):
+    return refund_due(order)
+
+
+def queue_counts():
+    return {
+        NEEDS_PROCESSING: Order.objects.filter(QUEUES[NEEDS_PROCESSING]).count(),
+        AWAITING_PAYMENT: Order.objects.filter(QUEUES[AWAITING_PAYMENT]).count(),
+        'returns': CustomerReturn.objects.filter(status=CustomerReturn.Status.REQUESTED).count(),
+    }

@@ -48,7 +48,9 @@ def pay(order, amount):
 def refund(order, quantity, manager):
     item = order.items.get()
     created = create_return_request(order.customer, order, return_lines({item.pk: (quantity, 'defect')}))
-    CustomerReturn.objects.filter(pk__in=[ret.pk for ret in created]).update(status=CustomerReturn.Status.REFUNDED)
+    CustomerReturn.objects.filter(pk__in=[ret.pk for ret in created]).update(
+        status=CustomerReturn.Status.REFUNDED, reviewed_at=timezone.now()
+    )
 
 
 def test_receivable_counts_shipped_minus_payments_and_refunds(company, deferred, make_order, part, manager):

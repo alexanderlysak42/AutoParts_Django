@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<form method="post" class="flex flex-col gap-4 max-w-2xl">
+    {% csrf_token %}
+    <p>{% translate "The price group will be assigned to the selected companies. Individuals will be skipped." %}</p>
+    <ul class="list-disc pl-6">
+        {% for customer in customers %}
+            <li>{{ customer }} ({{ customer.get_type_display }})</li>
+            <input type="hidden" name="{{ action_checkbox_name }}" value="{{ customer.pk }}">
+        {% endfor %}
+    </ul>
+    {% include "unfold/helpers/field.html" with field=form.price_group %}
+    <input type="hidden" name="action" value="assign_price_group">
+    <input type="hidden" name="apply" value="1">
+    <div class="flex gap-4">
+        <button type="submit" class="bg-primary-600 text-white font-semibold px-4 py-2 rounded-default">{% translate "Assign" %}</button>
+        <a href="{% url 'admin:customers_customer_changelist' %}" class="px-4 py-2">{% translate "Go back" %}</a>
+    </div>
+</form>
+{% endblock %}

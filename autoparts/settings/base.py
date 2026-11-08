@@ -183,6 +183,7 @@ UNFOLD = {
     'SITE_SYMBOL': 'car_repair',
     'SITE_URL': '/',
     'SHOW_LANGUAGES': True,
+    'DASHBOARD_CALLBACK': 'core.dashboard.dashboard_callback',
     'SIDEBAR': {
         'show_search': True,
         'show_all_applications': True,

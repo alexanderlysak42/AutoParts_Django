@@ -4,21 +4,28 @@
 {% block breadcrumbs %}{% endblock %}
 
 {% block content %}
-<form method="post" class="flex flex-col gap-4 max-w-2xl">
+<form method="post" class="flex flex-col gap-4 max-w-2xl"{% if single %} action="{% url 'admin:orders_order_process' rows.0.0.pk 'cancel' %}"{% endif %}>
     {% csrf_token %}
     <p>{% translate "The following orders will be cancelled. Reserved parts will be released. Orders that can no longer be cancelled will be skipped." %}</p>
     <ul class="list-disc pl-6">
-        {% for order in orders %}
-            <li>{{ order }} - {{ order.customer }} ({{ order.status_label }})</li>
-            <input type="hidden" name="{{ action_checkbox_name }}" value="{{ order.pk }}">
+        {% for order, refund in rows %}
+            <li>
+                {{ order }} - {{ order.customer }} ({{ order.status_label }})
+                {% if refund %}<span class="font-semibold text-orange-600">{% blocktranslate with amount=refund %}A refund of {{ amount }} UAH will be created.{% endblocktranslate %}</span>{% endif %}
+            </li>
+            {% if not single %}<input type="hidden" name="{{ action_checkbox_name }}" value="{{ order.pk }}">{% endif %}
         {% endfor %}
     </ul>
     {% include "unfold/helpers/field.html" with field=form.reason %}
-    <input type="hidden" name="action" value="mark_cancelled">
-    <input type="hidden" name="apply" value="1">
+    {% if single %}
+        <input type="hidden" name="expected_status" value="{{ request.GET.expected_status|default:rows.0.0.status }}">
+    {% else %}
+        <input type="hidden" name="action" value="mark_cancelled">
+        <input type="hidden" name="apply" value="1">
+    {% endif %}
     <div class="flex gap-4">
         <button type="submit" class="bg-red-600 text-white font-semibold px-4 py-2 rounded-default">{% translate "Cancel orders" %}</button>
-        <a href="{% url 'admin:orders_order_changelist' %}" class="px-4 py-2">{% translate "Go back" %}</a>
+        <a href="{% if single %}{% url 'admin:orders_order_change' rows.0.0.pk %}{% else %}{% url 'admin:orders_order_changelist' %}{% endif %}" class="px-4 py-2">{% translate "Go back" %}</a>
     </div>
 </form>
 {% endblock %}

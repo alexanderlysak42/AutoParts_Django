@@ -9,7 +9,7 @@ from django.utils import timezone
 from core.choices import PaymentKind
 from orders.models import CustomerReturn, Order
 
-from .models import CustomerPayment
+from .models import CustomerPayment, CustomerRefund
 
 ZERO = Decimal('0.00')
 MONEY = DecimalField(max_digits=12, decimal_places=2)
@@ -32,10 +32,20 @@ def refunded_returns():
     return CustomerReturn.objects.filter(status=CustomerReturn.Status.REFUNDED)
 
 
+def get_refunds_paid(customer=None, order=None):
+    refunds = CustomerRefund.objects.filter(status=CustomerRefund.Status.PAID)
+    if customer is not None:
+        refunds = refunds.filter(customer=customer)
+    if order is not None:
+        refunds = refunds.filter(order=order)
+    return refunds.aggregate(total=Sum('amount'))['total'] or ZERO
+
+
 def get_receivable(customer):
     shipped = Order.objects.filter(customer=customer, status__in=Order.SHIPPED_STATUSES)
     shipped_total = shipped.aggregate(total=Sum('total'))['total'] or ZERO
     paid = CustomerPayment.objects.filter(customer=customer).aggregate(total=Sum('amount'))['total'] or ZERO
+    paid -= get_refunds_paid(customer=customer)
     refunded = (
         refunded_returns().filter(order_item__order__customer=customer).aggregate(total=Sum('refund_amount'))['total']
         or ZERO

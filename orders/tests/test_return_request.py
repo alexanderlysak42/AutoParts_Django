@@ -2,6 +2,7 @@ from decimal import Decimal
 
 import pytest
 from django.test import override_settings
+from django.utils import timezone
 
 from core.testing import return_lines, ship
 from orders.models import CustomerReturn, Order
@@ -77,7 +78,7 @@ def test_previous_requests_are_counted(order, company):
 def test_rejected_request_frees_quantity(order, company):
     first = items(order)['A1']
     request(order, company, {first.pk: (2, 'defect')})
-    CustomerReturn.objects.update(status=CustomerReturn.Status.REJECTED)
+    CustomerReturn.objects.update(status=CustomerReturn.Status.REJECTED, reviewed_at=timezone.now())
 
     request(order, company, {first.pk: (2, 'defect')})
 

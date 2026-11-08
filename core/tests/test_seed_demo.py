@@ -7,9 +7,10 @@ from django.db.models import Sum
 
 from catalog.models import Part
 from customers.models import Customer
-from finance.models import CustomerPayment
+from finance.models import CustomerPayment, CustomerRefund
 from finance.services import get_overdue_orders
 from orders.models import CustomerReturn, Order, OrderStatusChange
+from orders.selectors import AWAITING_PAYMENT, NEEDS_PROCESSING, confirmation_check, queue_counts
 from warehouse.models import Stock, StockMovement
 
 pytestmark = pytest.mark.django_db
@@ -69,7 +70,9 @@ def test_seed_creates_orders_through_services():
     shipped = Order.objects.filter(status__in=Order.SHIPPED_STATUSES)
     assert not shipped.filter(waybill_number='').exists()
     assert CustomerPayment.objects.exists()
-    assert CustomerReturn.objects.count() == 3
+    assert CustomerReturn.objects.count() == 5
+    assert CustomerReturn.objects.filter(status=CustomerReturn.Status.REJECTED).exclude(manager_comment='').count() == 1
+    assert CustomerRefund.objects.filter(status=CustomerRefund.Status.PENDING).count() == 1
     assert not Order.objects.filter(status=Order.Status.CANCELLED, cancel_reason='').exists()
     companies = Customer.objects.filter(type=Customer.Type.COMPANY)
     assert any(get_overdue_orders(company) for company in companies)
@@ -82,3 +85,15 @@ def test_reset_recreates_orders():
     seed('--reset')
 
     assert Order.objects.count() == first
+
+
+def test_seed_covers_order_processing_scenario():
+    seed()
+
+    counts = queue_counts()
+    assert counts[NEEDS_PROCESSING] >= 5
+    assert counts[AWAITING_PAYMENT] >= 1
+    assert Order.objects.filter(status=Order.Status.PAID).exists()
+    over_limit = Order.objects.filter(customer__user__email='company2@demo.ua', status=Order.Status.NEW).last()
+    assert not confirmation_check(over_limit).can_confirm
+    assert Customer.objects.filter(type=Customer.Type.COMPANY, price_group__isnull=True).exists()

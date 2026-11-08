@@ -1,8 +1,8 @@
 from django.contrib import admin
 
-from core.admin import NumberedAdmin
+from core.admin import DocumentAdmin, NumberedAdmin, ReadOnlyTabularInline
 
-from .models import CustomerPayment, SupplierPayment
+from .models import CustomerPayment, CustomerRefund, SupplierPayment
 
 
 @admin.register(CustomerPayment)
@@ -35,3 +35,33 @@ class SupplierPaymentAdmin(NumberedAdmin):
         if obj is not None:
             fields.append('amount')
         return fields
+
+
+@admin.register(CustomerRefund)
+class CustomerRefundAdmin(DocumentAdmin):
+    list_display = ('number', 'created_at', 'customer', 'order', 'amount', 'status', 'paid_on')
+    list_filter = ('status', 'created_at')
+    list_select_related = ('customer', 'customer__user', 'order')
+    date_hierarchy = 'created_at'
+    search_fields = ('customer__company_name', 'customer__user__email', 'customer__user__last_name')
+    ordering = ('-created_at', '-id')
+    readonly_fields = (
+        'customer',
+        'order',
+        'amount',
+        'reason',
+        'status',
+        'paid_on',
+        'created_by',
+        'created_at',
+        'updated_at',
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+
+class CustomerRefundInline(ReadOnlyTabularInline):
+    model = CustomerRefund
+    fields = ('number', 'created_at', 'amount', 'status', 'paid_on')
+    readonly_fields = fields

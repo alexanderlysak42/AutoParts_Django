@@ -1,0 +1,80 @@
+{% load i18n %}
+{% if order_obj %}
+<div class="flex flex-col gap-4 mb-8">
+    <h2 class="font-semibold text-lg text-font-important-light dark:text-font-important-dark">{% translate "Order processing" %}</h2>
+    <div class="grid gap-4 md:grid-cols-2">
+        <div class="border border-base-200 rounded-default p-4 dark:border-base-800">
+            <h3 class="font-semibold mb-2">{% translate "Customer" %}</h3>
+            <dl class="grid grid-cols-2 gap-1 text-sm">
+                <dt class="text-base-500">{% translate "Type" %}</dt><dd>{{ order_obj.customer.get_type_display }}</dd>
+                <dt class="text-base-500">{% translate "Customer" %}</dt><dd><a class="text-primary-600" href="{% url 'admin:customers_customer_change' order_obj.customer.pk %}">{{ order_obj.customer }}</a></dd>
+                <dt class="text-base-500">{% translate "Phone" %}</dt><dd>{{ order_obj.contact_phone|default:order_obj.customer.phone }}</dd>
+                <dt class="text-base-500">E-mail</dt><dd>{{ order_obj.customer.user.email }}</dd>
+                <dt class="text-base-500">{% translate "Price group" %}</dt><dd>{{ order_obj.customer.price_group|default:"-" }}</dd>
+            </dl>
+        </div>
+        {% if check.finance %}
+        <div class="border border-base-200 rounded-default p-4 dark:border-base-800">
+            <h3 class="font-semibold mb-2">{% translate "Customer finance" %}</h3>
+            {% include "admin/customers/customer/finance_block.html" with finance=check.finance %}
+            {% if check.exposure is not None %}
+                <p class="text-sm mt-2">{% blocktranslate with used=check.exposure limit=check.finance.credit_limit %}With this order: used {{ used }} of {{ limit }} UAH.{% endblocktranslate %}</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="border border-base-200 rounded-default p-4 dark:border-base-800">
+        <h3 class="font-semibold mb-2">{% translate "Items" %}</h3>
+        <table class="w-full text-sm">
+            <thead><tr class="text-left text-base-500">
+                <th>{% translate "Part" %}</th><th>{% translate "SKU" %}</th><th>{% translate "Quantity" %}</th>
+                <th>{% translate "Price" %}</th><th>{% translate "Sum" %}</th><th>{% translate "In stock / reserved" %}</th>
+            </tr></thead>
+            <tbody>
+            {% for item in processing_items %}
+                <tr>
+                    <td>{{ item.part.name }}</td><td>{{ item.part.sku }}</td><td>{{ item.quantity }}</td>
+                    <td>{{ item.sale_price }}</td><td>{{ item.line_total }}</td>
+                    <td>{{ item.part.stock.quantity|default:0 }} / {{ item.part.stock.reserved|default:0 }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <dl class="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm mt-3">
+            <div><dt class="text-base-500">{% translate "Payment method" %}</dt><dd>{{ order_obj.payment_method.label }}</dd></div>
+            <div><dt class="text-base-500">{% translate "Total" %}</dt><dd>{{ order_obj.total }}</dd></div>
+            <div><dt class="text-base-500">{% translate "Paid" %}</dt><dd>{{ paid_total }}</dd></div>
+            <div><dt class="text-base-500">{% translate "Balance" %}</dt><dd>{{ balance }}</dd></div>
+            <div><dt class="text-base-500">{% translate "Delivery method" %}</dt><dd>{{ order_obj.delivery_method.label }}{% if order_obj.delivery_city %}, {{ order_obj.delivery_city }}{% endif %}</dd></div>
+            <div class="md:col-span-3"><dt class="text-base-500">{% translate "Comment" %}</dt><dd>{{ order_obj.comment|default:"-" }}</dd></div>
+        </dl>
+    </div>
+
+    {% for warning in check.warnings %}
+        <div class="bg-orange-100 text-orange-700 rounded-default px-3 py-2 text-sm dark:bg-orange-500/20 dark:text-orange-400">{{ warning }}</div>
+    {% endfor %}
+
+    {% if can_process %}
+    <div class="flex flex-wrap gap-4 items-start">
+        <form method="post" action="{% url 'admin:orders_order_process' order_obj.pk 'confirm' %}" class="flex flex-col gap-2">
+            {% csrf_token %}
+            <input type="hidden" name="expected_status" value="{{ order_obj.status }}">
+            <textarea name="comment" rows="2" placeholder="{% translate 'Internal note (optional)' %}" class="border border-base-200 rounded-default px-3 py-2 text-sm dark:border-base-700 dark:bg-base-900"{% if not check.can_confirm %} disabled{% endif %}></textarea>
+            <button type="submit" class="bg-primary-600 text-white font-semibold px-4 py-2 rounded-default disabled:opacity-50"{% if not check.can_confirm %} disabled{% endif %}>{% translate "Confirm" %}</button>
+            {% for reason in check.reasons %}<p class="text-sm text-red-600">{{ reason }}</p>{% endfor %}
+        </form>
+        {% if can_await_payment %}
+        <form method="post" action="{% url 'admin:orders_order_process' order_obj.pk 'await_payment' %}">
+            {% csrf_token %}
+            <input type="hidden" name="expected_status" value="{{ order_obj.status }}">
+            <button type="submit" class="border border-base-200 font-semibold px-4 py-2 rounded-default dark:border-base-700">{% translate "Awaiting payment" %}</button>
+        </form>
+        {% endif %}
+        {% if can_cancel %}
+        <a href="{% url 'admin:orders_order_process' order_obj.pk 'cancel' %}?expected_status={{ order_obj.status }}" class="bg-red-600 text-white font-semibold px-4 py-2 rounded-default">{% translate "Cancel order" %}</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endif %}

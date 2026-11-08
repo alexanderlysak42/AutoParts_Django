@@ -12,12 +12,21 @@ from faker import Faker
 from accounts import roles
 from accounts.services import sync_roles, sync_staff_flag
 from catalog.models import Part
-from core.choices import PaymentKind
+from core.choices import DeliveryKind, PaymentKind
+from core.notifications import muted
 from customers.models import Customer
 from customers.services import register_customer
-from finance.models import CustomerPayment, SupplierPayment
+from finance.models import CustomerPayment, CustomerRefund, SupplierPayment
+from finance.services import get_credit_exposure, get_overdue_orders
 from orders.models import CustomerReturn, Order, OrderStatusChange
-from orders.services import CheckoutError, change_order_status, create_return_request, place_order
+from orders.services import (
+    CheckoutError,
+    ReturnReviewError,
+    change_order_status,
+    create_return_request,
+    place_order,
+    review_return,
+)
 from pricing.models import PriceGroup, WholesalePrice
 from purchasing.models import Purchase, Supplier, SupplierOffer, SupplierReturn
 from references.models import DeliveryMethod, PaymentMethod, ReturnReason
@@ -35,7 +44,8 @@ WHOLESALE_PART_COUNT = 10
 SHORTAGE_SHARE = 0.15
 ORDER_PEOPLE = 10
 ORDER_COMPANIES = 5
-RETURN_COUNT = 3
+RETURN_COUNT = 5
+REJECTION_COMMENT = 'Термін повернення не порушено, але деталь має сліди встановлення.'
 
 STATUS_PATHS = {
     Order.Status.NEW: [],
@@ -131,12 +141,14 @@ class Command(BaseCommand):
             self.fake = Faker('uk_UA')
             self.fake.seed_instance(SEED)
             self.used_edrpou = set(Customer.objects.exclude(edrpou='').values_list('edrpou', flat=True))
-            self.seed()
+            with muted():
+                self.seed()
         self.print_summary()
 
     def reset(self):
         StockMovement.objects.all().delete()
         Stock.objects.all().delete()
+        CustomerRefund.objects.all().delete()
         CustomerPayment.objects.all().delete()
         SupplierPayment.objects.all().delete()
         CustomerReturn.objects.all().delete()
@@ -297,7 +309,7 @@ class Command(BaseCommand):
                 contact_person=self.fake.name(),
                 phone=self.phone(),
                 delivery_address=self.fake.address(),
-                price_group=self.price_groups[number % len(self.price_groups)],
+                price_group=self.price_groups[number % len(self.price_groups)] if number < COMPANY_COUNT else None,
                 credit_limit=money(self.rng.choice([20_000, 50_000, 100_000])),
                 payment_delay_days=self.rng.choice([7, 14, 30]),
             )
@@ -319,18 +331,22 @@ class Command(BaseCommand):
                 self.create_order(customer)
         self.create_payments()
         self.create_returns()
+        self.create_queue()
 
-    def create_order(self, customer):
+    def pick_items(self):
         available = list(
             Stock.objects.filter(part__is_active=True, quantity__gt=0)
             .order_by('part_id')
             .values_list('part_id', 'quantity', 'reserved')
         )
         choices = [(part_id, quantity - reserved) for part_id, quantity, reserved in available if quantity > reserved]
-        items = {
+        return {
             part_id: self.rng.randint(1, min(free, 3))
             for part_id, free in self.rng.sample(choices, self.rng.randint(1, 3))
         }
+
+    def create_order(self, customer):
+        items = self.pick_items()
         is_company = customer.type == Customer.Type.COMPANY
         payment_method = (
             self.payment_methods[PaymentKind.DEFERRED]
@@ -412,6 +428,61 @@ class Command(BaseCommand):
                 {item.pk: (1, self.rng.choice(self.return_reasons))},
                 'Деталь не підійшла до автомобіля',
             )
+        last = CustomerReturn.objects.filter(status=CustomerReturn.Status.REQUESTED).order_by('-id').first()
+        if last:
+            try:
+                review_return(last, False, self.manager, REJECTION_COMMENT)
+            except ReturnReviewError:
+                pass
+
+    def place(self, customer, kind, delivery_kind=DeliveryKind.PICKUP):
+        delivery_method = next(method for method in self.delivery_methods if method.kind == delivery_kind)
+        try:
+            return place_order(
+                customer,
+                self.pick_items(),
+                payment_method=self.payment_methods[kind],
+                delivery_method=delivery_method,
+                contact_phone=customer.phone or self.phone(),
+                delivery_address=customer.delivery_address or 'Київ',
+            )
+        except CheckoutError:
+            return None
+
+    def pay_online(self, order):
+        change_order_status(order, Order.Status.AWAITING_PAYMENT, self.manager)
+        CustomerPayment.objects.create(
+            customer=order.customer,
+            order=order,
+            amount=order.total,
+            method=CustomerPayment.Method.CARD,
+            external_transaction_id=f'demo-{order.pk}',
+        )
+        change_order_status(order, Order.Status.PAID, self.manager)
+
+    def create_queue(self):
+        people = list(Customer.objects.filter(type=Customer.Type.PERSON).order_by('pk')[:4])
+        for customer in people[:2]:
+            self.place(customer, PaymentKind.ON_DELIVERY)
+        paid = self.place(people[0], PaymentKind.ONLINE)
+        if paid:
+            self.pay_online(paid)
+        waiting = self.place(people[1], PaymentKind.ONLINE)
+        if waiting:
+            change_order_status(waiting, Order.Status.AWAITING_PAYMENT, self.manager)
+        cancelled = self.place(people[2], PaymentKind.ONLINE)
+        if cancelled:
+            self.pay_online(cancelled)
+            change_order_status(cancelled, Order.Status.CANCELLED, self.manager, 'Деталь знято з виробництва')
+        companies = list(Customer.objects.filter(type=Customer.Type.COMPANY).order_by('pk'))
+        for company in companies:
+            if company.user.email != f'company2@{DEMO_DOMAIN}' and get_overdue_orders(company):
+                self.place(company, PaymentKind.DEFERRED)
+                break
+        over_limit = next(company for company in companies if company.user.email == f'company2@{DEMO_DOMAIN}')
+        if self.place(over_limit, PaymentKind.DEFERRED):
+            exposure = get_credit_exposure(over_limit)
+            Customer.objects.filter(pk=over_limit.pk).update(credit_limit=money(exposure / 2))
 
     def print_summary(self):
         rows = [
@@ -428,6 +499,7 @@ class Command(BaseCommand):
             ('Shipped orders', Order.objects.filter(status__in=Order.SHIPPED_STATUSES).count()),
             ('Customer payments', CustomerPayment.objects.count()),
             ('Return requests', CustomerReturn.objects.count()),
+            ('Customer refunds', CustomerRefund.objects.count()),
         ]
         self.stdout.write(self.style.SUCCESS('Demo data created.'))
         for title, count in rows:

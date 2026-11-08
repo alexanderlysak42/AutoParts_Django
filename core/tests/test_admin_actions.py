@@ -105,7 +105,7 @@ def test_cancel_action_asks_reason_and_skips_not_allowed(admin_client, customer)
     assert (new.status, new.cancel_reason) == (Order.Status.CANCELLED, 'Customer changed their mind')
     assert completed.status == Order.Status.COMPLETED
     messages = [str(message) for message in response.wsgi_request._messages]
-    assert any('1 record skipped' in message for message in messages)
+    assert any('Orders skipped: 1' in message for message in messages)
 
 
 def test_order_cannot_be_added_in_admin(admin_client, customer, parts):

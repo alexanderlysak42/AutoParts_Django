@@ -1,0 +1,4 @@
+{% load i18n %}{% blocktranslate with number=return.number %}Return request {{ number }} is approved{% endblocktranslate %}
+{% blocktranslate with number=return.number part=return.order_item.part.name quantity=return.quantity %}Your return request {{ number }} ({{ part }}, {{ quantity }} pcs.) has been approved.{% endblocktranslate %}
+{% translate "Please bring the part to our store or send it by delivery service." %}
+{% if return.manager_comment %}{{ return.manager_comment }}{% endif %}
