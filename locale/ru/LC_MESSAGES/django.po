@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-09 08:33+0200\n"
+"POT-Creation-Date: 2026-11-09 11:05+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -664,6 +664,37 @@ msgstr "Заявка %(numbers)s отправлена. Менеджер её р�
 msgid "Your contact details have been saved."
 msgstr "Контактные данные сохранены."
 
+msgid "The payment amount must be greater than zero."
+msgstr "Сумма платежа должна быть больше нуля."
+
+msgid "The order belongs to another customer."
+msgstr "Заказ принадлежит другому клиенту."
+
+msgid "The order is cancelled."
+msgstr "Заказ отменён."
+
+msgid "Only placed purchases can be paid."
+msgstr "Оплачивать можно только оформленные закупки."
+
+#, python-format
+msgid "The amount due for this purchase is %(limit)s UAH."
+msgstr "К оплате по этой закупке %(limit)s грн."
+
+#, python-format
+msgid "Advance recorded: %(amount)s UAH."
+msgstr "Зафиксирован аванс: %(amount)s грн."
+
+msgid "Mark selected refunds as paid out"
+msgstr "Отметить выбранные возвраты денег выплаченными"
+
+#, python-format
+msgid "%(count)d refund paid out."
+msgid_plural "%(count)d refunds paid out."
+msgstr[0] "Выплачен %(count)d возврат денег."
+msgstr[1] "Выплачено %(count)d возврата денег."
+msgstr[2] "Выплачено %(count)d возвратов денег."
+msgstr[3] "Выплачено %(count)d возвратов денег."
+
 msgid "Cash on delivery"
 msgstr "Наличными при получении"
 
@@ -730,6 +761,25 @@ msgstr "возврат денег клиенту"
 msgid "customer refunds"
 msgstr "возвраты денег клиентам"
 
+msgid "Some of the selected orders were not found."
+msgstr "Некоторые из выбранных заказов не найдены."
+
+#, python-format
+msgid "Order %(number)s belongs to another customer."
+msgstr "Заказ %(number)s принадлежит другому клиенту."
+
+#, python-format
+msgid "Order %(number)s is cancelled."
+msgstr "Заказ %(number)s отменён."
+
+#, python-format
+msgid "The payment exceeds the amount due for purchase %(number)s: %(limit)s UAH."
+msgstr "Платёж превышает сумму к оплате по закупке %(number)s: %(limit)s грн."
+
+#, python-format
+msgid "Refund %(number)s has already been paid out."
+msgstr "Возврат денег %(number)s уже выплачен."
+
 msgid "The delivery service is not configured."
 msgstr "Служба доставки не настроена."
 
@@ -751,6 +801,19 @@ msgstr "очередь"
 
 msgid "line total"
 msgstr "сумма строки"
+
+msgid "Register payment for selected orders"
+msgstr "Зарегистрировать оплату выбранных заказов"
+
+msgid "Select orders of one customer."
+msgstr "Выберите заказы одного клиента."
+
+#, python-format
+msgid "Payment registered: %(numbers)s."
+msgstr "Оплата зарегистрирована: %(numbers)s."
+
+msgid "Register payment"
+msgstr "Зарегистрировать оплату"
 
 msgid "Mark selected orders as assembled"
 msgstr "Отметить выбранные заказы собранными"
@@ -847,6 +910,15 @@ msgstr "Выберите город из списка."
 
 msgid "Cancellation reason"
 msgstr "Причина отмены"
+
+msgid "Amount"
+msgstr "Сумма"
+
+msgid "Payment date"
+msgstr "Дата оплаты"
+
+msgid "External transaction ID"
+msgstr "Идентификатор транзакции"
 
 msgid "Rejection reason"
 msgstr "Причина отказа"
@@ -1042,6 +1114,14 @@ msgstr "Заказ %(number)s ещё не оплачен."
 #, python-format
 msgid "The order %(number)s exceeds the credit limit: used %(used)s UAH, limit %(limit)s UAH, over by %(over)s UAH."
 msgstr "Заказ %(number)s превышает кредитный лимит: использовано %(used)s грн, лимит %(limit)s грн, превышение %(over)s грн."
+
+#, python-format
+msgid "Order %(number)s cannot be shipped: the customer has overdue payments for %(amount)s UAH."
+msgstr "Заказ %(number)s нельзя отгрузить: у клиента просроченные платежи на %(amount)s грн."
+
+#, python-format
+msgid "Order %(number)s cannot be shipped: the customer exceeds the credit limit by %(over)s UAH."
+msgstr "Заказ %(number)s нельзя отгрузить: клиент превысил кредитный лимит на %(over)s грн."
 
 #, python-format
 msgid "The status of order %(number)s has already been changed."
@@ -1331,6 +1411,9 @@ msgstr "Задолженность"
 msgid "Overdue"
 msgstr "Просрочено"
 
+msgid "Advance"
+msgstr "Аванс"
+
 msgid "Payment delay, days"
 msgstr "Отсрочка, дней"
 
@@ -1376,6 +1459,14 @@ msgstr "Следующие заказы будут отменены. Зарез�
 #, python-format
 msgid "A refund of %(amount)s UAH will be created."
 msgstr "Будет создан возврат денег %(amount)s грн."
+
+#, python-format
+msgid "total %(total)s, paid %(paid)s"
+msgstr "сумма %(total)s, оплачено %(paid)s"
+
+#, python-format
+msgid "Amount due: %(amount)s UAH. An overpayment is recorded as an advance."
+msgstr "К оплате: %(amount)s грн. Переплата фиксируется как аванс."
 
 msgid "Order processing"
 msgstr "Обработка заказа"
@@ -1426,8 +1517,20 @@ msgstr "Закрыть закупку: остальное поставщик н�
 msgid "Receive"
 msgstr "Принять"
 
+msgid "Returned"
+msgstr "Возвращено"
+
+msgid "To pay for received goods"
+msgstr "К оплате за полученный товар"
+
 msgid "Receive goods"
 msgstr "Принять товар"
+
+msgid "We owe the supplier"
+msgstr "Долг перед поставщиком"
+
+msgid "Prepaid to the supplier"
+msgstr "Предоплата поставщику"
 
 msgid "In stock"
 msgstr "В наличии"
@@ -1588,6 +1691,10 @@ msgstr[1] "отсрочка %(days)s дня"
 msgstr[2] "отсрочка %(days)s дней"
 msgstr[3] "отсрочка %(days)s дня"
 
+#, python-format
+msgid "Advance: %(amount)s UAH"
+msgstr "Аванс: %(amount)s грн"
+
 msgid "Amounts in UAH."
 msgstr "Суммы в гривнах."
 
@@ -1596,9 +1703,6 @@ msgstr "Статус"
 
 msgid "Return"
 msgstr "Возврат"
-
-msgid "Amount"
-msgstr "Сумма"
 
 #, python-format
 msgid "Order %(number)s"

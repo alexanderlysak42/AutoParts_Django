@@ -1,0 +1,15 @@
+{% load i18n %}
+{% if payable is not None %}
+<div class="border border-base-200 rounded-default p-4 mb-8 dark:border-base-800 max-w-xl flex gap-8">
+    <div>
+        <div class="text-sm text-base-500">{% translate "We owe the supplier" %}</div>
+        <div class="text-2xl font-semibold">{{ payable }}</div>
+    </div>
+    {% if prepaid %}
+    <div>
+        <div class="text-sm text-base-500">{% translate "Prepaid to the supplier" %}</div>
+        <div class="text-2xl font-semibold">{{ prepaid }}</div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}

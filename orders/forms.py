@@ -1,8 +1,12 @@
+from decimal import Decimal
+
 from django import forms
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from core.choices import DeliveryKind, PaymentKind
 from core.validators import PHONE_HELP_TEXT, PHONE_PLACEHOLDER, normalize_phone, phone_validator
+from finance.models import CustomerPayment
 from integrations.delivery import provider_requires_city
 from references.models import DeliveryMethod, PaymentMethod, ReturnReason
 
@@ -92,6 +96,13 @@ class CheckoutForm(forms.Form):
 
 class CancelOrderForm(forms.Form):
     reason = forms.CharField(label=_('Cancellation reason'), max_length=500, widget=forms.Textarea(attrs={'rows': 3}))
+
+
+class RegisterPaymentForm(forms.Form):
+    amount = forms.DecimalField(label=_('Amount'), max_digits=12, decimal_places=2, min_value=Decimal('0.01'))
+    method = forms.ChoiceField(label=_('Payment method'), choices=CustomerPayment.Method.choices)
+    paid_on = forms.DateField(label=_('Payment date'), initial=timezone.localdate)
+    external_transaction_id = forms.CharField(label=_('External transaction ID'), max_length=100, required=False)
 
 
 class RejectReturnForm(forms.Form):

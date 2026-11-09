@@ -5,5 +5,6 @@
     <dt class="text-base-500">{% translate "Available" %}</dt><dd>{{ finance.free }}</dd>
     <dt class="text-base-500">{% translate "Debt" %}</dt><dd>{{ finance.receivable }}</dd>
     <dt class="text-base-500">{% translate "Overdue" %}</dt><dd class="{% if finance.overdue_total %}text-red-600 font-semibold{% endif %}">{{ finance.overdue_total }}</dd>
+    <dt class="text-base-500">{% translate "Advance" %}</dt><dd>{{ finance.advance }}</dd>
     <dt class="text-base-500">{% translate "Payment delay, days" %}</dt><dd>{{ finance.payment_delay_days }}</dd>
 </dl>

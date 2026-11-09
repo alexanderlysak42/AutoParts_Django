@@ -1,7 +1,8 @@
 from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count
+from django.db.models import Count, DecimalField, OuterRef, Subquery, Sum, Value
+from django.db.models.functions import Coalesce
 from django.forms.models import BaseInlineFormSet
 from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
@@ -13,6 +14,7 @@ from unfold.admin import TabularInline
 from core.admin import DocumentAdmin, ModelAdmin, ReadOnlyTabularInline
 from core.forms import PhoneNormalizeMixin
 from finance.models import SupplierPayment
+from finance.services import get_payable, get_purchase_balance
 from warehouse.services import WarehouseError, receive_purchase, ship_supplier_return
 
 from .models import Purchase, PurchaseItem, Supplier, SupplierOffer, SupplierReturn
@@ -44,6 +46,14 @@ class SupplierAdmin(ModelAdmin):
     ordering = ('name',)
     inlines = (SupplierOfferInline,)
     actions = ('make_active', 'make_inactive')
+    change_form_before_template = 'admin/purchasing/supplier/payable.html'
+
+    def change_view(self, request, object_id, form_url='', extra_context=None):
+        supplier = self.get_object(request, object_id)
+        if supplier is not None:
+            balance = get_payable(supplier)
+            extra_context = {**(extra_context or {}), 'payable': max(balance, 0), 'prepaid': max(-balance, 0)}
+        return super().change_view(request, object_id, form_url, extra_context)
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(offers_count=Count('offers', distinct=True))
@@ -142,7 +152,7 @@ class SupplierPaymentInline(ReadOnlyTabularInline):
 
 @admin.register(Purchase)
 class PurchaseAdmin(DocumentAdmin):
-    list_display = ('number', 'purchase_date', 'supplier', 'status', 'total', 'created_by')
+    list_display = ('number', 'purchase_date', 'supplier', 'status', 'total', 'paid_amount', 'created_by')
     list_filter = ('status', 'supplier', 'purchase_date')
     list_select_related = ('supplier', 'created_by')
     date_hierarchy = 'purchase_date'
@@ -152,6 +162,24 @@ class PurchaseAdmin(DocumentAdmin):
     inlines = (PurchaseItemInline, SupplierPaymentInline)
     actions = ('mark_placed', 'mark_cancelled')
     change_form_before_template = 'admin/purchasing/purchase/receive_link.html'
+
+    def get_queryset(self, request):
+        paid = (
+            SupplierPayment.objects.filter(purchase=OuterRef('pk'))
+            .values('purchase')
+            .annotate(total=Sum('amount'))
+            .values('total')
+        )
+        money = DecimalField(max_digits=12, decimal_places=2)
+        return (
+            super()
+            .get_queryset(request)
+            .annotate(paid_total=Coalesce(Subquery(paid, output_field=money), Value(0), output_field=money))
+        )
+
+    @admin.display(description=_('paid'), ordering='paid_total')
+    def paid_amount(self, obj):
+        return obj.paid_total
 
     def get_urls(self):
         urls = [
@@ -171,6 +199,7 @@ class PurchaseAdmin(DocumentAdmin):
                 'can_receive': can_move_stock(request)
                 and purchase.status in (Purchase.Status.PLACED, Purchase.Status.PARTIALLY_RECEIVED),
                 'purchase_obj': purchase,
+                'purchase_balance': get_purchase_balance(purchase),
             }
         return super().change_view(request, object_id, form_url, extra_context)
 

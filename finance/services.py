@@ -2,14 +2,14 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 from decimal import Decimal
 
-from django.db.models import DecimalField, OuterRef, Subquery, Sum, Value
+from django.db.models import DecimalField, F, OuterRef, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from core.choices import PaymentKind
 from orders.models import CustomerReturn, Order
 
-from .models import CustomerPayment, CustomerRefund
+from .models import CustomerPayment, CustomerRefund, SupplierPayment
 
 ZERO = Decimal('0.00')
 MONEY = DecimalField(max_digits=12, decimal_places=2)
@@ -101,6 +101,59 @@ def get_overdue_orders(customer, today=None):
     return overdue
 
 
+def get_advance(customer):
+    return (
+        CustomerPayment.objects.filter(customer=customer, order__isnull=True).aggregate(total=Sum('amount'))['total']
+        or ZERO
+    )
+
+
+def sum_amount(queryset, expression='amount'):
+    return queryset.aggregate(total=Sum(expression, output_field=MONEY))['total'] or ZERO
+
+
+@dataclass
+class PurchaseBalance:
+    ordered: Decimal
+    received: Decimal
+    paid: Decimal
+    returned: Decimal
+
+    @property
+    def payable(self):
+        return max(self.received - self.paid - self.returned, ZERO)
+
+    @property
+    def payable_limit(self):
+        return max(self.ordered - self.paid - self.returned, ZERO)
+
+
+def supplier_returns_done():
+    from purchasing.models import SupplierReturn
+
+    return SupplierReturn.objects.filter(status__in=[SupplierReturn.Status.SHIPPED, SupplierReturn.Status.REFUNDED])
+
+
+def get_purchase_balance(purchase):
+    items = purchase.items.all()
+    return PurchaseBalance(
+        ordered=sum_amount(items, F('quantity_ordered') * F('purchase_price')),
+        received=sum_amount(items, F('quantity_received') * F('purchase_price')),
+        paid=sum_amount(SupplierPayment.objects.filter(purchase=purchase)),
+        returned=sum_amount(supplier_returns_done().filter(purchase_item__purchase=purchase)),
+    )
+
+
+def get_payable(supplier):
+    from purchasing.models import Purchase, PurchaseItem
+
+    items = PurchaseItem.objects.filter(purchase__supplier=supplier).exclude(purchase__status=Purchase.Status.CANCELLED)
+    received = sum_amount(items, F('quantity_received') * F('purchase_price'))
+    paid = sum_amount(SupplierPayment.objects.filter(supplier=supplier))
+    returned = sum_amount(supplier_returns_done().filter(purchase_item__purchase__supplier=supplier))
+    return received - paid - returned
+
+
 @dataclass
 class CustomerFinance:
     credit_limit: Decimal
@@ -109,6 +162,7 @@ class CustomerFinance:
     receivable: Decimal
     payment_delay_days: int
     overdue_orders: list = field(default_factory=list)
+    advance: Decimal = ZERO
 
     @property
     def overdue_total(self):
@@ -124,4 +178,5 @@ def get_customer_finance(customer, today=None):
         receivable=get_receivable(customer),
         payment_delay_days=customer.payment_delay_days,
         overdue_orders=get_overdue_orders(customer, today),
+        advance=get_advance(customer),
     )

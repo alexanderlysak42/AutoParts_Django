@@ -14,7 +14,7 @@ from core.choices import DeliveryKind, PaymentKind
 from core.notifications import notify_customer
 from customers.models import Customer
 from finance.models import CustomerPayment, CustomerRefund
-from finance.services import get_credit_exposure, get_free_credit
+from finance.services import get_credit_exposure, get_free_credit, get_overdue_orders
 from integrations import delivery
 from pricing.services import annotate_sale_price
 from warehouse.services import WarehouseError, lock_stock, release, reserve, ship_order_items
@@ -195,6 +195,23 @@ def check_confirmation(order, customer):
             )
 
 
+def check_shipment(order, customer):
+    if order.payment_method.kind != PaymentKind.DEFERRED:
+        return
+    overdue = get_overdue_orders(customer)
+    if overdue:
+        raise StatusChangeError(
+            _('Order %(number)s cannot be shipped: the customer has overdue payments for %(amount)s UAH.')
+            % {'number': order.number, 'amount': format_money(sum((item.balance for item in overdue), ZERO))}
+        )
+    exposure = get_credit_exposure(customer)
+    if exposure > customer.credit_limit:
+        raise StatusChangeError(
+            _('Order %(number)s cannot be shipped: the customer exceeds the credit limit by %(over)s UAH.')
+            % {'number': order.number, 'over': format_money(exposure - customer.credit_limit)}
+        )
+
+
 def change_order_status(order, status, user, reason='', expected_status=None, comment=''):
     with transaction.atomic():
         order = Order.objects.select_for_update().select_related('payment_method').get(pk=order.pk)
@@ -234,6 +251,7 @@ def change_order_status(order, status, user, reason='', expected_status=None, co
                     customer_id=order.customer_id, order=order, amount=amount, reason=reason, created_by=user
                 )
         if status == Order.Status.SHIPPED:
+            check_shipment(order, Customer.objects.select_for_update().get(pk=order.customer_id))
             try:
                 ship_order_items(order, user)
             except WarehouseError as error:

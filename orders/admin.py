@@ -15,9 +15,10 @@ from accounts.roles import SALES_MANAGER
 from core.admin import DocumentAdmin, ReadOnlyTabularInline
 from finance.admin import CustomerRefundInline
 from finance.models import CustomerPayment
+from finance.payments import PaymentError, register_customer_payment
 from warehouse.services import WarehouseError, receive_customer_return
 
-from .forms import CancelOrderForm, RejectReturnForm
+from .forms import CancelOrderForm, RegisterPaymentForm, RejectReturnForm
 from .models import CustomerReturn, Order, OrderItem, OrderStatusChange
 from .selectors import (
     AWAITING_PAYMENT,
@@ -170,7 +171,7 @@ class OrderAdmin(DocumentAdmin):
         'updated_at',
     )
     inlines = (OrderItemInline, OrderStatusChangeInline, CustomerPaymentInline, CustomerRefundInline)
-    actions = ('mark_confirmed', 'mark_cancelled', 'mark_assembled', 'mark_shipped')
+    actions = ('mark_confirmed', 'mark_cancelled', 'mark_assembled', 'mark_shipped', 'register_payment')
     change_form_before_template = 'admin/orders/order/processing.html'
 
     def has_add_permission(self, request):
@@ -178,6 +179,51 @@ class OrderAdmin(DocumentAdmin):
 
     def has_ship_permission(self, request):
         return request.user.has_perm('orders.ship_order')
+
+    def has_pay_permission(self, request):
+        return request.user.has_perm('finance.add_customerpayment')
+
+    @admin.action(description=_('Register payment for selected orders'), permissions=['pay'])
+    def register_payment(self, request, queryset):
+        orders = list(queryset.select_related('customer').order_by('ordered_at', 'id'))
+        customers = {order.customer_id for order in orders}
+        if len(customers) != 1:
+            self.message_user(request, gettext('Select orders of one customer.'), messages.ERROR)
+            return None
+        due = sum((max(order.total - order.paid_total, 0) for order in orders), 0)
+        form = RegisterPaymentForm(request.POST if 'apply' in request.POST else None, initial={'amount': due})
+        if form.is_bound and form.is_valid():
+            data = form.cleaned_data
+            try:
+                payments = register_customer_payment(
+                    orders[0].customer,
+                    data['amount'],
+                    data['method'],
+                    request.user,
+                    orders=orders,
+                    paid_on=data['paid_on'],
+                    external_transaction_id=data['external_transaction_id'],
+                )
+            except PaymentError as error:
+                self.message_user(request, str(error), messages.ERROR)
+                return None
+            self.message_user(
+                request,
+                gettext('Payment registered: %(numbers)s.')
+                % {'numbers': ', '.join(payment.number for payment in payments)},
+                messages.SUCCESS,
+            )
+            return None
+        context = {
+            **self.admin_site.each_context(request),
+            'opts': self.opts,
+            'title': gettext('Register payment'),
+            'orders': orders,
+            'due': due,
+            'form': form,
+            'action_checkbox_name': ACTION_CHECKBOX_NAME,
+        }
+        return TemplateResponse(request, 'admin/orders/order/payment.html', context)
 
     @admin.action(description=_('Mark selected orders as assembled'), permissions=['ship'])
     def mark_assembled(self, request, queryset):

@@ -111,3 +111,16 @@ def test_seed_covers_purchasing_and_warehouse():
     assert StockMovement.objects.filter(movement_type=StockMovement.Type.CUSTOMER_RETURN).exists()
     assert set(SupplierReturn.objects.values_list('status', flat=True)) == {'placed', 'shipped'}
     assert CustomerReturn.objects.filter(status=CustomerReturn.Status.APPROVED).exists()
+
+
+def test_seed_covers_finance():
+    from finance.models import SupplierPayment
+    from finance.services import get_advance
+
+    seed()
+
+    assert SupplierPayment.objects.exists()
+    assert CustomerRefund.objects.filter(status=CustomerRefund.Status.PAID).count() == 1
+    assert CustomerRefund.objects.filter(status=CustomerRefund.Status.PENDING).count() == 1
+    assert any(get_advance(company) > 0 for company in Customer.objects.filter(type=Customer.Type.COMPANY))
+    assert Order.objects.filter(status=Order.Status.PAID).exists()

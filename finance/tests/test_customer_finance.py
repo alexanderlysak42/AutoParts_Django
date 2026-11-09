@@ -13,7 +13,7 @@ from finance.services import (
     get_overdue_orders,
     get_receivable,
 )
-from orders.models import CustomerReturn
+from orders.models import CustomerReturn, Order
 from orders.services import change_order_status, create_return_request
 
 pytestmark = pytest.mark.django_db
@@ -85,13 +85,13 @@ def test_order_balance(company, deferred, manager):
 
 def test_overdue_orders(company, deferred, manager):
     today = timezone.localdate()
-    overdue = ship(deferred(2), manager, days_ago=20)
-    partly_paid = ship(deferred(1), manager, days_ago=30)
+    orders = [ship(deferred(quantity), manager) for quantity in (2, 1, 1, 1, 1)]
+    for order, days_ago in zip(orders, (20, 30, 30, 14, 3), strict=True):
+        Order.objects.filter(pk=order.pk).update(shipped_at=timezone.now() - timedelta(days=days_ago))
+        order.refresh_from_db()
+    overdue, partly_paid, paid = orders[:3]
     pay(partly_paid, '400.00')
-    paid = ship(deferred(1), manager, days_ago=30)
     pay(paid, '900.00')
-    ship(deferred(1), manager, days_ago=14)
-    ship(deferred(1), manager, days_ago=3)
     deferred(1)
 
     result = get_overdue_orders(company, today)

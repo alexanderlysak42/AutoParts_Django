@@ -17,11 +17,13 @@ from core.notifications import muted
 from customers.models import Customer
 from customers.services import register_customer
 from finance.models import CustomerPayment, CustomerRefund, SupplierPayment
+from finance.payments import pay_refund, register_customer_payment, register_supplier_payment
 from finance.services import get_credit_exposure, get_overdue_orders
 from orders.models import CustomerReturn, Order, OrderStatusChange
 from orders.services import (
     CheckoutError,
     ReturnReviewError,
+    StatusChangeError,
     change_order_status,
     create_return_request,
     place_order,
@@ -183,6 +185,7 @@ class Command(BaseCommand):
         self.create_companies()
         self.create_orders()
         self.create_purchasing()
+        self.create_finance()
 
     def create_staff(self):
         staff = {}
@@ -372,8 +375,12 @@ class Command(BaseCommand):
         status = self.rng.choice(FINAL_STATUSES)
         for step in STATUS_PATHS[status]:
             reason = self.rng.choice(CANCEL_REASONS) if step == Order.Status.CANCELLED else ''
-            change_order_status(order, step, self.manager, reason)
-        self.backdate(order, status, payment_method)
+            try:
+                change_order_status(order, step, self.manager, reason)
+            except StatusChangeError:
+                break
+        order.refresh_from_db()
+        self.backdate(order, order.status, payment_method)
 
     def backdate(self, order, status, payment_method):
         shipped_days_ago = self.rng.choice([2, 5, 10, 20, 40, 60])
@@ -413,11 +420,12 @@ class Command(BaseCommand):
                 share = Decimal('1')
             amount = money(order.total * share)
             if amount:
-                CustomerPayment.objects.create(
-                    customer=order.customer,
-                    order=order,
-                    amount=amount,
-                    method=payment_kinds[payment_method.kind],
+                register_customer_payment(
+                    order.customer,
+                    amount,
+                    payment_kinds[payment_method.kind],
+                    self.staff[roles.ACCOUNTANT],
+                    orders=[order],
                     paid_on=timezone.localdate(order.shipped_at),
                 )
 
@@ -455,14 +463,14 @@ class Command(BaseCommand):
 
     def pay_online(self, order):
         change_order_status(order, Order.Status.AWAITING_PAYMENT, self.manager)
-        CustomerPayment.objects.create(
-            customer=order.customer,
-            order=order,
-            amount=order.total,
-            method=CustomerPayment.Method.CARD,
+        register_customer_payment(
+            order.customer,
+            order.total,
+            CustomerPayment.Method.CARD,
+            self.staff[roles.ACCOUNTANT],
+            orders=[order],
             external_transaction_id=f'demo-{order.pk}',
         )
-        change_order_status(order, Order.Status.PAID, self.manager)
 
     def create_queue(self):
         people = list(Customer.objects.filter(type=Customer.Type.PERSON).order_by('pk')[:4])
@@ -474,10 +482,11 @@ class Command(BaseCommand):
         waiting = self.place(people[1], PaymentKind.ONLINE)
         if waiting:
             change_order_status(waiting, Order.Status.AWAITING_PAYMENT, self.manager)
-        cancelled = self.place(people[2], PaymentKind.ONLINE)
-        if cancelled:
-            self.pay_online(cancelled)
-            change_order_status(cancelled, Order.Status.CANCELLED, self.manager, 'Деталь знято з виробництва')
+        for customer in people[2:4]:
+            cancelled = self.place(customer, PaymentKind.ONLINE)
+            if cancelled:
+                self.pay_online(cancelled)
+                change_order_status(cancelled, Order.Status.CANCELLED, self.manager, 'Деталь знято з виробництва')
         companies = list(Customer.objects.filter(type=Customer.Type.COMPANY).order_by('pk'))
         for company in companies:
             if company.user.email != f'company2@{DEMO_DOMAIN}' and get_overdue_orders(company):
@@ -540,6 +549,18 @@ class Command(BaseCommand):
             review_return(customer_return, True, self.manager)
         if requested:
             receive_customer_return(requested[0], keeper)
+
+    def create_finance(self):
+        accountant = self.staff[roles.ACCOUNTANT]
+        for purchase in Purchase.objects.exclude(status__in=[Purchase.Status.DRAFT, Purchase.Status.CANCELLED]):
+            register_supplier_payment(
+                purchase, money(purchase.total / 2), CustomerPayment.Method.BANK_TRANSFER, accountant
+            )
+        company = Customer.objects.filter(type=Customer.Type.COMPANY).order_by('pk').first()
+        register_customer_payment(company, money(5000), CustomerPayment.Method.BANK_TRANSFER, accountant)
+        refund = CustomerRefund.objects.filter(status=CustomerRefund.Status.PENDING).order_by('-id').first()
+        if refund:
+            pay_refund(refund, accountant)
 
     def print_summary(self):
         rows = [

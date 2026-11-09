@@ -62,6 +62,9 @@ class SupplierPayment(DocumentNumberMixin, TimeStampedModel):
     )
     paid_on = models.DateField(_('payment date'), default=timezone.localdate, db_index=True)
     amount = money_field(_('amount'))
+    method = models.CharField(
+        _('payment method'), max_length=20, choices=CustomerPayment.Method, default=CustomerPayment.Method.BANK_TRANSFER
+    )
 
     class Meta:
         verbose_name = _('supplier payment')
