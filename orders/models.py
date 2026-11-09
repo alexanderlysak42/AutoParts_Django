@@ -83,6 +83,7 @@ class Order(DocumentNumberMixin, StatusTransitionMixin, TimeStampedModel):
         verbose_name = _('order')
         verbose_name_plural = _('orders')
         ordering = ['-ordered_at', '-id']
+        permissions = [('ship_order', _('Can assemble and ship orders'))]
         indexes = [
             models.Index(fields=['customer', '-ordered_at'], name='orders_order_customer_date_idx'),
         ]

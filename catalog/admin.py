@@ -19,6 +19,7 @@ from catalog.services.price_import import ImportFileError, errors_to_csv, import
 from core.admin import ModelAdmin, ReadOnlyTabularInline
 from pricing.models import WholesalePrice
 from purchasing.models import SupplierOffer
+from purchasing.services import compare_offers
 from warehouse.models import Stock
 
 IMPORT_ERRORS_SESSION_KEY = 'price_import_errors'
@@ -53,6 +54,13 @@ class PartAdmin(ModelAdmin):
     inlines = (StockInline, WholesalePriceInline, SupplierOfferInline)
     actions = ('make_active', 'make_inactive')
     actions_list = ('import_price_list',)
+    change_form_after_template = 'admin/catalog/part/offers.html'
+
+    def change_view(self, request, object_id, form_url='', extra_context=None):
+        part = self.get_object(request, object_id)
+        if part is not None:
+            extra_context = {**(extra_context or {}), 'offers': compare_offers(part)}
+        return super().change_view(request, object_id, form_url, extra_context)
 
     def get_urls(self):
         urls = [

@@ -1,14 +1,26 @@
 from django import forms
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count
+from django.forms.models import BaseInlineFormSet
+from django.shortcuts import get_object_or_404, redirect
+from django.template.response import TemplateResponse
+from django.urls import path, reverse
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from unfold.admin import TabularInline
 
 from core.admin import DocumentAdmin, ModelAdmin, ReadOnlyTabularInline
 from core.forms import PhoneNormalizeMixin
 from finance.models import SupplierPayment
+from warehouse.services import WarehouseError, receive_purchase, ship_supplier_return
 
 from .models import Purchase, PurchaseItem, Supplier, SupplierOffer, SupplierReturn
+from .services import offer_price
+
+
+def can_move_stock(request):
+    return request.user.has_perm('warehouse.change_stock')
 
 
 class SupplierOfferInline(TabularInline):
@@ -58,12 +70,44 @@ class SupplierOfferAdmin(ModelAdmin):
     autocomplete_fields = ('supplier', 'part')
 
 
+class PurchaseItemForm(forms.ModelForm):
+    class Meta:
+        model = PurchaseItem
+        fields = ('part', 'quantity_ordered', 'purchase_price')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if 'purchase_price' in self.fields:
+            self.fields['purchase_price'].required = False
+            self.fields['purchase_price'].help_text = _('Leave empty to take the price from the supplier offer.')
+
+
+class PurchaseItemFormSet(BaseInlineFormSet):
+    def clean(self):
+        super().clean()
+        supplier = getattr(self.instance, 'supplier', None)
+        for form in self.forms:
+            if not hasattr(form, 'cleaned_data') or form.cleaned_data.get('DELETE'):
+                continue
+            part = form.cleaned_data.get('part')
+            if part is None or form.cleaned_data.get('purchase_price') is not None:
+                continue
+            price = offer_price(supplier, part) if supplier else None
+            if price is None:
+                form.add_error('purchase_price', _('The supplier has no offer for this part. Enter the price.'))
+            else:
+                form.cleaned_data['purchase_price'] = price
+                form.instance.purchase_price = price
+
+
 class PurchaseItemInline(TabularInline):
     model = PurchaseItem
+    form = PurchaseItemForm
+    formset = PurchaseItemFormSet
     extra = 0
     autocomplete_fields = ('part',)
-    fields = ('part', 'quantity_ordered', 'quantity_received', 'purchase_price', 'line_total')
-    readonly_fields = ('quantity_received', 'line_total')
+    fields = ('part', 'quantity_ordered', 'quantity_received', 'shortfall', 'purchase_price', 'line_total')
+    readonly_fields = ('quantity_received', 'shortfall', 'line_total')
 
     def is_editable(self, obj):
         return obj is None or obj.status == Purchase.Status.DRAFT
@@ -83,6 +127,12 @@ class PurchaseItemInline(TabularInline):
     def line_total(self, obj):
         return obj.line_total
 
+    @admin.display(description=_('shortfall'))
+    def shortfall(self, obj):
+        if obj.pk is None or obj.purchase.status != Purchase.Status.RECEIVED:
+            return ''
+        return obj.quantity_ordered - obj.quantity_received or ''
+
 
 class SupplierPaymentInline(ReadOnlyTabularInline):
     model = SupplierPayment
@@ -101,6 +151,56 @@ class PurchaseAdmin(DocumentAdmin):
     readonly_fields = ('status', 'total', 'created_by', 'created_at', 'updated_at')
     inlines = (PurchaseItemInline, SupplierPaymentInline)
     actions = ('mark_placed', 'mark_cancelled')
+    change_form_before_template = 'admin/purchasing/purchase/receive_link.html'
+
+    def get_urls(self):
+        urls = [
+            path(
+                '<int:pk>/receive/',
+                self.admin_site.admin_view(self.receive_view),
+                name='purchasing_purchase_receive',
+            ),
+        ]
+        return urls + super().get_urls()
+
+    def change_view(self, request, object_id, form_url='', extra_context=None):
+        purchase = self.get_object(request, object_id)
+        if purchase is not None:
+            extra_context = {
+                **(extra_context or {}),
+                'can_receive': can_move_stock(request)
+                and purchase.status in (Purchase.Status.PLACED, Purchase.Status.PARTIALLY_RECEIVED),
+                'purchase_obj': purchase,
+            }
+        return super().change_view(request, object_id, form_url, extra_context)
+
+    def receive_view(self, request, pk):
+        purchase = get_object_or_404(Purchase, pk=pk)
+        if not can_move_stock(request):
+            raise PermissionDenied
+        items = list(purchase.items.select_related('part').order_by('id'))
+        error = ''
+        if request.method == 'POST':
+            try:
+                quantities = {item.pk: int(request.POST.get(f'received_{item.pk}') or 0) for item in items}
+                receive_purchase(purchase, quantities, request.user, close='close' in request.POST)
+            except ValueError:
+                error = gettext('Enter whole numbers.')
+            except WarehouseError as exception:
+                error = str(exception)
+            else:
+                self.message_user(request, gettext('The goods have been received.'), messages.SUCCESS)
+                return redirect('admin:purchasing_purchase_change', purchase.pk)
+        context = {
+            **self.admin_site.each_context(request),
+            'opts': self.opts,
+            'title': gettext('Receive purchase %(number)s') % {'number': purchase.number},
+            'purchase': purchase,
+            'items': [(item, item.quantity_ordered - item.quantity_received) for item in items],
+            'error': error,
+            'change_url': reverse('admin:purchasing_purchase_change', args=[purchase.pk]),
+        }
+        return TemplateResponse(request, 'admin/purchasing/purchase/receive.html', context)
 
     def save_model(self, request, obj, form, change):
         if not change:
@@ -138,6 +238,26 @@ class SupplierReturnAdmin(DocumentAdmin):
     ordering = ('-return_date', '-id')
     raw_id_fields = ('purchase_item',)
     readonly_fields = ('status', 'created_at', 'updated_at')
+    actions = ('ship_to_supplier',)
+
+    def has_move_permission(self, request):
+        return can_move_stock(request)
+
+    @admin.action(description=_('Ship selected returns to the supplier'), permissions=['move'])
+    def ship_to_supplier(self, request, queryset):
+        shipped = 0
+        errors = []
+        for supplier_return in queryset:
+            try:
+                ship_supplier_return(supplier_return, request.user)
+            except WarehouseError as error:
+                errors.append(str(error))
+                continue
+            shipped += 1
+        if shipped:
+            self.message_user(request, gettext('Returns shipped: %(count)d.') % {'count': shipped}, messages.SUCCESS)
+        for error in errors:
+            self.message_user(request, error, messages.WARNING)
 
     @admin.display(description=_('purchase'), ordering='purchase_item__purchase')
     def purchase_number(self, obj):

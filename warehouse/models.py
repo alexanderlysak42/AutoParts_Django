@@ -145,3 +145,26 @@ class StockMovement(models.Model):
 
     def __str__(self):
         return f'{self.get_movement_type_display()}: {self.part} {self.quantity:+d}'
+
+
+class LowStockNotification(models.Model):
+    part = models.ForeignKey(
+        'catalog.Part', on_delete=models.CASCADE, related_name='low_stock_notifications', verbose_name=_('part')
+    )
+    quantity = models.PositiveIntegerField(_('quantity'))
+    min_quantity = models.PositiveIntegerField(_('minimum quantity'))
+    created_at = models.DateTimeField(_('created at'), default=timezone.now, db_index=True)
+    is_read = models.BooleanField(_('read'), default=False)
+
+    class Meta:
+        verbose_name = _('low stock notification')
+        verbose_name_plural = _('low stock notifications')
+        ordering = ['is_read', '-created_at', '-id']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['part'], condition=Q(is_read=False), name='warehouse_lowstock_one_unread_per_part'
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.part}: {self.quantity} / {self.min_quantity}'

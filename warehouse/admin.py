@@ -1,10 +1,12 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.db.models import F
+from django.utils.translation import gettext, ngettext
 from django.utils.translation import gettext_lazy as _
 
 from core.admin import ModelAdmin
+from purchasing.services import create_shortage_purchases
 
-from .models import Stock, StockMovement
+from .models import LowStockNotification, Stock, StockMovement
 
 
 class BelowMinimumFilter(admin.SimpleListFilter):
@@ -31,9 +33,32 @@ class StockAdmin(ModelAdmin):
     ordering = ('part__name',)
     fields = ('part', 'quantity', 'reserved', 'available', 'min_quantity', 'average_cost')
     readonly_fields = ('part', 'quantity', 'reserved', 'available', 'average_cost')
+    actions = ('create_purchase',)
 
     def has_add_permission(self, request):
         return False
+
+    def has_purchase_permission(self, request):
+        return request.user.has_perm('purchasing.add_purchase')
+
+    @admin.action(description=_('Create purchase for parts below minimum'), permissions=['purchase'])
+    def create_purchase(self, request, queryset):
+        purchases, skipped = create_shortage_purchases(queryset.select_related('part'), request.user)
+        if purchases:
+            self.message_user(
+                request,
+                gettext('Draft purchases created: %(numbers)s.')
+                % {'numbers': ', '.join(purchase.number for purchase in purchases)},
+                messages.SUCCESS,
+            )
+        else:
+            self.message_user(request, gettext('No selected parts are below the minimum.'), messages.WARNING)
+        if skipped:
+            self.message_user(
+                request,
+                gettext('No supplier offers: %(parts)s.') % {'parts': ', '.join(str(part) for part in skipped)},
+                messages.WARNING,
+            )
 
     def has_delete_permission(self, request, obj=None):
         return False
@@ -82,3 +107,30 @@ class StockMovementAdmin(ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(LowStockNotification)
+class LowStockNotificationAdmin(ModelAdmin):
+    list_display = ('created_at', 'part', 'quantity', 'min_quantity', 'current_quantity', 'is_read')
+    list_filter = ('is_read', 'created_at')
+    list_select_related = ('part__stock',)
+    search_fields = ('part__sku', 'part__name')
+    readonly_fields = ('part', 'quantity', 'min_quantity', 'created_at')
+    actions = ('mark_read',)
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.display(description=_('in stock now'))
+    def current_quantity(self, obj):
+        return obj.part.stock.quantity
+
+    @admin.action(description=_('Mark selected as read'), permissions=['change'])
+    def mark_read(self, request, queryset):
+        count = queryset.update(is_read=True)
+        self.message_user(
+            request,
+            ngettext('%(count)d notification marked as read.', '%(count)d notifications marked as read.', count)
+            % {'count': count},
+            messages.SUCCESS,
+        )

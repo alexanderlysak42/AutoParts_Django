@@ -16,6 +16,8 @@ from .services import StatusChangeError, check_confirmation, refund_due, return_
 
 NEEDS_PROCESSING = 'processing'
 AWAITING_PAYMENT = 'awaiting_payment'
+TO_ASSEMBLE = 'to_assemble'
+TO_SHIP = 'to_ship'
 QUEUES = {
     NEEDS_PROCESSING: Q(
         status=Order.Status.NEW, payment_method__kind__in=[PaymentKind.ON_DELIVERY, PaymentKind.DEFERRED]
@@ -24,6 +26,8 @@ QUEUES = {
     AWAITING_PAYMENT: Q(
         payment_method__kind=PaymentKind.ONLINE, status__in=[Order.Status.NEW, Order.Status.AWAITING_PAYMENT]
     ),
+    TO_ASSEMBLE: Q(status=Order.Status.CONFIRMED),
+    TO_SHIP: Q(status=Order.Status.ASSEMBLED),
 }
 
 ACTIVE = 'active'

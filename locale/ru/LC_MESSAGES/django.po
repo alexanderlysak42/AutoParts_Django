@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-08 21:26+0200\n"
+"POT-Creation-Date: 2026-11-09 08:33+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -304,6 +304,24 @@ msgstr "Ожидает оплаты"
 
 msgid "Return requests"
 msgstr "Заявки на возврат"
+
+msgid "To assemble"
+msgstr "К сборке"
+
+msgid "To ship"
+msgstr "К отгрузке"
+
+msgid "Purchases to receive"
+msgstr "Закупки к приёмке"
+
+msgid "Returns to receive"
+msgstr "Возвраты к приёмке"
+
+msgid "Low stock notifications"
+msgstr "Уведомления о минимальном остатке"
+
+msgid "Parts below minimum"
+msgstr "Детали ниже минимума"
 
 msgid "Yes"
 msgstr "Да"
@@ -734,6 +752,12 @@ msgstr "очередь"
 msgid "line total"
 msgstr "сумма строки"
 
+msgid "Mark selected orders as assembled"
+msgstr "Отметить выбранные заказы собранными"
+
+msgid "Ship selected orders"
+msgstr "Отгрузить выбранные заказы"
+
 msgid "customer type"
 msgstr "тип клиента"
 
@@ -763,6 +787,16 @@ msgstr "Подтвердить выбранные заказы"
 
 msgid "Cancel selected orders"
 msgstr "Отменить выбранные заказы"
+
+#, python-format
+msgid "Returns received: %(count)d."
+msgstr "Принято возвратов: %(count)d."
+
+msgid "Receive selected returns to stock"
+msgstr "Принять выбранные возвраты на склад"
+
+msgid "Receive selected returns as defective"
+msgstr "Принять выбранные возвраты как брак"
 
 msgid "part"
 msgstr "деталь"
@@ -883,6 +917,9 @@ msgstr "причина отмены"
 
 msgid "orders"
 msgstr "заказы"
+
+msgid "Can assemble and ship orders"
+msgstr "Может собирать и отгружать заказы"
 
 #, python-format
 msgid "%(number)s of %(date)s"
@@ -1086,11 +1123,37 @@ msgstr "оптовые цены"
 msgid "offers"
 msgstr "предложений"
 
+msgid "Leave empty to take the price from the supplier offer."
+msgstr "Оставьте пустым, чтобы взять цену из предложения поставщика."
+
+msgid "The supplier has no offer for this part. Enter the price."
+msgstr "У поставщика нет предложения на эту деталь. Укажите цену."
+
+msgid "shortfall"
+msgstr "недопоставка"
+
+msgid "Enter whole numbers."
+msgstr "Введите целые числа."
+
+msgid "The goods have been received."
+msgstr "Товар принят."
+
+#, python-format
+msgid "Receive purchase %(number)s"
+msgstr "Приёмка закупки %(number)s"
+
 msgid "Place selected purchases"
 msgstr "Оформить выбранные закупки"
 
 msgid "Cancel selected purchases"
 msgstr "Отменить выбранные закупки"
+
+msgid "Ship selected returns to the supplier"
+msgstr "Отгрузить выбранные возвраты поставщику"
+
+#, python-format
+msgid "Returns shipped: %(count)d."
+msgstr "Отгружено возвратов: %(count)d."
 
 msgid "address"
 msgstr "адрес"
@@ -1235,6 +1298,21 @@ msgstr "Скачать отчёт об ошибках (CSV)"
 msgid "Only the first 200 errors are shown. Download the report to see all of them."
 msgstr "Показаны первые 200 ошибок. Скачайте отчёт, чтобы увидеть все."
 
+msgid "Supplier price comparison"
+msgstr "Сравнение цен поставщиков"
+
+msgid "Supplier"
+msgstr "Поставщик"
+
+msgid "Purchase price"
+msgstr "Закупочная цена"
+
+msgid "Best price"
+msgstr "Лучшая цена"
+
+msgid "No active supplier offers for this part."
+msgstr "Нет активных предложений поставщиков на эту деталь."
+
 msgid "Customer finance"
 msgstr "Финансы клиента"
 
@@ -1332,6 +1410,24 @@ msgstr "Подтвердить"
 
 msgid "Cancel order"
 msgstr "Отменить заказ"
+
+msgid "Ordered"
+msgstr "Заказано"
+
+msgid "Already received"
+msgstr "Уже принято"
+
+msgid "Received now"
+msgstr "Принято сейчас"
+
+msgid "Close the purchase: the supplier will not deliver the rest (record the shortfall)"
+msgstr "Закрыть закупку: остальное поставщик не привезёт (зафиксировать недопоставку)"
+
+msgid "Receive"
+msgstr "Принять"
+
+msgid "Receive goods"
+msgstr "Принять товар"
 
 msgid "In stock"
 msgstr "В наличии"
@@ -1761,11 +1857,39 @@ msgstr "Отправить ссылку"
 msgid "Below minimum"
 msgstr "Ниже минимума"
 
+msgid "Create purchase for parts below minimum"
+msgstr "Сформировать закупку для деталей ниже минимума"
+
+#, python-format
+msgid "Draft purchases created: %(numbers)s."
+msgstr "Созданы черновики закупок: %(numbers)s."
+
+msgid "No selected parts are below the minimum."
+msgstr "Среди выбранных нет деталей ниже минимума."
+
+#, python-format
+msgid "No supplier offers: %(parts)s."
+msgstr "Нет предложений поставщиков: %(parts)s."
+
 msgid "available"
 msgstr "доступно"
 
 msgid "document"
 msgstr "документ"
+
+msgid "in stock now"
+msgstr "сейчас на складе"
+
+msgid "Mark selected as read"
+msgstr "Отметить выбранные прочитанными"
+
+#, python-format
+msgid "%(count)d notification marked as read."
+msgid_plural "%(count)d notifications marked as read."
+msgstr[0] "%(count)d уведомление отмечено прочитанным."
+msgstr[1] "%(count)d уведомления отмечены прочитанными."
+msgstr[2] "%(count)d уведомлений отмечено прочитанными."
+msgstr[3] "%(count)d уведомлений отмечено прочитанными."
 
 msgid "reserved"
 msgstr "резерв"
@@ -1808,6 +1932,43 @@ msgstr "движение товара"
 
 msgid "stock movements"
 msgstr "движения товаров"
+
+msgid "read"
+msgstr "прочитано"
+
+msgid "low stock notification"
+msgstr "уведомление о минимальном остатке"
+
+msgid "low stock notifications"
+msgstr "уведомления о минимальном остатке"
+
+#, python-format
+msgid "%(part)s: only %(available)d pcs. in stock."
+msgstr "%(part)s: на складе только %(available)d шт."
+
+msgid "Only placed purchases can be received."
+msgstr "Принимать можно только оформленные закупки."
+
+msgid "The item is not in this purchase."
+msgstr "Этой позиции нет в закупке."
+
+#, python-format
+msgid "%(part)s: you can receive at most %(left)d pcs."
+msgstr "%(part)s: можно принять не больше %(left)d шт."
+
+msgid "Enter the received quantity."
+msgstr "Укажите принятое количество."
+
+#, python-format
+msgid "Return %(number)s is not approved for receipt."
+msgstr "Возврат %(number)s не одобрен для приёмки."
+
+#, python-format
+msgid "Supplier return %(number)s has already been shipped."
+msgstr "Возврат поставщику %(number)s уже отгружен."
+
+msgid "There is no stock for this part."
+msgstr "Этой детали нет на складе."
 
 #~ msgid "Defect"
 #~ msgstr "Брак"

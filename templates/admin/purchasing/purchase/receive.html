@@ -1,0 +1,33 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<form method="post" class="flex flex-col gap-4 max-w-3xl">
+    {% csrf_token %}
+    <p>{{ purchase.supplier }}</p>
+    {% if error %}<div class="bg-red-100 text-red-700 rounded-default px-3 py-2 dark:bg-red-500/20 dark:text-red-400">{{ error }}</div>{% endif %}
+    <table class="w-full text-sm">
+        <thead><tr class="text-left text-base-500">
+            <th>{% translate "Part" %}</th><th>{% translate "Ordered" %}</th><th>{% translate "Already received" %}</th><th>{% translate "Received now" %}</th>
+        </tr></thead>
+        <tbody>
+        {% for item, left in items %}
+            <tr>
+                <td>{{ item.part }}</td><td>{{ item.quantity_ordered }}</td><td>{{ item.quantity_received }}</td>
+                <td><input type="number" name="received_{{ item.pk }}" min="0" max="{{ left }}" value="{{ left }}" class="border border-base-200 rounded-default px-2 py-1 w-24 dark:border-base-700 dark:bg-base-900"></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <label class="flex gap-2 items-center text-sm">
+        <input type="checkbox" name="close" value="1">
+        {% translate "Close the purchase: the supplier will not deliver the rest (record the shortfall)" %}
+    </label>
+    <div class="flex gap-4">
+        <button type="submit" class="bg-primary-600 text-white font-semibold px-4 py-2 rounded-default">{% translate "Receive" %}</button>
+        <a href="{{ change_url }}" class="px-4 py-2">{% translate "Go back" %}</a>
+    </div>
+</form>
+{% endblock %}

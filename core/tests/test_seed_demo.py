@@ -97,3 +97,17 @@ def test_seed_covers_order_processing_scenario():
     over_limit = Order.objects.filter(customer__user__email='company2@demo.ua', status=Order.Status.NEW).last()
     assert not confirmation_check(over_limit).can_confirm
     assert Customer.objects.filter(type=Customer.Type.COMPANY, price_group__isnull=True).exists()
+
+
+def test_seed_covers_purchasing_and_warehouse():
+    from purchasing.models import Purchase, SupplierReturn
+
+    seed()
+
+    statuses = set(Purchase.objects.values_list('status', flat=True))
+    assert {Purchase.Status.DRAFT, Purchase.Status.PLACED, Purchase.Status.RECEIVED} <= statuses
+    assert StockMovement.objects.filter(movement_type=StockMovement.Type.SHIPMENT).exists()
+    assert StockMovement.objects.filter(movement_type=StockMovement.Type.RECEIPT).exists()
+    assert StockMovement.objects.filter(movement_type=StockMovement.Type.CUSTOMER_RETURN).exists()
+    assert set(SupplierReturn.objects.values_list('status', flat=True)) == {'placed', 'shipped'}
+    assert CustomerReturn.objects.filter(status=CustomerReturn.Status.APPROVED).exists()

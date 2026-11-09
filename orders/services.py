@@ -17,7 +17,7 @@ from finance.models import CustomerPayment, CustomerRefund
 from finance.services import get_credit_exposure, get_free_credit
 from integrations import delivery
 from pricing.services import annotate_sale_price
-from warehouse.services import lock_stock, release, reserve
+from warehouse.services import WarehouseError, lock_stock, release, reserve, ship_order_items
 
 from .models import CartItem, CustomerReturn, Order, OrderItem, OrderStatusChange
 
@@ -234,6 +234,10 @@ def change_order_status(order, status, user, reason='', expected_status=None, co
                     customer_id=order.customer_id, order=order, amount=amount, reason=reason, created_by=user
                 )
         if status == Order.Status.SHIPPED:
+            try:
+                ship_order_items(order, user)
+            except WarehouseError as error:
+                raise StatusChangeError(str(error)) from error
             order.shipped_at = timezone.now()
             update_fields.append('shipped_at')
         order.status = status

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-08 21:26+0200\n"
+"POT-Creation-Date: 2026-11-09 08:33+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -304,6 +304,24 @@ msgstr "Очікує оплати"
 
 msgid "Return requests"
 msgstr "Заявки на повернення"
+
+msgid "To assemble"
+msgstr "До збирання"
+
+msgid "To ship"
+msgstr "До відвантаження"
+
+msgid "Purchases to receive"
+msgstr "Закупівлі до приймання"
+
+msgid "Returns to receive"
+msgstr "Повернення до приймання"
+
+msgid "Low stock notifications"
+msgstr "Сповіщення про мінімальний залишок"
+
+msgid "Parts below minimum"
+msgstr "Деталі нижче мінімуму"
 
 msgid "Yes"
 msgstr "Так"
@@ -734,6 +752,12 @@ msgstr "черга"
 msgid "line total"
 msgstr "сума рядка"
 
+msgid "Mark selected orders as assembled"
+msgstr "Позначити вибрані замовлення зібраними"
+
+msgid "Ship selected orders"
+msgstr "Відвантажити вибрані замовлення"
+
 msgid "customer type"
 msgstr "тип клієнта"
 
@@ -763,6 +787,16 @@ msgstr "Підтвердити вибрані замовлення"
 
 msgid "Cancel selected orders"
 msgstr "Скасувати вибрані замовлення"
+
+#, python-format
+msgid "Returns received: %(count)d."
+msgstr "Прийнято повернень: %(count)d."
+
+msgid "Receive selected returns to stock"
+msgstr "Прийняти вибрані повернення на склад"
+
+msgid "Receive selected returns as defective"
+msgstr "Прийняти вибрані повернення як брак"
 
 msgid "part"
 msgstr "деталь"
@@ -883,6 +917,9 @@ msgstr "причина скасування"
 
 msgid "orders"
 msgstr "замовлення"
+
+msgid "Can assemble and ship orders"
+msgstr "Може збирати й відвантажувати замовлення"
 
 #, python-format
 msgid "%(number)s of %(date)s"
@@ -1086,11 +1123,37 @@ msgstr "оптові ціни"
 msgid "offers"
 msgstr "пропозицій"
 
+msgid "Leave empty to take the price from the supplier offer."
+msgstr "Залиште порожнім, щоб узяти ціну з пропозиції постачальника."
+
+msgid "The supplier has no offer for this part. Enter the price."
+msgstr "У постачальника немає пропозиції на цю деталь. Вкажіть ціну."
+
+msgid "shortfall"
+msgstr "недопоставка"
+
+msgid "Enter whole numbers."
+msgstr "Введіть цілі числа."
+
+msgid "The goods have been received."
+msgstr "Товар прийнято."
+
+#, python-format
+msgid "Receive purchase %(number)s"
+msgstr "Приймання закупівлі %(number)s"
+
 msgid "Place selected purchases"
 msgstr "Оформити вибрані закупівлі"
 
 msgid "Cancel selected purchases"
 msgstr "Скасувати вибрані закупівлі"
+
+msgid "Ship selected returns to the supplier"
+msgstr "Відвантажити вибрані повернення постачальнику"
+
+#, python-format
+msgid "Returns shipped: %(count)d."
+msgstr "Відвантажено повернень: %(count)d."
 
 msgid "address"
 msgstr "адреса"
@@ -1235,6 +1298,21 @@ msgstr "Завантажити звіт про помилки (CSV)"
 msgid "Only the first 200 errors are shown. Download the report to see all of them."
 msgstr "Показано перші 200 помилок. Завантажте звіт, щоб побачити всі."
 
+msgid "Supplier price comparison"
+msgstr "Порівняння цін постачальників"
+
+msgid "Supplier"
+msgstr "Постачальник"
+
+msgid "Purchase price"
+msgstr "Закупівельна ціна"
+
+msgid "Best price"
+msgstr "Найкраща ціна"
+
+msgid "No active supplier offers for this part."
+msgstr "Немає активних пропозицій постачальників на цю деталь."
+
 msgid "Customer finance"
 msgstr "Фінанси клієнта"
 
@@ -1332,6 +1410,24 @@ msgstr "Підтвердити"
 
 msgid "Cancel order"
 msgstr "Скасувати замовлення"
+
+msgid "Ordered"
+msgstr "Замовлено"
+
+msgid "Already received"
+msgstr "Уже прийнято"
+
+msgid "Received now"
+msgstr "Прийнято зараз"
+
+msgid "Close the purchase: the supplier will not deliver the rest (record the shortfall)"
+msgstr "Закрити закупівлю: решту постачальник не привезе (зафіксувати недопоставку)"
+
+msgid "Receive"
+msgstr "Прийняти"
+
+msgid "Receive goods"
+msgstr "Прийняти товар"
 
 msgid "In stock"
 msgstr "В наявності"
@@ -1761,11 +1857,39 @@ msgstr "Надіслати посилання"
 msgid "Below minimum"
 msgstr "Нижче мінімуму"
 
+msgid "Create purchase for parts below minimum"
+msgstr "Сформувати закупівлю для деталей нижче мінімуму"
+
+#, python-format
+msgid "Draft purchases created: %(numbers)s."
+msgstr "Створено чернетки закупівель: %(numbers)s."
+
+msgid "No selected parts are below the minimum."
+msgstr "Серед вибраних немає деталей нижче мінімуму."
+
+#, python-format
+msgid "No supplier offers: %(parts)s."
+msgstr "Немає пропозицій постачальників: %(parts)s."
+
 msgid "available"
 msgstr "доступно"
 
 msgid "document"
 msgstr "документ"
+
+msgid "in stock now"
+msgstr "зараз на складі"
+
+msgid "Mark selected as read"
+msgstr "Позначити вибрані прочитаними"
+
+#, python-format
+msgid "%(count)d notification marked as read."
+msgid_plural "%(count)d notifications marked as read."
+msgstr[0] "%(count)d сповіщення позначено прочитаним."
+msgstr[1] "%(count)d сповіщення позначено прочитаними."
+msgstr[2] "%(count)d сповіщень позначено прочитаними."
+msgstr[3] "%(count)d сповіщень позначено прочитаними."
 
 msgid "reserved"
 msgstr "резерв"
@@ -1808,6 +1932,43 @@ msgstr "рух товару"
 
 msgid "stock movements"
 msgstr "рух товарів"
+
+msgid "read"
+msgstr "прочитано"
+
+msgid "low stock notification"
+msgstr "сповіщення про мінімальний залишок"
+
+msgid "low stock notifications"
+msgstr "сповіщення про мінімальний залишок"
+
+#, python-format
+msgid "%(part)s: only %(available)d pcs. in stock."
+msgstr "%(part)s: на складі лише %(available)d шт."
+
+msgid "Only placed purchases can be received."
+msgstr "Приймати можна лише оформлені закупівлі."
+
+msgid "The item is not in this purchase."
+msgstr "Цієї позиції немає в закупівлі."
+
+#, python-format
+msgid "%(part)s: you can receive at most %(left)d pcs."
+msgstr "%(part)s: можна прийняти не більше %(left)d шт."
+
+msgid "Enter the received quantity."
+msgstr "Вкажіть прийняту кількість."
+
+#, python-format
+msgid "Return %(number)s is not approved for receipt."
+msgstr "Повернення %(number)s не схвалено для приймання."
+
+#, python-format
+msgid "Supplier return %(number)s has already been shipped."
+msgstr "Повернення постачальнику %(number)s уже відвантажено."
+
+msgid "There is no stock for this part."
+msgstr "Цієї деталі немає на складі."
 
 #~ msgid "Defect"
 #~ msgstr "Брак"

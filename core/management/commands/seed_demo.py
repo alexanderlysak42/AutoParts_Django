@@ -28,9 +28,11 @@ from orders.services import (
     review_return,
 )
 from pricing.models import PriceGroup, WholesalePrice
-from purchasing.models import Purchase, Supplier, SupplierOffer, SupplierReturn
+from purchasing.models import Purchase, PurchaseItem, Supplier, SupplierOffer, SupplierReturn
+from purchasing.services import create_shortage_purchases, shortage_queryset
 from references.models import DeliveryMethod, PaymentMethod, ReturnReason
-from warehouse.models import Stock, StockMovement
+from warehouse.models import LowStockNotification, Stock, StockMovement
+from warehouse.services import receive_customer_return, receive_purchase, ship_supplier_return
 
 SEED = 42
 DEMO_DOMAIN = 'demo.ua'
@@ -146,6 +148,7 @@ class Command(BaseCommand):
         self.print_summary()
 
     def reset(self):
+        LowStockNotification.objects.all().delete()
         StockMovement.objects.all().delete()
         Stock.objects.all().delete()
         CustomerRefund.objects.all().delete()
@@ -179,6 +182,7 @@ class Command(BaseCommand):
         self.create_people()
         self.create_companies()
         self.create_orders()
+        self.create_purchasing()
 
     def create_staff(self):
         staff = {}
@@ -484,6 +488,59 @@ class Command(BaseCommand):
             exposure = get_credit_exposure(over_limit)
             Customer.objects.filter(pk=over_limit.pk).update(credit_limit=money(exposure / 2))
 
+    def offered_items(self, supplier, count):
+        offers = list(SupplierOffer.objects.filter(supplier=supplier).order_by('part_id')[:count])
+        return [(offer.part_id, offer.purchase_price) for offer in offers]
+
+    def new_purchase(self, supplier, lines, user):
+        purchase = Purchase.objects.create(supplier=supplier, created_by=user)
+        PurchaseItem.objects.bulk_create(
+            PurchaseItem(purchase=purchase, part_id=part_id, quantity_ordered=quantity, purchase_price=price)
+            for part_id, price, quantity in lines
+        )
+        purchase.recalculate_total()
+        purchase.status = Purchase.Status.PLACED
+        purchase.save(update_fields=['status', 'updated_at'])
+        return purchase
+
+    def create_purchasing(self):
+        buyer = self.staff[roles.PURCHASING_MANAGER]
+        keeper = self.staff[roles.WAREHOUSE_KEEPER]
+        suppliers = list(Supplier.objects.order_by('pk'))
+        received = self.new_purchase(
+            suppliers[0], [(part_id, price, 10) for part_id, price in self.offered_items(suppliers[0], 3)], buyer
+        )
+        items = list(received.items.order_by('id'))
+        receive_purchase(
+            received,
+            {
+                item.pk: (item.quantity_ordered - 2 if index == 0 else item.quantity_ordered)
+                for index, item in enumerate(items)
+            },
+            keeper,
+            close=True,
+        )
+        self.new_purchase(
+            suppliers[1], [(part_id, price, 5) for part_id, price in self.offered_items(suppliers[1], 3)], buyer
+        )
+        create_shortage_purchases(list(shortage_queryset().order_by('part_id')[:6]), buyer)
+        returned_item = items[1]
+        supplier_return = SupplierReturn.objects.create(
+            purchase_item=returned_item,
+            quantity=1,
+            reason=self.return_reasons[0],
+            amount=returned_item.purchase_price,
+        )
+        ship_supplier_return(supplier_return, keeper)
+        SupplierReturn.objects.create(
+            purchase_item=items[2], quantity=1, reason=self.return_reasons[0], amount=items[2].purchase_price
+        )
+        requested = list(CustomerReturn.objects.filter(status=CustomerReturn.Status.REQUESTED).order_by('id')[:2])
+        for customer_return in requested:
+            review_return(customer_return, True, self.manager)
+        if requested:
+            receive_customer_return(requested[0], keeper)
+
     def print_summary(self):
         rows = [
             ('Price groups', PriceGroup.objects.count()),
@@ -500,6 +557,8 @@ class Command(BaseCommand):
             ('Customer payments', CustomerPayment.objects.count()),
             ('Return requests', CustomerReturn.objects.count()),
             ('Customer refunds', CustomerRefund.objects.count()),
+            ('Purchases', Purchase.objects.count()),
+            ('Low stock notifications', LowStockNotification.objects.filter(is_read=False).count()),
         ]
         self.stdout.write(self.style.SUCCESS('Demo data created.'))
         for title, count in rows:

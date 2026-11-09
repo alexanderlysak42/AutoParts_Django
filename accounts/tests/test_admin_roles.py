@@ -35,6 +35,7 @@ VISIBLE_MODELS = {
         'stock',
         'stockmovement',
         'supplierpayment',
+        'lowstocknotification',
     },
     roles.ACCOUNTANT: {
         'customer',
@@ -66,6 +67,7 @@ VISIBLE_MODELS = {
         'returnreason',
         'orderstatus',
         'customerrefund',
+        'lowstocknotification',
     },
 }
 

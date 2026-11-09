@@ -18,6 +18,7 @@ SECTIONS = (
             ('purchasing.supplierreturn', 'undo'),
             ('purchasing.supplier', 'factory'),
             ('purchasing.supplieroffer', 'sell'),
+            ('warehouse.lowstocknotification', 'notifications'),
         ),
     ),
     (

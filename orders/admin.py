@@ -15,10 +15,19 @@ from accounts.roles import SALES_MANAGER
 from core.admin import DocumentAdmin, ReadOnlyTabularInline
 from finance.admin import CustomerRefundInline
 from finance.models import CustomerPayment
+from warehouse.services import WarehouseError, receive_customer_return
 
 from .forms import CancelOrderForm, RejectReturnForm
 from .models import CustomerReturn, Order, OrderItem, OrderStatusChange
-from .selectors import AWAITING_PAYMENT, NEEDS_PROCESSING, QUEUES, confirmation_check, refund_preview
+from .selectors import (
+    AWAITING_PAYMENT,
+    NEEDS_PROCESSING,
+    QUEUES,
+    TO_ASSEMBLE,
+    TO_SHIP,
+    confirmation_check,
+    refund_preview,
+)
 from .services import (
     ReturnReviewError,
     StatusChangeError,
@@ -67,6 +76,8 @@ class QueueFilter(DefaultChoiceFilter):
         return (
             (NEEDS_PROCESSING, _('Needs processing')),
             (AWAITING_PAYMENT, _('Awaiting payment')),
+            (TO_ASSEMBLE, _('To assemble')),
+            (TO_SHIP, _('To ship')),
             (self.ALL, _('All')),
         )
 
@@ -159,11 +170,22 @@ class OrderAdmin(DocumentAdmin):
         'updated_at',
     )
     inlines = (OrderItemInline, OrderStatusChangeInline, CustomerPaymentInline, CustomerRefundInline)
-    actions = ('mark_confirmed', 'mark_cancelled')
+    actions = ('mark_confirmed', 'mark_cancelled', 'mark_assembled', 'mark_shipped')
     change_form_before_template = 'admin/orders/order/processing.html'
 
     def has_add_permission(self, request):
         return False
+
+    def has_ship_permission(self, request):
+        return request.user.has_perm('orders.ship_order')
+
+    @admin.action(description=_('Mark selected orders as assembled'), permissions=['ship'])
+    def mark_assembled(self, request, queryset):
+        self.apply_status(request, queryset, Order.Status.ASSEMBLED)
+
+    @admin.action(description=_('Ship selected orders'), permissions=['ship'])
+    def mark_shipped(self, request, queryset):
+        self.apply_status(request, queryset, Order.Status.SHIPPED)
 
     def get_queryset(self, request):
         paid = (
@@ -340,8 +362,31 @@ class CustomerReturnAdmin(DocumentAdmin):
     ordering = ('-return_date', '-id')
     raw_id_fields = ('order_item',)
     readonly_fields = ('status', 'comment', 'manager_comment', 'reviewed_by', 'reviewed_at', 'created_at', 'updated_at')
-    actions = ('mark_approved', 'mark_rejected')
+    actions = ('mark_approved', 'mark_rejected', 'receive_to_stock', 'receive_defective')
     change_form_before_template = 'admin/orders/customerreturn/review.html'
+
+    def has_receive_permission(self, request):
+        return request.user.has_perm('warehouse.change_stock')
+
+    def apply_receipt(self, request, queryset, is_defective):
+        received = 0
+        for customer_return in queryset:
+            try:
+                receive_customer_return(customer_return, request.user, is_defective)
+            except WarehouseError as error:
+                self.message_user(request, str(error), messages.WARNING)
+                continue
+            received += 1
+        if received:
+            self.message_user(request, gettext('Returns received: %(count)d.') % {'count': received}, messages.SUCCESS)
+
+    @admin.action(description=_('Receive selected returns to stock'), permissions=['receive'])
+    def receive_to_stock(self, request, queryset):
+        self.apply_receipt(request, queryset, False)
+
+    @admin.action(description=_('Receive selected returns as defective'), permissions=['receive'])
+    def receive_defective(self, request, queryset):
+        self.apply_receipt(request, queryset, True)
 
     @admin.display(description=_('order'), ordering='order_item__order')
     def order_number(self, obj):
