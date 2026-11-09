@@ -175,6 +175,36 @@ RETURN_PERIOD_DAYS = 14
 
 TRACKING_URL = 'https://novaposhta.ua/tracking/?cargo_number={number}'
 
+NOVA_POSHTA_SENDER_REF = os.getenv('NOVA_POSHTA_SENDER_REF', '')
+
+NOVA_POSHTA_SENDER_CONTACT_REF = os.getenv('NOVA_POSHTA_SENDER_CONTACT_REF', '')
+
+NOVA_POSHTA_SENDER_ADDRESS_REF = os.getenv('NOVA_POSHTA_SENDER_ADDRESS_REF', '')
+
+NOVA_POSHTA_SENDER_PHONE = os.getenv('NOVA_POSHTA_SENDER_PHONE', '')
+
+NOVA_POSHTA_PAYER_TYPE = os.getenv('NOVA_POSHTA_PAYER_TYPE', 'Sender')
+
+NOVA_POSHTA_PAYMENT_METHOD = os.getenv('NOVA_POSHTA_PAYMENT_METHOD', 'Cash')
+
+NOVA_POSHTA_CARGO_DESCRIPTION = 'Автозапчастини'
+
+PAYMENT_PROVIDER = os.getenv('PAYMENT_PROVIDER', 'integrations.payments.StubPaymentProvider')
+
+PAYMENT_API_TIMEOUT = 10
+
+LIQPAY_PUBLIC_KEY = os.getenv('LIQPAY_PUBLIC_KEY', '')
+
+LIQPAY_PRIVATE_KEY = os.getenv('LIQPAY_PRIVATE_KEY', '')
+
+LIQPAY_SANDBOX = os.getenv('LIQPAY_SANDBOX', '1') == '1'
+
+LIQPAY_CHECKOUT_URL = 'https://www.liqpay.ua/api/3/checkout'
+
+LIQPAY_API_URL = 'https://www.liqpay.ua/api/request'
+
+PUBLIC_BASE_URL = os.getenv('PUBLIC_BASE_URL', '')
+
 
 UNFOLD = {
     'SITE_TITLE': 'AutoParts',

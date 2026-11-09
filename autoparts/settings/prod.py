@@ -2,6 +2,8 @@ import os
 
 from .base import *
 
+from django.core.exceptions import ImproperlyConfigured
+
 DEBUG = False
 ALLOWED_HOSTS = [host for host in os.getenv('ALLOWED_HOSTS', '').split(',') if host]
 CSRF_TRUSTED_ORIGINS = [origin for origin in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',') if origin]
@@ -20,3 +22,6 @@ SECURE_HSTS_SECONDS = 31536000
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+if PAYMENT_PROVIDER == 'integrations.payments.StubPaymentProvider':
+    raise ImproperlyConfigured('PAYMENT_PROVIDER must be a real payment provider in production.')
