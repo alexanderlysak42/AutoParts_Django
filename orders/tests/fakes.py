@@ -11,6 +11,9 @@ class FixedProvider:
     def search_cities(self, query):
         return []
 
+    def search_warehouses(self, city_ref, query):
+        return []
+
     def calculate(self, city_ref, weight, declared_cost):
         FixedProvider.calls.append((city_ref, weight, declared_cost))
         return Decimal('99.00')

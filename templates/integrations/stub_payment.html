@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% translate "Test payment" %} - AutoParts{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body text-center">
+                <h1 class="h4">{% translate "Test payment" %}</h1>
+                <p class="text-muted small">{% translate "This is a test payment page. No money is charged." %}</p>
+                <p class="mb-1">{% blocktranslate with number=transaction.order.number %}Payment for order {{ number }}{% endblocktranslate %}</p>
+                <p class="h3 mb-4">{% blocktranslate with price=transaction.amount|floatformat:"2g" %}{{ price }} UAH{% endblocktranslate %}</p>
+                <form method="post" class="d-flex flex-wrap gap-2 justify-content-center">
+                    {% csrf_token %}
+                    <button type="submit" name="outcome" value="success" class="btn btn-success">{% translate "Pay successfully" %}</button>
+                    <button type="submit" name="outcome" value="failure" class="btn btn-outline-danger">{% translate "Decline payment" %}</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

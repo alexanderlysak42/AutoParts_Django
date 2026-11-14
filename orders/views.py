@@ -14,6 +14,7 @@ from core.choices import DeliveryKind
 from customers.selectors import get_request_customer
 from finance.services import get_free_credit
 from integrations.delivery import DeliveryError, provider_requires_city
+from integrations.services import can_pay_online
 from references.models import DeliveryMethod
 
 from .cart import Cart
@@ -145,5 +146,9 @@ def order_placed(request, pk):
     customer = get_request_customer(request)
     if customer is None:
         return redirect_to_login(request.get_full_path())
-    order = get_object_or_404(Order.objects.prefetch_related('items__part'), pk=pk, customer=customer)
-    return render(request, 'orders/placed.html', {'order': order})
+    order = get_object_or_404(
+        Order.objects.select_related('payment_method', 'delivery_method').prefetch_related('items__part'),
+        pk=pk,
+        customer=customer,
+    )
+    return render(request, 'orders/placed.html', {'order': order, 'can_pay': can_pay_online(order)})

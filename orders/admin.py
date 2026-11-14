@@ -16,6 +16,8 @@ from core.admin import DocumentAdmin, ReadOnlyTabularInline
 from finance.admin import CustomerRefundInline
 from finance.models import CustomerPayment
 from finance.payments import PaymentError, register_customer_payment
+from integrations import delivery
+from integrations.services import WaybillError, create_waybill
 from warehouse.services import WarehouseError, receive_customer_return
 
 from .forms import CancelOrderForm, RegisterPaymentForm, RejectReturnForm
@@ -164,6 +166,9 @@ class OrderAdmin(DocumentAdmin):
         'payment_method',
         'delivery_city',
         'delivery_city_ref',
+        'delivery_warehouse',
+        'delivery_warehouse_ref',
+        'waybill_ref',
         'delivery_cost',
         'total',
         'shipped_at',
@@ -171,7 +176,14 @@ class OrderAdmin(DocumentAdmin):
         'updated_at',
     )
     inlines = (OrderItemInline, OrderStatusChangeInline, CustomerPaymentInline, CustomerRefundInline)
-    actions = ('mark_confirmed', 'mark_cancelled', 'mark_assembled', 'mark_shipped', 'register_payment')
+    actions = (
+        'mark_confirmed',
+        'mark_cancelled',
+        'mark_assembled',
+        'create_waybills',
+        'mark_shipped',
+        'register_payment',
+    )
     change_form_before_template = 'admin/orders/order/processing.html'
 
     def has_add_permission(self, request):
@@ -228,6 +240,27 @@ class OrderAdmin(DocumentAdmin):
     @admin.action(description=_('Mark selected orders as assembled'), permissions=['ship'])
     def mark_assembled(self, request, queryset):
         self.apply_status(request, queryset, Order.Status.ASSEMBLED)
+
+    @admin.action(description=_('Create waybills for selected orders'), permissions=['ship'])
+    def create_waybills(self, request, queryset):
+        created = []
+        for order in queryset.order_by('ordered_at', 'id'):
+            try:
+                order = create_waybill(order, request.user)
+            except WaybillError as error:
+                self.message_user(request, str(error), messages.ERROR)
+            else:
+                created.append(f'{order.number}: {order.waybill_number}')
+        if created:
+            self.message_user(
+                request, gettext('Waybills created: %(list)s.') % {'list': ', '.join(created)}, messages.SUCCESS
+            )
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = super().get_readonly_fields(request, obj)
+        if delivery.provider_creates_waybills():
+            return (*fields, 'waybill_number')
+        return fields
 
     @admin.action(description=_('Ship selected orders'), permissions=['ship'])
     def mark_shipped(self, request, queryset):

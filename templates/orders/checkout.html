@@ -21,6 +21,7 @@
       data-courier-cost="{{ courier_cost|stringformat:".2f" }}"
       data-courier-codes="{{ courier_codes }}"
       data-cities-url="{% url 'integrations:city_search' %}"
+      data-warehouses-url="{% url 'integrations:warehouse_search' %}"
       data-quote-url="{% url 'integrations:delivery_quote' %}"
       data-price-template="{% blocktranslate with price="__PRICE__" %}{{ price }} UAH{% endblocktranslate %}">
     {% csrf_token %}
@@ -45,9 +46,13 @@
                 {% include 'includes/field.html' with field=form.delivery_city %}
                 {{ form.delivery_city_ref }}
                 <datalist id="delivery-cities"></datalist>
+                {% include 'includes/field.html' with field=form.delivery_warehouse %}
+                {{ form.delivery_warehouse_ref }}
+                <datalist id="delivery-warehouses"></datalist>
                 <div class="form-text text-danger d-none mb-3" id="delivery-error"></div>
+            {% else %}
+                {% include 'includes/field.html' with field=form.delivery_address %}
             {% endif %}
-            {% include 'includes/field.html' with field=form.delivery_address %}
             {% include 'includes/field.html' with field=form.contact_phone %}
             <fieldset class="mb-4">
                 <legend class="h5">{{ form.payment_method.label }}</legend>
@@ -111,10 +116,14 @@
     const cityInput = document.getElementById('id_delivery_city');
     const cityRef = document.getElementById('id_delivery_city_ref');
     const cityList = document.getElementById('delivery-cities');
+    const warehouseInput = document.getElementById('id_delivery_warehouse');
+    const warehouseRef = document.getElementById('id_delivery_warehouse_ref');
+    const warehouseList = document.getElementById('delivery-warehouses');
     const errorBox = document.getElementById('delivery-error');
     const format = new Intl.NumberFormat(document.documentElement.lang, {minimumFractionDigits: 2, maximumFractionDigits: 2});
     let courierCost = parseFloat(form.dataset.courierCost);
-    let searchTimer = null;
+    let cityTimer = null;
+    let warehouseTimer = null;
 
     function selectedMethod() {
         const checked = form.querySelector('input[name="delivery_method"]:checked');
@@ -135,25 +144,44 @@
         errorBox.classList.toggle('d-none', !message);
     }
 
+    function getJson(url, params) {
+        return fetch(url + '?' + new URLSearchParams(params), {headers: {'Accept': 'application/json'}})
+            .then(function (response) { return response.json(); })
+            .then(function (data) {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                showError('');
+                return data;
+            });
+    }
+
+    function fillList(list, items) {
+        list.replaceChildren(...items.map(function (item) {
+            const option = document.createElement('option');
+            option.value = item.name;
+            option.dataset.ref = item.ref;
+            return option;
+        }));
+    }
+
+    function matchRef(input, list) {
+        const match = Array.from(list.options).find(function (option) { return option.value === input.value; });
+        return match ? match.dataset.ref : '';
+    }
+
     function requestQuote() {
         const method = selectedMethod();
         if (!courierCodes.includes(method) || (cityRef && !cityRef.value)) {
             render();
             return;
         }
-        const params = new URLSearchParams({method: method, city_ref: cityRef ? cityRef.value : ''});
-        fetch(form.dataset.quoteUrl + '?' + params, {headers: {'Accept': 'application/json'}})
-            .then(function (response) { return response.json(); })
+        getJson(form.dataset.quoteUrl, {method: method, city_ref: cityRef ? cityRef.value : ''})
             .then(function (data) {
-                if (data.error) {
-                    showError(data.error);
-                    return;
-                }
-                showError('');
                 courierCost = parseFloat(data.cost);
                 render();
             })
-            .catch(function () { showError(''); });
+            .catch(function (error) { showError(error.message); });
     }
 
     function searchCities() {
@@ -161,34 +189,53 @@
         if (query.length < 2) {
             return;
         }
-        fetch(form.dataset.citiesUrl + '?' + new URLSearchParams({q: query}), {headers: {'Accept': 'application/json'}})
-            .then(function (response) { return response.json(); })
-            .then(function (data) {
-                if (data.error) {
-                    showError(data.error);
-                    return;
-                }
-                showError('');
-                cityList.replaceChildren(...data.cities.map(function (city) {
-                    const option = document.createElement('option');
-                    option.value = city.name;
-                    option.dataset.ref = city.ref;
-                    return option;
-                }));
-            })
-            .catch(function () { showError(''); });
+        getJson(form.dataset.citiesUrl, {q: query})
+            .then(function (data) { fillList(cityList, data.cities); })
+            .catch(function (error) { showError(error.message); });
+    }
+
+    function searchWarehouses() {
+        if (!cityRef.value) {
+            return;
+        }
+        getJson(form.dataset.warehousesUrl, {city_ref: cityRef.value, q: warehouseInput.value.trim()})
+            .then(function (data) { fillList(warehouseList, data.warehouses); })
+            .catch(function (error) { showError(error.message); });
+    }
+
+    function resetWarehouse() {
+        warehouseInput.value = '';
+        warehouseRef.value = '';
+        warehouseList.replaceChildren();
     }
 
     if (cityInput) {
         cityInput.addEventListener('input', function () {
-            const match = Array.from(cityList.options).find(function (option) { return option.value === cityInput.value; });
-            cityRef.value = match ? match.dataset.ref : '';
-            if (match) {
+            const ref = matchRef(cityInput, cityList);
+            if (ref !== cityRef.value) {
+                resetWarehouse();
+            }
+            cityRef.value = ref;
+            if (ref) {
                 requestQuote();
+                searchWarehouses();
                 return;
             }
-            clearTimeout(searchTimer);
-            searchTimer = setTimeout(searchCities, 300);
+            clearTimeout(cityTimer);
+            cityTimer = setTimeout(searchCities, 300);
+        });
+        warehouseInput.addEventListener('input', function () {
+            warehouseRef.value = matchRef(warehouseInput, warehouseList);
+            if (warehouseRef.value) {
+                return;
+            }
+            clearTimeout(warehouseTimer);
+            warehouseTimer = setTimeout(searchWarehouses, 300);
+        });
+        warehouseInput.addEventListener('focus', function () {
+            if (!warehouseList.options.length) {
+                searchWarehouses();
+            }
         });
     }
 

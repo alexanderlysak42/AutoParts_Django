@@ -34,6 +34,7 @@ SECTIONS = (
             ('finance.customerpayment', 'payments'),
             ('finance.supplierpayment', 'account_balance'),
             ('finance.customerrefund', 'currency_exchange'),
+            ('integrations.paymenttransaction', 'receipt_long'),
         ),
     ),
     (

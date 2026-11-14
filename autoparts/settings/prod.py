@@ -1,8 +1,8 @@
 import os
 
-from .base import *
-
 from django.core.exceptions import ImproperlyConfigured
+
+from .base import *
 
 DEBUG = False
 ALLOWED_HOSTS = [host for host in os.getenv('ALLOWED_HOSTS', '').split(',') if host]

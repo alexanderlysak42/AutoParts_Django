@@ -205,6 +205,20 @@ LIQPAY_API_URL = 'https://www.liqpay.ua/api/request'
 
 PUBLIC_BASE_URL = os.getenv('PUBLIC_BASE_URL', '')
 
+MONOBANK_TOKEN = os.getenv('MONOBANK_TOKEN', '')
+
+MONOBANK_API_URL = 'https://api.monobank.ua'
+
+WAYFORPAY_MERCHANT_ACCOUNT = os.getenv('WAYFORPAY_MERCHANT_ACCOUNT', '')
+
+WAYFORPAY_SECRET_KEY = os.getenv('WAYFORPAY_SECRET_KEY', '')
+
+WAYFORPAY_DOMAIN = os.getenv('WAYFORPAY_DOMAIN', '')
+
+WAYFORPAY_PAY_URL = 'https://secure.wayforpay.com/pay'
+
+WAYFORPAY_API_URL = 'https://api.wayforpay.com/api'
+
 
 UNFOLD = {
     'SITE_TITLE': 'AutoParts',

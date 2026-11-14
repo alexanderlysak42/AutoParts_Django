@@ -21,7 +21,12 @@ def reset_calls():
 
 
 def courier(**overrides):
-    return {'delivery_method': 'courier', 'delivery_address': 'Lviv, Svobody 1', **overrides}
+    return {
+        'delivery_method': 'courier',
+        'delivery_warehouse': 'Відділення №1',
+        'delivery_warehouse_ref': 'warehouse-ref',
+        **overrides,
+    }
 
 
 @FIXED

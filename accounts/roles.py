@@ -24,6 +24,7 @@ ROLE_PERMISSIONS = {
         'warehouse.stockmovement': ['view'],
         'finance.customerpayment': ['view'],
         'finance.customerrefund': ['view'],
+        'integrations.paymenttransaction': ['view'],
         'references.paymentmethod': ['view'],
         'references.deliverymethod': ['view'],
         'references.returnreason': ['view'],
@@ -54,6 +55,7 @@ ROLE_PERMISSIONS = {
         'finance.customerpayment': ['view', 'add', 'change'],
         'finance.customerrefund': ['view', 'change'],
         'finance.supplierpayment': ['view', 'add', 'change'],
+        'integrations.paymenttransaction': ['view'],
     },
     WAREHOUSE_KEEPER: {
         'catalog.part': ['view'],
@@ -85,6 +87,7 @@ ROLE_PERMISSIONS = {
         'warehouse.stockmovement': ['view'],
         'warehouse.lowstocknotification': ['view'],
         'finance.customerrefund': ['view'],
+        'integrations.paymenttransaction': ['view'],
         'references.paymentmethod': CRUD,
         'references.deliverymethod': CRUD,
         'references.returnreason': CRUD,

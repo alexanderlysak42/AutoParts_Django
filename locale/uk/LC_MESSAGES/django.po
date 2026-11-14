@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-09 11:05+0200\n"
+"POT-Creation-Date: 2026-11-14 16:11+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -780,6 +780,9 @@ msgstr "Платіж перевищує суму до сплати за заку
 msgid "Refund %(number)s has already been paid out."
 msgstr "Повернення коштів %(number)s уже виплачено."
 
+msgid "Enter the recipient last and first name in the customer profile."
+msgstr "Вкажіть прізвище та ім'я отримувача в профілі клієнта."
+
 msgid "The delivery service is not configured."
 msgstr "Службу доставки не налаштовано."
 
@@ -795,6 +798,107 @@ msgstr "Служба доставки повернула помилку: %(error
 
 msgid "The delivery service returned an unexpected response."
 msgstr "Служба доставки повернула неочікувану відповідь."
+
+msgid "The sender details for waybills are not configured."
+msgstr "Дані відправника для накладних не налаштовано."
+
+msgid "Created"
+msgstr "Створено"
+
+msgid "Processing"
+msgstr "В обробці"
+
+msgid "Successful"
+msgstr "Успішно"
+
+msgid "Failed"
+msgstr "Невдало"
+
+msgid "provider"
+msgstr "провайдер"
+
+msgid "reference"
+msgstr "ідентифікатор"
+
+msgid "payment"
+msgstr "платіж"
+
+msgid "error"
+msgstr "помилка"
+
+msgid "provider response"
+msgstr "відповідь провайдера"
+
+msgid "payment transaction"
+msgstr "онлайн-оплата"
+
+msgid "payment transactions"
+msgstr "онлайн-оплати"
+
+msgid "The payment service returned an unexpected response."
+msgstr "Платіжний сервіс повернув неочікувану відповідь."
+
+msgid "The payment service returned an error."
+msgstr "Платіжний сервіс повернув помилку."
+
+msgid "The payment service is temporarily unavailable. Try again later."
+msgstr "Платіжний сервіс тимчасово недоступний. Спробуйте пізніше."
+
+msgid "The test payment provider does not accept callbacks."
+msgstr "Тестовий платіжний провайдер не приймає повідомлень."
+
+msgid "Online payment is not configured."
+msgstr "Онлайн-оплату не налаштовано."
+
+#, python-format
+msgid "Payment for order %(number)s"
+msgstr "Оплата замовлення %(number)s"
+
+msgid "Invalid payment signature."
+msgstr "Невірний підпис платежу."
+
+#, python-format
+msgid "Order %(number)s"
+msgstr "Замовлення %(number)s"
+
+msgid "This order cannot be paid online."
+msgstr "Це замовлення не можна оплатити онлайн."
+
+#, python-format
+msgid "Unknown payment %(reference)s."
+msgstr "Невідомий платіж %(reference)s."
+
+#, python-format
+msgid "Order %(number)s is picked up by the customer and needs no waybill."
+msgstr "Замовлення %(number)s клієнт забирає сам, накладна не потрібна."
+
+#, python-format
+msgid "Order %(number)s must be assembled before a waybill is created."
+msgstr "Перед створенням накладної замовлення %(number)s має бути зібране."
+
+#, python-format
+msgid "Order %(number)s already has a waybill."
+msgstr "Для замовлення %(number)s накладну вже створено."
+
+#, python-format
+msgid "Order %(number)s has no delivery city or branch."
+msgstr "У замовленні %(number)s не вказано місто або відділення."
+
+msgid "The delivery service does not create waybills. Enter the waybill number manually."
+msgstr "Служба доставки не створює накладні. Введіть номер накладної вручну."
+
+#, python-format
+msgid "Order %(number)s: %(error)s"
+msgstr "Замовлення %(number)s: %(error)s"
+
+msgid "Payment received. Thank you!"
+msgstr "Оплату отримано. Дякуємо!"
+
+msgid "The payment was not completed. You can try again."
+msgstr "Оплата не пройшла. Можна спробувати ще раз."
+
+msgid "The payment is being processed. The order status will update shortly."
+msgstr "Платіж обробляється. Статус замовлення незабаром оновиться."
 
 msgid "queue"
 msgstr "черга"
@@ -817,6 +921,13 @@ msgstr "Зареєструвати оплату"
 
 msgid "Mark selected orders as assembled"
 msgstr "Позначити вибрані замовлення зібраними"
+
+msgid "Create waybills for selected orders"
+msgstr "Створити накладні для вибраних замовлень"
+
+#, python-format
+msgid "Waybills created: %(list)s."
+msgstr "Створено накладні: %(list)s."
 
 msgid "Ship selected orders"
 msgstr "Відвантажити вибрані замовлення"
@@ -896,6 +1007,9 @@ msgstr "Спосіб доставки"
 msgid "City"
 msgstr "Місто"
 
+msgid "Branch"
+msgstr "Відділення"
+
 msgid "Payment method"
 msgstr "Спосіб оплати"
 
@@ -907,6 +1021,9 @@ msgstr "Вкажіть адресу доставки."
 
 msgid "Select a city from the list."
 msgstr "Оберіть місто зі списку."
+
+msgid "Select a branch from the list."
+msgstr "Виберіть відділення зі списку."
 
 msgid "Cancellation reason"
 msgstr "Причина скасування"
@@ -966,11 +1083,20 @@ msgstr "місто доставки"
 msgid "delivery city ID"
 msgstr "ідентифікатор міста доставки"
 
+msgid "delivery branch"
+msgstr "відділення доставки"
+
+msgid "delivery branch ID"
+msgstr "ID відділення доставки"
+
 msgid "delivery cost"
 msgstr "вартість доставки"
 
 msgid "waybill number"
 msgstr "номер ТТН"
+
+msgid "waybill ID"
+msgstr "ID накладної"
 
 msgid "shipped at"
 msgstr "дата відвантаження"
@@ -1095,6 +1221,9 @@ msgstr "Обраний спосіб оплати або доставки біл�
 msgid "Deferred payment is not available for your account."
 msgstr "Відстрочка платежу недоступна для вашого облікового запису."
 
+msgid "Select a delivery branch."
+msgstr "Виберіть відділення доставки."
+
 #, python-format
 msgid "Part #%(id)d is no longer sold."
 msgstr "Деталь №%(id)d більше не продається."
@@ -1133,6 +1262,10 @@ msgstr "Замовлення %(number)s не можна перевести зі 
 
 msgid "Enter a cancellation reason."
 msgstr "Вкажіть причину скасування."
+
+#, python-format
+msgid "Create a waybill for order %(number)s before shipping."
+msgstr "Перед відвантаженням створіть накладну для замовлення %(number)s."
 
 #, python-format
 msgid "The return request %(number)s has already been reviewed."
@@ -1356,9 +1489,6 @@ msgstr "Рядків у файлі"
 
 msgid "Will be created"
 msgstr "Буде створено"
-
-msgid "Created"
-msgstr "Створено"
 
 msgid "Will be updated"
 msgstr "Буде оновлено"
@@ -1704,9 +1834,8 @@ msgstr "Статус"
 msgid "Return"
 msgstr "Повернення"
 
-#, python-format
-msgid "Order %(number)s"
-msgstr "Замовлення %(number)s"
+msgid "Pay online"
+msgstr "Оплатити онлайн"
 
 msgid "Status history"
 msgstr "Історія статусів"
@@ -1850,6 +1979,27 @@ msgstr "Вийти"
 msgid "Language"
 msgstr "Мова"
 
+msgid "Online payment"
+msgstr "Онлайн-оплата"
+
+msgid "You are being redirected to the payment page..."
+msgstr "Переходимо на сторінку оплати..."
+
+msgid "Go to payment"
+msgstr "Перейти до оплати"
+
+msgid "Test payment"
+msgstr "Тестова оплата"
+
+msgid "This is a test payment page. No money is charged."
+msgstr "Це тестова сторінка оплати. Гроші не списуються."
+
+msgid "Pay successfully"
+msgstr "Оплатити успішно"
+
+msgid "Decline payment"
+msgstr "Відхилити оплату"
+
 #, python-format
 msgid "Only %(available)s pcs. available"
 msgstr "Доступно лише %(available)s шт."
@@ -1897,6 +2047,9 @@ msgstr "Замовлення оформлено"
 #, python-format
 msgid "Order %(number)s has been placed"
 msgstr "Замовлення %(number)s оформлено"
+
+msgid "Pay for the order online now, or later from your account."
+msgstr "Оплатіть замовлення онлайн зараз або пізніше в особистому кабінеті."
 
 msgid "A manager will contact you to confirm the order."
 msgstr "Менеджер зв’яжеться з вами, щоб підтвердити замовлення."

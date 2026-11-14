@@ -33,6 +33,13 @@ class CheckoutForm(forms.Form):
         widget=forms.TextInput(attrs={'class': 'form-control', 'list': 'delivery-cities', 'autocomplete': 'off'}),
     )
     delivery_city_ref = forms.CharField(required=False, max_length=36, widget=forms.HiddenInput)
+    delivery_warehouse = forms.CharField(
+        label=_('Branch'),
+        required=False,
+        max_length=255,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'list': 'delivery-warehouses', 'autocomplete': 'off'}),
+    )
+    delivery_warehouse_ref = forms.CharField(required=False, max_length=36, widget=forms.HiddenInput)
     delivery_address = forms.CharField(
         label=_('Delivery address'),
         required=False,
@@ -63,9 +70,11 @@ class CheckoutForm(forms.Form):
             payment_methods = payment_methods.exclude(kind=PaymentKind.DEFERRED)
         self.fields['delivery_method'].queryset = delivery_methods
         self.fields['payment_method'].queryset = payment_methods
-        if not provider_requires_city():
-            del self.fields['delivery_city']
-            del self.fields['delivery_city_ref']
+        if provider_requires_city():
+            del self.fields['delivery_address']
+        else:
+            for name in ('delivery_city', 'delivery_city_ref', 'delivery_warehouse', 'delivery_warehouse_ref'):
+                del self.fields[name]
         if not self.is_bound:
             self.initial.setdefault('delivery_method', delivery_methods.filter(kind=DeliveryKind.PICKUP).first())
             self.initial.setdefault('payment_method', payment_methods.filter(kind=PaymentKind.ON_DELIVERY).first())
@@ -87,10 +96,13 @@ class CheckoutForm(forms.Form):
         cleaned_data = super().clean()
         delivery_method = cleaned_data.get('delivery_method')
         if delivery_method is not None and delivery_method.kind == DeliveryKind.COURIER:
-            if not cleaned_data.get('delivery_address', '').strip():
+            if 'delivery_address' in self.fields and not cleaned_data.get('delivery_address', '').strip():
                 self.add_error('delivery_address', _('Enter a delivery address.'))
-            if 'delivery_city' in self.fields and not cleaned_data.get('delivery_city_ref'):
-                self.add_error('delivery_city', _('Select a city from the list.'))
+            if 'delivery_city' in self.fields:
+                if not cleaned_data.get('delivery_city_ref'):
+                    self.add_error('delivery_city', _('Select a city from the list.'))
+                elif not cleaned_data.get('delivery_warehouse_ref'):
+                    self.add_error('delivery_warehouse', _('Select a branch from the list.'))
         return cleaned_data
 
 

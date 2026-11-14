@@ -14,6 +14,7 @@ from customers.forms import ProfileForm, RegistrationForm
 from customers.models import Customer
 from customers.services import register_customer
 from finance.services import due_date, get_customer_finance, get_order_balance
+from integrations.services import can_pay_online
 from orders import selectors
 from orders.forms import ReturnRequestForm
 from orders.services import ReturnRequestError, create_return_request, return_deadline
@@ -95,6 +96,7 @@ def order_detail(request, pk):
         'can_return': selectors.can_request_return(order),
         'return_deadline': return_deadline(order),
         'returns': [ret for item in order.items.all() for ret in item.returns.all()],
+        'can_pay': can_pay_online(order),
     }
     if order.payment_method.kind == PaymentKind.DEFERRED:
         context['balance'] = get_order_balance(order)

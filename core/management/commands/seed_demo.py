@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.test import override_settings
 from django.utils import timezone
 from faker import Faker
 
@@ -19,6 +20,7 @@ from customers.services import register_customer
 from finance.models import CustomerPayment, CustomerRefund, SupplierPayment
 from finance.payments import pay_refund, register_customer_payment, register_supplier_payment
 from finance.services import get_credit_exposure, get_overdue_orders
+from integrations.models import PaymentTransaction
 from orders.models import CustomerReturn, Order, OrderStatusChange
 from orders.services import (
     CheckoutError,
@@ -38,7 +40,7 @@ from warehouse.services import receive_customer_return, receive_purchase, ship_s
 
 SEED = 42
 DEMO_DOMAIN = 'demo.ua'
-DEMO_PASSWORD = 'Demo-pass-2026'
+DEMO_PASSWORD = 'Demo12345678'
 MOBILE_OPERATOR_CODES = ('50', '63', '66', '67', '68', '73', '93', '95', '96', '97', '98', '99')
 PART_COUNT = 200
 PERSON_COUNT = 18
@@ -135,7 +137,13 @@ class Command(BaseCommand):
         parser.add_argument('--reset', action='store_true', help='Delete existing data and seed again')
 
     def handle(self, *args, **options):
-        with transaction.atomic():
+        with (
+            override_settings(
+                DELIVERY_PROVIDER='integrations.delivery.FlatRateProvider',
+                PAYMENT_PROVIDER='integrations.payments.StubPaymentProvider',
+            ),
+            transaction.atomic(),
+        ):
             if options['reset']:
                 self.reset()
             elif Part.objects.exists() or User.objects.filter(email__endswith=f'@{DEMO_DOMAIN}').exists():
@@ -150,6 +158,7 @@ class Command(BaseCommand):
         self.print_summary()
 
     def reset(self):
+        PaymentTransaction.objects.all().delete()
         LowStockNotification.objects.all().delete()
         StockMovement.objects.all().delete()
         Stock.objects.all().delete()

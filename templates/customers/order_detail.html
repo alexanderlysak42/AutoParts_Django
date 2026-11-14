@@ -10,6 +10,12 @@
     <span class="badge fs-6 text-bg-{{ order.status_badge }}">{{ order.status_label }}</span>
 </div>
 {% if order.status_description %}<p class="text-muted">{{ order.status_description }}</p>{% endif %}
+{% if can_pay %}
+    <form method="post" action="{% url 'integrations:pay_order' order.pk %}" class="mb-3">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success">{% translate "Pay online" %}</button>
+    </form>
+{% endif %}
 
 <div class="row g-4">
     <div class="col-md-7">
@@ -29,7 +35,7 @@
             <dt class="col-5 mb-2">{% translate "Ordered at" %}</dt>
             <dd class="col-7">{{ order.ordered_at|date:"SHORT_DATETIME_FORMAT" }}</dd>
             <dt class="col-5 mb-2">{% translate "Delivery method" %}</dt>
-            <dd class="col-7">{{ order.delivery_method.label }}{% if order.delivery_city %}<div class="text-muted">{{ order.delivery_city }}</div>{% endif %}{% if order.delivery_address %}<div class="text-muted">{{ order.delivery_address }}</div>{% endif %}</dd>
+            <dd class="col-7">{{ order.delivery_method.label }}{% if order.delivery_city %}<div class="text-muted">{{ order.delivery_city }}</div>{% endif %}{% if order.delivery_warehouse %}<div class="text-muted">{{ order.delivery_warehouse }}</div>{% endif %}{% if order.delivery_address %}<div class="text-muted">{{ order.delivery_address }}</div>{% endif %}</dd>
             <dt class="col-5 mb-2">{% translate "Payment method" %}</dt>
             <dd class="col-7">{{ order.payment_method.label }}</dd>
             <dt class="col-5 mb-2">{% translate "Phone" %}</dt>

@@ -80,6 +80,8 @@ def place_order(
     delivery_address='',
     delivery_city='',
     delivery_city_ref='',
+    delivery_warehouse='',
+    delivery_warehouse_ref='',
     comment='',
 ):
     if not items:
@@ -90,7 +92,8 @@ def place_order(
     is_courier = delivery_method.kind == DeliveryKind.COURIER
     if is_deferred and not can_use_deferred_payment(customer):
         raise CheckoutError([_('Deferred payment is not available for your account.')])
-    if is_courier and not delivery_address.strip():
+    needs_branch = is_courier and delivery.provider_requires_city()
+    if is_courier and not needs_branch and not delivery_address.strip():
         raise CheckoutError([_('Enter a delivery address.')])
 
     estimate = {part.pk: part for part in annotate_sale_price(Part.objects.filter(pk__in=items), customer)}
@@ -104,6 +107,8 @@ def place_order(
         )
     except delivery.DeliveryError as error:
         raise CheckoutError([str(error)]) from error
+    if needs_branch and not delivery_warehouse_ref:
+        raise CheckoutError([_('Select a delivery branch.')])
 
     with transaction.atomic():
         stocks = lock_stock(items)
@@ -147,6 +152,8 @@ def place_order(
             delivery_address=delivery_address.strip() if is_courier else '',
             delivery_city=delivery_city.strip() if is_courier else '',
             delivery_city_ref=delivery_city_ref if is_courier else '',
+            delivery_warehouse=delivery_warehouse.strip() if needs_branch else '',
+            delivery_warehouse_ref=delivery_warehouse_ref if needs_branch else '',
             delivery_cost=delivery_cost,
             contact_phone=contact_phone,
             comment=comment.strip(),
@@ -214,7 +221,11 @@ def check_shipment(order, customer):
 
 def change_order_status(order, status, user, reason='', expected_status=None, comment=''):
     with transaction.atomic():
-        order = Order.objects.select_for_update().select_related('payment_method').get(pk=order.pk)
+        order = (
+            Order.objects.select_for_update(of=('self',))
+            .select_related('payment_method', 'delivery_method')
+            .get(pk=order.pk)
+        )
         if expected_status is not None and order.status != expected_status:
             raise StatusChangeError(
                 _('The status of order %(number)s has already been changed.') % {'number': order.number}
@@ -251,6 +262,14 @@ def change_order_status(order, status, user, reason='', expected_status=None, co
                     customer_id=order.customer_id, order=order, amount=amount, reason=reason, created_by=user
                 )
         if status == Order.Status.SHIPPED:
+            if (
+                order.delivery_method.kind == DeliveryKind.COURIER
+                and delivery.provider_creates_waybills()
+                and not order.waybill_number
+            ):
+                raise StatusChangeError(
+                    _('Create a waybill for order %(number)s before shipping.') % {'number': order.number}
+                )
             check_shipment(order, Customer.objects.select_for_update().get(pk=order.customer_id))
             try:
                 ship_order_items(order, user)
