@@ -29,6 +29,7 @@ ROLE_PERMISSIONS = {
         'references.deliverymethod': ['view'],
         'references.returnreason': ['view'],
         'references.orderstatus': ['view'],
+        'reports.financialreport': ['view'],
     },
     PURCHASING_MANAGER: {
         'catalog.part': ['view', 'add', 'change'],
@@ -41,6 +42,7 @@ ROLE_PERMISSIONS = {
         'warehouse.stockmovement': ['view'],
         'warehouse.lowstocknotification': ['view', 'change'],
         'finance.supplierpayment': ['view'],
+        'reports.financialreport': ['view'],
     },
     ACCOUNTANT: {
         'customers.customer': ['view', 'change', 'manage_credit'],
@@ -56,6 +58,7 @@ ROLE_PERMISSIONS = {
         'finance.customerrefund': ['view', 'change'],
         'finance.supplierpayment': ['view', 'add', 'change'],
         'integrations.paymenttransaction': ['view'],
+        'reports.financialreport': ['view'],
     },
     WAREHOUSE_KEEPER: {
         'catalog.part': ['view'],
@@ -92,5 +95,6 @@ ROLE_PERMISSIONS = {
         'references.deliverymethod': CRUD,
         'references.returnreason': CRUD,
         'references.orderstatus': ['view', 'change'],
+        'reports.financialreport': ['view'],
     },
 }

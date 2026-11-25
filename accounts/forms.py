@@ -1,8 +1,17 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, PasswordResetForm, SetPasswordForm
+from django.core.cache import cache
+from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
 from core.forms import BootstrapFormMixin
+
+LOGIN_MAX_ATTEMPTS = 5
+LOGIN_LOCK_SECONDS = 15 * 60
+
+
+def login_attempts_key(email):
+    return f'login_attempts:{email}'
 
 
 class LoginForm(BootstrapFormMixin, AuthenticationForm):
@@ -15,6 +24,23 @@ class LoginForm(BootstrapFormMixin, AuthenticationForm):
 
     def clean_username(self):
         return self.cleaned_data['username'].lower()
+
+    def clean(self):
+        email = (self.data.get('username') or '').strip().lower()
+        key = login_attempts_key(email)
+        if email and cache.get(key, 0) >= LOGIN_MAX_ATTEMPTS:
+            raise ValidationError(
+                _('Too many failed sign-in attempts. Try again in %(minutes)d minutes.'),
+                params={'minutes': LOGIN_LOCK_SECONDS // 60},
+            )
+        try:
+            cleaned_data = super().clean()
+        except ValidationError:
+            if email:
+                cache.set(key, cache.get(key, 0) + 1, LOGIN_LOCK_SECONDS)
+            raise
+        cache.delete(key)
+        return cleaned_data
 
 
 class ResetPasswordForm(BootstrapFormMixin, PasswordResetForm):

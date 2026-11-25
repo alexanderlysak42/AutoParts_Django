@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Page not found" %} · AutoParts{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-5 fw-semibold">404</h1>
+    <p class="lead text-secondary">{% translate "The page you are looking for does not exist or has moved." %}</p>
+    <a class="btn btn-primary" href="{% url 'index' %}">{% translate "Go to the home page" %}</a>
+</div>
+{% endblock %}

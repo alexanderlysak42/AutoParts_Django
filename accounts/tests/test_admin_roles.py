@@ -26,6 +26,7 @@ VISIBLE_MODELS = {
         'deliverymethod',
         'returnreason',
         'orderstatus',
+        'financialreport',
     },
     roles.PURCHASING_MANAGER: {
         'part',
@@ -37,6 +38,7 @@ VISIBLE_MODELS = {
         'stockmovement',
         'supplierpayment',
         'lowstocknotification',
+        'financialreport',
     },
     roles.ACCOUNTANT: {
         'customer',
@@ -49,6 +51,7 @@ VISIBLE_MODELS = {
         'supplierpayment',
         'customerrefund',
         'paymenttransaction',
+        'financialreport',
     },
     roles.WAREHOUSE_KEEPER: {'part', 'order', 'customerreturn', 'purchase', 'supplierreturn', 'stock', 'stockmovement'},
     roles.ADMINISTRATOR: {
@@ -71,6 +74,7 @@ VISIBLE_MODELS = {
         'customerrefund',
         'paymenttransaction',
         'lowstocknotification',
+        'financialreport',
     },
 }
 

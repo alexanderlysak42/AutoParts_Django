@@ -5,7 +5,7 @@ from core.admin import ModelAdmin
 
 from .models import DeliveryMethod, OrderStatus, PaymentMethod, ReturnReason
 
-NAME_FIELDS = ('name_uk', 'name_en', 'name_ru')
+NAME_FIELDS = ('name_uk', 'name_en')
 
 
 class ReferenceAdmin(ModelAdmin):

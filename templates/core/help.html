@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Help" %} · AutoParts{% endblock %}
+
+{% block content %}
+<h1 class="h3 fw-semibold mb-4">{% translate "Help by role" %}</h1>
+
+<div class="accordion" id="help-roles">
+    {% for role in roles %}
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button{% if not forloop.first %} collapsed{% endif %}" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#role-{{ forloop.counter }}"
+                        aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}">
+                    {{ role.title }}
+                </button>
+            </h2>
+            <div id="role-{{ forloop.counter }}" class="accordion-collapse collapse{% if forloop.first %} show{% endif %}"
+                 data-bs-parent="#help-roles">
+                <div class="accordion-body">
+                    <p>{{ role.who }}</p>
+                    <ul>
+                        {% for item in role.tasks %}
+                            <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

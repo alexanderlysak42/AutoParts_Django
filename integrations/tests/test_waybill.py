@@ -51,7 +51,8 @@ def courier_order(person, make_part, make_order, manager):
     person.user.last_name = 'Шевченко'
     person.user.first_name = 'Тарас'
     person.user.save()
-    order = make_order(person, {make_part('WB-1').pk: 2}, delivery_method='courier', delivery_address='Kyiv')
+    with override_settings(DELIVERY_PROVIDER='integrations.delivery.FlatRateProvider'):
+        order = make_order(person, {make_part('WB-1').pk: 2}, delivery_method='courier', delivery_address='Kyiv')
     Order.objects.filter(pk=order.pk).update(
         delivery_city='м. Київ',
         delivery_city_ref='demo-kyiv',
@@ -100,6 +101,7 @@ def test_not_assembled_order_is_rejected(person, make_part, make_order, manager)
         create_waybill(order, manager)
 
 
+@override_settings(DELIVERY_PROVIDER='integrations.delivery.FlatRateProvider')
 def test_flat_rate_does_not_create_waybills(courier_order, manager):
     with pytest.raises(WaybillError):
         create_waybill(courier_order, manager)

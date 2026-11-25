@@ -19,6 +19,10 @@
                     <a class="nav-link{% if request.resolver_match.namespace == 'catalog' %} active{% endif %}" href="{% url 'catalog:list' %}"
                        {% if url_name == 'list' and request.resolver_match.namespace == 'catalog' %}aria-current="page"{% endif %}>{% translate "Catalog" %}</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link{% if url_name == 'help' %} active{% endif %}" href="{% url 'help' %}"
+                       {% if url_name == 'help' %}aria-current="page"{% endif %}>{% translate "Help" %}</a>
+                </li>
                 {% if user.is_authenticated %}
                     {% if user.is_staff %}
                         <li class="nav-item">

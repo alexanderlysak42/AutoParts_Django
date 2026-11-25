@@ -316,7 +316,7 @@ class WayForPayProvider:
         'transactionStatus',
         'reasonCode',
     )
-    LANGUAGES = {'uk': 'UA', 'en': 'EN', 'ru': 'RU'}
+    LANGUAGES = {'uk': 'UA', 'en': 'EN'}
 
     def __init__(self):
         if not (settings.WAYFORPAY_MERCHANT_ACCOUNT and settings.WAYFORPAY_SECRET_KEY and settings.WAYFORPAY_DOMAIN):

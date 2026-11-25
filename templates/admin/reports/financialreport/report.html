@@ -1,0 +1,63 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+    <form method="get" class="border border-base-200 rounded-default p-6 dark:border-base-800 grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+        {% include "unfold/helpers/form_errors.html" with errors=form.non_field_errors %}
+        {% include "unfold/helpers/field.html" with field=form.report_type %}
+        {% include "unfold/helpers/field.html" with field=form.start %}
+        {% include "unfold/helpers/field.html" with field=form.end %}
+        <button type="submit" class="bg-primary-600 text-white font-semibold px-4 py-2 rounded-default">{% translate "Build" %}</button>
+    </form>
+
+    {% if report %}
+        <div class="border border-base-200 rounded-default p-6 dark:border-base-800">
+            <div class="flex flex-row flex-wrap items-center justify-between gap-4 mb-4">
+                <h2 class="font-semibold text-lg text-font-important-light dark:text-font-important-dark">{{ report.title }}</h2>
+                <div class="flex flex-row gap-4 text-sm">
+                    <a href="?{{ export_query }}&amp;export=csv" class="text-primary-600 dark:text-primary-500">CSV</a>
+                    <a href="?{{ export_query }}&amp;export=xlsx" class="text-primary-600 dark:text-primary-500">XLSX</a>
+                    <a href="?{{ export_query }}&amp;export=pdf" class="text-primary-600 dark:text-primary-500">PDF</a>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="text-left border-b border-base-200 dark:border-base-800">
+                            {% for column in report.columns %}
+                                <th class="py-2 pr-4">{{ column }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in report.rows %}
+                            <tr class="border-b border-base-100 dark:border-base-800">
+                                {% for cell in row %}
+                                    <td class="py-2 pr-4">{{ cell|default_if_none:"—" }}</td>
+                                {% endfor %}
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="{{ report.columns|length }}" class="py-4 text-base-500">{% translate "No data for the selected period." %}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                    {% if report.totals %}
+                        <tfoot>
+                            <tr class="font-semibold">
+                                {% for cell in report.totals %}
+                                    <td class="py-2 pr-4">{{ cell|default_if_none:"—" }}</td>
+                                {% endfor %}
+                            </tr>
+                        </tfoot>
+                    {% endif %}
+                </table>
+            </div>
+            <p class="mt-4 text-sm text-base-500">
+                {% translate "Revenue and cost count shipped orders of the period, minus returns of those orders (not rejected). Cost is the average purchase cost at shipment." %}
+            </p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

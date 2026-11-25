@@ -14,6 +14,12 @@ from warehouse.models import Stock
 
 
 @pytest.fixture(autouse=True)
+def isolated_providers(settings):
+    settings.DELIVERY_PROVIDER = 'integrations.delivery.FlatRateProvider'
+    settings.PAYMENT_PROVIDER = 'integrations.payments.StubPaymentProvider'
+
+
+@pytest.fixture(autouse=True)
 def reference_data(request):
     marker = request.node.get_closest_marker('django_db')
     if marker and marker.kwargs.get('transaction'):

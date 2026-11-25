@@ -29,8 +29,8 @@ ORDER_STATUSES = [
 ]
 
 
-def names(uk, en, ru):
-    return {'name_uk': uk, 'name_en': en, 'name_ru': ru}
+def names(uk, en, _ru):
+    return {'name_uk': uk, 'name_en': en}
 
 
 def seed(apps, schema_editor):

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-14 16:11+0200\n"
+"POT-Creation-Date: 2026-11-21 12:59+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15,7 +15,10 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
+"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != "
+"11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % "
+"100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || "
+"(n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
 
 msgid "Personal info"
 msgstr "Особисті дані"
@@ -34,6 +37,10 @@ msgstr "Облікові записи"
 
 msgid "E-mail"
 msgstr "E-mail"
+
+#, python-format
+msgid "Too many failed sign-in attempts. Try again in %(minutes)d minutes."
+msgstr "Забагато невдалих спроб входу. Спробуйте знову через %(minutes)d хв."
 
 msgid "Sync roles"
 msgstr "Синхронізувати ролі"
@@ -55,9 +62,6 @@ msgstr "Англійська"
 
 msgid "Ukrainian"
 msgstr "Українська"
-
-msgid "Russian"
-msgstr "Російська"
 
 msgid "Administration"
 msgstr "Адміністрування"
@@ -118,8 +122,12 @@ msgstr "Ціна: від високої"
 msgid "Price list file"
 msgstr "Файл прайсу"
 
-msgid "CSV (UTF-8) or XLSX. Columns: sku, name, manufacturer, retail_price; optional: note, is_active."
-msgstr "CSV (UTF-8) або XLSX. Колонки: sku, name, manufacturer, retail_price; необовʼязкові: note, is_active."
+msgid ""
+"CSV (UTF-8) or XLSX. Columns: sku, name, manufacturer, retail_price; "
+"optional: note, is_active."
+msgstr ""
+"CSV (UTF-8) або XLSX. Колонки: sku, name, manufacturer, retail_price; "
+"необовʼязкові: note, is_active."
 
 msgid "Mode"
 msgstr "Режим"
@@ -233,8 +241,11 @@ msgid "Export selected to PDF"
 msgstr "Експортувати вибрані в PDF"
 
 #, python-format
-msgid "PDF export is limited to %(limit)d rows, %(count)d selected. Use XLSX export."
-msgstr "Експорт у PDF обмежено %(limit)d рядками, вибрано %(count)d. Скористайтеся експортом у XLSX."
+msgid ""
+"PDF export is limited to %(limit)d rows, %(count)d selected. Use XLSX export."
+msgstr ""
+"Експорт у PDF обмежено %(limit)d рядками, вибрано %(count)d. Скористайтеся "
+"експортом у XLSX."
 
 #, python-format
 msgid "%(count)d record updated."
@@ -530,8 +541,161 @@ msgstr "Пошук розділів і моделей..."
 msgid "International format: + country code and number."
 msgstr "Міжнародний формат: + код країни і номер."
 
-msgid "Enter the phone number in international format, for example +380501234567."
-msgstr "Введіть номер телефону в міжнародному форматі, наприклад +380501234567."
+msgid ""
+"Enter the phone number in international format, for example +380501234567."
+msgstr ""
+"Введіть номер телефону в міжнародному форматі, наприклад +380501234567."
+
+msgid "Client (retail and company)"
+msgstr "Клієнт (роздрібний і корпоративний)"
+
+msgid ""
+"Browses the catalog, places and pays for orders, tracks them and requests "
+"returns."
+msgstr "Переглядає каталог, оформлює та оплачує замовлення, відстежує їх і подає заявки на повернення."
+
+msgid "Search parts by SKU or name; the price shown is your price."
+msgstr "Шукає деталі за артикулом або назвою; показана ціна — ваша ціна."
+
+msgid "Add parts to the cart and check out with a delivery and payment method."
+msgstr "Додає деталі в кошик і оформлює замовлення зі способом доставки й оплати."
+
+msgid "Follow order status and the waybill number in \"My orders\"."
+msgstr "Стежить за статусом замовлення та номером накладної в розділі «Мої замовлення»."
+
+msgid "Request a return within 14 days of shipment."
+msgstr "Подає заявку на повернення протягом 14 днів від відвантаження."
+
+msgid ""
+"Companies: see the credit limit, debt and overdue payments in the cabinet."
+msgstr "Компанії бачать у кабінеті кредитний ліміт, борг і прострочені платежі."
+
+msgid "Sales manager"
+msgstr "Менеджер з продажу"
+
+msgid "Processes new orders, manages customers and reviews returns."
+msgstr "Обробляє нові замовлення, веде клієнтів і розглядає повернення."
+
+msgid "Open the \"Requires processing\" queue and confirm or cancel orders."
+msgstr "Відкриває чергу «Потребують обробки» і підтверджує або скасовує замовлення."
+
+msgid ""
+"Cancelling requires a reason; a paid order creates a refund for the "
+"accountant."
+msgstr "Скасування потребує причини; для оплаченого замовлення створюється повернення коштів для бухгалтера."
+
+msgid ""
+"A company order with deferred payment is blocked if the credit limit is "
+"exceeded."
+msgstr "Замовлення компанії з відстрочкою блокується, якщо перевищено кредитний ліміт."
+
+msgid "Approve or reject return requests with a comment."
+msgstr "Погоджує або відхиляє заявки на повернення з коментарем."
+
+msgid "Build the sales report by part or by customer (revenue and quantity)."
+msgstr "Формує звіт про продажі за деталями або клієнтами (виручка і кількість)."
+
+#, fuzzy
+#| msgid "Purchasing"
+msgid "Purchasing manager"
+msgstr "Закупівлі"
+
+msgid ""
+"Keeps suppliers and their offers, creates purchases and returns to suppliers."
+msgstr "Веде постачальників і їхні пропозиції, оформлює закупівлі та повернення постачальникам."
+
+msgid "Compare supplier prices for a part; the best offer is highlighted."
+msgstr "Порівнює ціни постачальників на деталь; найкраща пропозиція виділена."
+
+#, fuzzy
+#| msgid "Leave empty to take the price from the supplier offer."
+msgid "Create a purchase; the price is taken from the supplier offer."
+msgstr "Залиште порожнім, щоб узяти ціну з пропозиції постачальника."
+
+#, fuzzy
+#| msgid "Create purchase for parts below minimum"
+msgid "Form a purchase from the parts below minimum stock."
+msgstr "Сформувати закупівлю для деталей нижче мінімуму"
+
+msgid "Build the report on purchases and payables by supplier."
+msgstr "Формує звіт про закупівлі та борги перед постачальниками."
+
+#, fuzzy
+#| msgid "Accounts"
+msgid "Accountant"
+msgstr "Облікові записи"
+
+msgid ""
+"Registers customer payments and supplier payments, controls debts and "
+"prepares financial reports."
+msgstr "Реєструє платежі клієнтів і оплати постачальникам, контролює борги та готує фінансові звіти."
+
+msgid ""
+"Register a customer payment; the amount above the order total becomes an "
+"advance."
+msgstr "Реєструє платіж клієнта; сума понад вартість замовлення стає авансом."
+
+msgid ""
+"Register a supplier payment against a purchase, partial payments are allowed."
+msgstr "Реєструє оплату постачальнику за закупівлею; часткові оплати дозволені."
+
+msgid "Set credit limits and deferral days for companies."
+msgstr "Встановлює компаніям кредитні ліміти й терміни відстрочки."
+
+msgid "Mark refunds as paid after the money is returned to the customer."
+msgstr "Позначає повернення коштів як виплачені після передачі грошей клієнту."
+
+msgid ""
+"Build profit and margin reports, receivables and payables, export to XLSX, "
+"PDF or CSV."
+msgstr "Формує звіти про прибуток і маржу, борги клієнтів і перед постачальниками, експортує в XLSX, PDF або CSV."
+
+#, fuzzy
+#| msgid "Warehouse"
+msgid "Warehouse keeper"
+msgstr "Склад"
+
+msgid "Receives supplies, ships orders and returns, and watches stock levels."
+msgstr "Приймає поставки, відвантажує замовлення та повернення, стежить за залишками."
+
+msgid ""
+"Receive a purchase; enter the actual quantity, partial receipt is allowed."
+msgstr "Приймає закупівлю; вводить фактичну кількість, часткове приймання дозволене."
+
+msgid ""
+"Ship a collected order; the stock and reserve are reduced and cost is fixed."
+msgstr "Відвантажує зібране замовлення; залишок і резерв зменшуються, фіксується собівартість."
+
+msgid ""
+"Receive an approved customer return; defective items are not put back to "
+"stock."
+msgstr "Приймає погоджене повернення від клієнта; браковані товари на склад не повертаються."
+
+msgid "Watch the stock list and the low-stock notifications."
+msgstr "Стежить за списком залишків і сповіщеннями про низький залишок."
+
+#, fuzzy
+#| msgid "Administration"
+msgid "Administrator"
+msgstr "Адміністрування"
+
+msgid "Manages the catalog, prices, price groups, references, users and roles."
+msgstr "Керує каталогом, цінами, групами цін, довідниками, користувачами та ролями."
+
+msgid ""
+"Add parts or import a price list (CSV or XLSX) with a check before saving."
+msgstr "Додає деталі або імпортує прайс (CSV або XLSX) з перевіркою перед збереженням."
+
+msgid "Set retail prices, price groups and fixed wholesale prices."
+msgstr "Встановлює роздрібні ціни, групи цін і фіксовані оптові ціни."
+
+msgid "Create staff accounts, assign roles and block users."
+msgstr "Створює облікові записи співробітників, призначає ролі й блокує користувачів."
+
+msgid ""
+"Configure payment methods, delivery methods, return reasons and order "
+"statuses."
+msgstr "Налаштовує способи оплати і доставки, причини повернень і статуси замовлень."
 
 msgid "e-mail"
 msgstr "e-mail"
@@ -548,12 +712,20 @@ msgstr[2] "Групу цін призначено %(count)d компаніям."
 msgstr[3] "Групу цін призначено %(count)d компаніям."
 
 #, python-format
-msgid "%(count)d individual skipped: a price group can only be assigned to a company."
-msgid_plural "%(count)d individuals skipped: a price group can only be assigned to a company."
-msgstr[0] "Пропущено %(count)d фізичну особу: групу цін можна призначити лише компанії."
-msgstr[1] "Пропущено %(count)d фізичні особи: групу цін можна призначити лише компанії."
-msgstr[2] "Пропущено %(count)d фізичних осіб: групу цін можна призначити лише компанії."
-msgstr[3] "Пропущено %(count)d фізичних осіб: групу цін можна призначити лише компанії."
+msgid ""
+"%(count)d individual skipped: a price group can only be assigned to a "
+"company."
+msgid_plural ""
+"%(count)d individuals skipped: a price group can only be assigned to a "
+"company."
+msgstr[0] ""
+"Пропущено %(count)d фізичну особу: групу цін можна призначити лише компанії."
+msgstr[1] ""
+"Пропущено %(count)d фізичні особи: групу цін можна призначити лише компанії."
+msgstr[2] ""
+"Пропущено %(count)d фізичних осіб: групу цін можна призначити лише компанії."
+msgstr[3] ""
+"Пропущено %(count)d фізичних осіб: групу цін можна призначити лише компанії."
 
 msgid "Customers"
 msgstr "Клієнти"
@@ -773,8 +945,10 @@ msgid "Order %(number)s is cancelled."
 msgstr "Замовлення %(number)s скасовано."
 
 #, python-format
-msgid "The payment exceeds the amount due for purchase %(number)s: %(limit)s UAH."
-msgstr "Платіж перевищує суму до сплати за закупівлею %(number)s: %(limit)s грн."
+msgid ""
+"The payment exceeds the amount due for purchase %(number)s: %(limit)s UAH."
+msgstr ""
+"Платіж перевищує суму до сплати за закупівлею %(number)s: %(limit)s грн."
 
 #, python-format
 msgid "Refund %(number)s has already been paid out."
@@ -884,7 +1058,9 @@ msgstr "Для замовлення %(number)s накладну вже ство�
 msgid "Order %(number)s has no delivery city or branch."
 msgstr "У замовленні %(number)s не вказано місто або відділення."
 
-msgid "The delivery service does not create waybills. Enter the waybill number manually."
+msgid ""
+"The delivery service does not create waybills. Enter the waybill number "
+"manually."
 msgstr "Служба доставки не створює накладні. Введіть номер накладної вручну."
 
 #, python-format
@@ -1233,24 +1409,38 @@ msgid "%(name)s (%(sku)s): only %(available)d pcs. available."
 msgstr "%(name)s (%(sku)s): доступно лише %(available)d шт."
 
 #, python-format
-msgid "The order total %(total)s UAH exceeds your free credit limit %(free)s UAH."
-msgstr "Сума замовлення %(total)s грн перевищує вільний кредитний ліміт %(free)s грн."
+msgid ""
+"The order total %(total)s UAH exceeds your free credit limit %(free)s UAH."
+msgstr ""
+"Сума замовлення %(total)s грн перевищує вільний кредитний ліміт %(free)s грн."
 
 #, python-format
 msgid "The order %(number)s has not been paid yet."
 msgstr "Замовлення %(number)s ще не оплачено."
 
 #, python-format
-msgid "The order %(number)s exceeds the credit limit: used %(used)s UAH, limit %(limit)s UAH, over by %(over)s UAH."
-msgstr "Замовлення %(number)s перевищує кредитний ліміт: використано %(used)s грн, ліміт %(limit)s грн, перевищення %(over)s грн."
+msgid ""
+"The order %(number)s exceeds the credit limit: used %(used)s UAH, limit "
+"%(limit)s UAH, over by %(over)s UAH."
+msgstr ""
+"Замовлення %(number)s перевищує кредитний ліміт: використано %(used)s грн, "
+"ліміт %(limit)s грн, перевищення %(over)s грн."
 
 #, python-format
-msgid "Order %(number)s cannot be shipped: the customer has overdue payments for %(amount)s UAH."
-msgstr "Замовлення %(number)s не можна відвантажити: у клієнта прострочені платежі на %(amount)s грн."
+msgid ""
+"Order %(number)s cannot be shipped: the customer has overdue payments for "
+"%(amount)s UAH."
+msgstr ""
+"Замовлення %(number)s не можна відвантажити: у клієнта прострочені платежі "
+"на %(amount)s грн."
 
 #, python-format
-msgid "Order %(number)s cannot be shipped: the customer exceeds the credit limit by %(over)s UAH."
-msgstr "Замовлення %(number)s не можна відвантажити: клієнт перевищив кредитний ліміт на %(over)s грн."
+msgid ""
+"Order %(number)s cannot be shipped: the customer exceeds the credit limit by "
+"%(over)s UAH."
+msgstr ""
+"Замовлення %(number)s не можна відвантажити: клієнт перевищив кредитний "
+"ліміт на %(over)s грн."
 
 #, python-format
 msgid "The status of order %(number)s has already been changed."
@@ -1258,7 +1448,9 @@ msgstr "Статус замовлення %(number)s уже змінено."
 
 #, python-format
 msgid "The order %(number)s cannot be changed from “%(current)s” to “%(new)s”."
-msgstr "Замовлення %(number)s не можна перевести зі статусу «%(current)s» у «%(new)s»."
+msgstr ""
+"Замовлення %(number)s не можна перевести зі статусу «%(current)s» у "
+"«%(new)s»."
 
 msgid "Enter a cancellation reason."
 msgstr "Вкажіть причину скасування."
@@ -1435,9 +1627,6 @@ msgstr "назва (українською)"
 msgid "name (English)"
 msgstr "назва (англійською)"
 
-msgid "name (Russian)"
-msgstr "назва (російською)"
-
 msgid "sort order"
 msgstr "порядок"
 
@@ -1472,11 +1661,128 @@ msgstr "статус замовлення"
 msgid "order statuses"
 msgstr "статуси замовлень"
 
+msgid "Financial reports"
+msgstr "Фінансові звіти"
+
+msgid "Report"
+msgstr "Звіт"
+
+msgid "From"
+msgstr "З"
+
+msgid "To"
+msgstr "По"
+
+#, fuzzy
+#| msgid "The payment amount must be greater than zero."
+msgid "The start date must not be later than the end date."
+msgstr "Сума платежу має бути більшою за нуль."
+
+msgid "financial report"
+msgstr "фінансовий звіт"
+
+msgid "financial reports"
+msgstr "фінансові звіти"
+
+msgid "Sales and profit by part"
+msgstr "Продажі та прибуток за деталями"
+
+#, fuzzy
+#| msgid "Select orders of one customer."
+msgid "Sales and profit by customer"
+msgstr "Виберіть замовлення одного клієнта."
+
+#, fuzzy
+#| msgid "Purchase price"
+msgid "Purchases by supplier"
+msgstr "Закупівельна ціна"
+
+#, fuzzy
+#| msgid "Customer finance"
+msgid "Customer receivables"
+msgstr "Фінанси клієнта"
+
+#, fuzzy
+#| msgid "supplier payments"
+msgid "Supplier payables"
+msgstr "оплати постачальникам"
+
+msgid "Revenue"
+msgstr "Виручка"
+
+msgid "Cost"
+msgstr "Собівартість"
+
+msgid "Profit"
+msgstr "Прибуток"
+
+msgid "Margin, %"
+msgstr "Маржа, %"
+
+msgid "Total"
+msgstr "Разом"
+
+msgid "Supplier"
+msgstr "Постачальник"
+
+#, fuzzy
+#| msgid "purchases"
+msgid "Purchases"
+msgstr "закупівлі"
+
+#, fuzzy
+#| msgid "Ordered"
+msgid "Ordered sum"
+msgstr "Замовлено"
+
+#, fuzzy
+#| msgid "Received"
+msgid "Received sum"
+msgstr "Отримано"
+
+msgid "Returned"
+msgstr "Повернуто"
+
+msgid "Payable now"
+msgstr "Наш борг зараз"
+
+msgid "Debt"
+msgstr "Заборгованість"
+
+msgid "Credit limit"
+msgstr "Кредитний ліміт"
+
+#, fuzzy
+#| msgid "Available"
+msgid "Payable"
+msgstr "Вільно"
+
+#, fuzzy
+#| msgid "Order not found."
+msgid "Page not found"
+msgstr "Замовлення не знайдено."
+
+msgid "The page you are looking for does not exist or has moved."
+msgstr "Сторінка, яку ви шукаєте, не існує або переміщена."
+
+msgid "Go to the home page"
+msgstr "На головну сторінку"
+
+msgid "Server error"
+msgstr "Помилка сервера"
+
+msgid "Something went wrong on our side. Please try again in a few minutes."
+msgstr "На нашому боці сталася помилка. Спробуйте ще раз за кілька хвилин."
+
 msgid "Back to parts"
 msgstr "До списку деталей"
 
-msgid "Existing parts are found by SKU; spaces, dashes, dots and letter case in the SKU do not matter. New SKUs create new parts."
-msgstr "Наявні деталі шукаються за артикулом; пробіли, дефіси, крапки та регістр не мають значення. Нові артикули створюють нові деталі."
+msgid ""
+"Existing parts are found by SKU; spaces, dashes, dots and letter case in the "
+"SKU do not matter. New SKUs create new parts."
+msgstr ""
+"Наявні деталі шукаються за артикулом; пробіли, дефіси, крапки та регістр не "
+"мають значення. Нові артикули створюють нові деталі."
 
 msgid "Check result"
 msgstr "Результат перевірки"
@@ -1505,14 +1811,12 @@ msgstr "Помилки"
 msgid "Download error report (CSV)"
 msgstr "Завантажити звіт про помилки (CSV)"
 
-msgid "Only the first 200 errors are shown. Download the report to see all of them."
+msgid ""
+"Only the first 200 errors are shown. Download the report to see all of them."
 msgstr "Показано перші 200 помилок. Завантажте звіт, щоб побачити всі."
 
 msgid "Supplier price comparison"
 msgstr "Порівняння цін постачальників"
-
-msgid "Supplier"
-msgstr "Постачальник"
 
 msgid "Purchase price"
 msgstr "Закупівельна ціна"
@@ -1526,17 +1830,11 @@ msgstr "Немає активних пропозицій постачальни�
 msgid "Customer finance"
 msgstr "Фінанси клієнта"
 
-msgid "Credit limit"
-msgstr "Кредитний ліміт"
-
 msgid "Used"
 msgstr "Використано"
 
 msgid "Available"
 msgstr "Вільно"
-
-msgid "Debt"
-msgstr "Заборгованість"
 
 msgid "Overdue"
 msgstr "Прострочено"
@@ -1547,8 +1845,11 @@ msgstr "Аванс"
 msgid "Payment delay, days"
 msgstr "Відстрочка, днів"
 
-msgid "The price group will be assigned to the selected companies. Individuals will be skipped."
-msgstr "Групу цін буде призначено вибраним компаніям. Фізичних осіб буде пропущено."
+msgid ""
+"The price group will be assigned to the selected companies. Individuals will "
+"be skipped."
+msgstr ""
+"Групу цін буде призначено вибраним компаніям. Фізичних осіб буде пропущено."
 
 msgid "Assign"
 msgstr "Призначити"
@@ -1556,8 +1857,12 @@ msgstr "Призначити"
 msgid "Django site admin"
 msgstr "Адміністрування сайту Django"
 
-msgid "The following return requests will be rejected. Requests that have already been reviewed will be skipped."
-msgstr "Наступні заявки на повернення буде відхилено. Уже розглянуті заявки буде пропущено."
+msgid ""
+"The following return requests will be rejected. Requests that have already "
+"been reviewed will be skipped."
+msgstr ""
+"Наступні заявки на повернення буде відхилено. Уже розглянуті заявки буде "
+"пропущено."
 
 msgid "Reject"
 msgstr "Відхилити"
@@ -1583,8 +1888,12 @@ msgstr "Коментар для клієнта (необов’язково)"
 msgid "Approve"
 msgstr "Схвалити"
 
-msgid "The following orders will be cancelled. Reserved parts will be released. Orders that can no longer be cancelled will be skipped."
-msgstr "Наступні замовлення буде скасовано. Зарезервовані деталі буде звільнено. Замовлення, які вже не можна скасувати, буде пропущено."
+msgid ""
+"The following orders will be cancelled. Reserved parts will be released. "
+"Orders that can no longer be cancelled will be skipped."
+msgstr ""
+"Наступні замовлення буде скасовано. Зарезервовані деталі буде звільнено. "
+"Замовлення, які вже не можна скасувати, буде пропущено."
 
 #, python-format
 msgid "A refund of %(amount)s UAH will be created."
@@ -1617,9 +1926,6 @@ msgstr "Сума"
 msgid "In stock / reserved"
 msgstr "На складі / у резерві"
 
-msgid "Total"
-msgstr "Разом"
-
 msgid "Balance"
 msgstr "Залишок"
 
@@ -1641,14 +1947,14 @@ msgstr "Уже прийнято"
 msgid "Received now"
 msgstr "Прийнято зараз"
 
-msgid "Close the purchase: the supplier will not deliver the rest (record the shortfall)"
-msgstr "Закрити закупівлю: решту постачальник не привезе (зафіксувати недопоставку)"
+msgid ""
+"Close the purchase: the supplier will not deliver the rest (record the "
+"shortfall)"
+msgstr ""
+"Закрити закупівлю: решту постачальник не привезе (зафіксувати недопоставку)"
 
 msgid "Receive"
 msgstr "Прийняти"
-
-msgid "Returned"
-msgstr "Повернуто"
 
 msgid "To pay for received goods"
 msgstr "До сплати за отриманий товар"
@@ -1661,6 +1967,17 @@ msgstr "Борг перед постачальником"
 
 msgid "Prepaid to the supplier"
 msgstr "Передоплата постачальнику"
+
+msgid "Build"
+msgstr "Сформувати"
+
+msgid "No data for the selected period."
+msgstr "Немає даних за вибраний період."
+
+msgid ""
+"Revenue and cost count shipped orders of the period, minus returns of those "
+"orders (not rejected). Cost is the average purchase cost at shipment."
+msgstr "Виручка і собівартість враховують відвантажені замовлення періоду за вирахуванням їхніх повернень (крім відхилених). Собівартість — середня закупівельна на момент відвантаження."
 
 msgid "In stock"
 msgstr "В наявності"
@@ -1715,11 +2032,25 @@ msgstr "Сторінки"
 msgid "Nothing found"
 msgstr "Нічого не знайдено"
 
-msgid "Check the SKU or try a shorter query. Spaces, dashes and dots in the SKU do not matter."
-msgstr "Перевірте артикул або спробуйте коротший запит. Пробіли, дефіси та крапки в артикулі не мають значення."
+msgid ""
+"Check the SKU or try a shorter query. Spaces, dashes and dots in the SKU do "
+"not matter."
+msgstr ""
+"Перевірте артикул або спробуйте коротший запит. Пробіли, дефіси та крапки в "
+"артикулі не мають значення."
 
-msgid "Auto parts for individuals and companies. Register to place orders and track them in your personal cabinet."
-msgstr "Автозапчастини для приватних клієнтів і компаній. Зареєструйтеся, щоб оформлювати замовлення та відстежувати їх в особистому кабінеті."
+msgid "Help"
+msgstr "Довідка"
+
+msgid "Help by role"
+msgstr "Довідка за ролями"
+
+msgid ""
+"Auto parts for individuals and companies. Register to place orders and track "
+"them in your personal cabinet."
+msgstr ""
+"Автозапчастини для приватних клієнтів і компаній. Зареєструйтеся, щоб "
+"оформлювати замовлення та відстежувати їх в особистому кабінеті."
 
 msgid "Go to admin"
 msgstr "До адмінпанелі"
@@ -1743,7 +2074,8 @@ msgid "For individuals"
 msgstr "Для фізичних осіб"
 
 msgid "Sign up with your e-mail and name to buy parts for your car."
-msgstr "Зареєструйтеся за e-mail та ім'ям, щоб купувати запчастини для свого авто."
+msgstr ""
+"Зареєструйтеся за e-mail та ім'ям, щоб купувати запчастини для свого авто."
 
 msgid "For companies"
 msgstr "Для компаній"
@@ -1873,8 +2205,12 @@ msgid "Returns"
 msgstr "Повернення"
 
 #, python-format
-msgid "Specify how many pieces you want to return and why. Returns are accepted until %(date)s."
-msgstr "Вкажіть, скільки штук і чому ви хочете повернути. Повернення приймаються до %(date)s."
+msgid ""
+"Specify how many pieces you want to return and why. Returns are accepted "
+"until %(date)s."
+msgstr ""
+"Вкажіть, скільки штук і чому ви хочете повернути. Повернення приймаються до "
+"%(date)s."
 
 #, python-format
 msgid "Bought: %(bought)s pcs., can be returned: %(available)s pcs."
@@ -1904,8 +2240,12 @@ msgstr "Реєстрація"
 msgid "Already have an account?"
 msgstr "Вже маєте акаунт?"
 
-msgid "You have no returns. A return can be requested on the page of a shipped order."
-msgstr "У вас немає повернень. Оформити повернення можна на сторінці відвантаженого замовлення."
+msgid ""
+"You have no returns. A return can be requested on the page of a shipped "
+"order."
+msgstr ""
+"У вас немає повернень. Оформити повернення можна на сторінці відвантаженого "
+"замовлення."
 
 #, python-format
 msgid "Order %(number)s is cancelled"
@@ -1943,8 +2283,11 @@ msgid "Return request %(number)s is approved"
 msgstr "Заявку на повернення %(number)s схвалено"
 
 #, python-format
-msgid "Your return request %(number)s (%(part)s, %(quantity)s pcs.) has been approved."
-msgstr "Вашу заявку на повернення %(number)s (%(part)s, %(quantity)s шт.) схвалено."
+msgid ""
+"Your return request %(number)s (%(part)s, %(quantity)s pcs.) has been "
+"approved."
+msgstr ""
+"Вашу заявку на повернення %(number)s (%(part)s, %(quantity)s шт.) схвалено."
 
 msgid "Please bring the part to our store or send it by delivery service."
 msgstr "Привезіть деталь до магазину або надішліть службою доставки."
@@ -1954,8 +2297,11 @@ msgid "Return request %(number)s is rejected"
 msgstr "Заявку на повернення %(number)s відхилено"
 
 #, python-format
-msgid "Your return request %(number)s (%(part)s, %(quantity)s pcs.) has been rejected."
-msgstr "Вашу заявку на повернення %(number)s (%(part)s, %(quantity)s шт.) відхилено."
+msgid ""
+"Your return request %(number)s (%(part)s, %(quantity)s pcs.) has been "
+"rejected."
+msgstr ""
+"Вашу заявку на повернення %(number)s (%(part)s, %(quantity)s шт.) відхилено."
 
 #, python-format
 msgid "Reason: %(comment)s"
@@ -2017,7 +2363,8 @@ msgid "Place order"
 msgstr "Оформити замовлення"
 
 msgid "Reduce the quantity of parts that are not available to place the order."
-msgstr "Щоб оформити замовлення, зменште кількість деталей, яких немає в наявності."
+msgstr ""
+"Щоб оформити замовлення, зменште кількість деталей, яких немає в наявності."
 
 msgid "Checkout"
 msgstr "Оформлення замовлення"
@@ -2084,8 +2431,12 @@ msgstr "Новий пароль"
 msgid "Invalid link"
 msgstr "Недійсне посилання"
 
-msgid "The password reset link is invalid or has already been used. Please request a new one."
-msgstr "Посилання для відновлення пароля недійсне або вже використане. Будь ласка, запросіть нове."
+msgid ""
+"The password reset link is invalid or has already been used. Please request "
+"a new one."
+msgstr ""
+"Посилання для відновлення пароля недійсне або вже використане. Будь ласка, "
+"запросіть нове."
 
 msgid "Request a new link"
 msgstr "Запросити нове посилання"
@@ -2093,8 +2444,12 @@ msgstr "Запросити нове посилання"
 msgid "Check your e-mail"
 msgstr "Перевірте пошту"
 
-msgid "If an account with this e-mail exists, we have sent you a link to set a new password."
-msgstr "Якщо акаунт із таким e-mail існує, ми надіслали посилання для встановлення нового пароля."
+msgid ""
+"If an account with this e-mail exists, we have sent you a link to set a new "
+"password."
+msgstr ""
+"Якщо акаунт із таким e-mail існує, ми надіслали посилання для встановлення "
+"нового пароля."
 
 msgid "If you don't see the letter, check your spam folder."
 msgstr "Якщо листа немає, перевірте папку «Спам»."
@@ -2106,7 +2461,8 @@ msgid "Password reset"
 msgstr "Відновлення пароля"
 
 msgid "Enter your e-mail and we will send you a link to set a new password."
-msgstr "Введіть e-mail, і ми надішлемо посилання для встановлення нового пароля."
+msgstr ""
+"Введіть e-mail, і ми надішлемо посилання для встановлення нового пароля."
 
 msgid "Send link"
 msgstr "Надіслати посилання"
@@ -2226,6 +2582,12 @@ msgstr "Повернення постачальнику %(number)s уже від
 
 msgid "There is no stock for this part."
 msgstr "Цієї деталі немає на складі."
+
+#~ msgid "Russian"
+#~ msgstr "Російська"
+
+#~ msgid "name (Russian)"
+#~ msgstr "назва (російською)"
 
 #~ msgid "Defect"
 #~ msgstr "Брак"

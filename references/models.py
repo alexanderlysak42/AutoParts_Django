@@ -13,7 +13,6 @@ class NamedReference(models.Model):
     code = models.SlugField(_('code'), max_length=20, unique=True)
     name_uk = models.CharField(_('name (Ukrainian)'), max_length=100)
     name_en = models.CharField(_('name (English)'), max_length=100, blank=True)
-    name_ru = models.CharField(_('name (Russian)'), max_length=100, blank=True)
     sort_order = models.PositiveSmallIntegerField(_('sort order'), default=0)
 
     class Meta:
