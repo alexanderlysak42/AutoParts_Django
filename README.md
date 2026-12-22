@@ -1,5 +1,7 @@
 # AutoParts
 
+[![CI](https://github.com/alexanderlysak42/AutoParts_Django/actions/workflows/ci.yml/badge.svg)](https://github.com/alexanderlysak42/AutoParts_Django/actions/workflows/ci.yml)
+
 Web platform for an auto parts shop: an online catalog and cabinet for retail (B2C) and company (B2B) customers, plus the internal back office for sales, purchasing, warehouse and accounting.
 
 Interface languages: English (default) and Ukrainian. Українська версія: [README.uk.md](README.uk.md).

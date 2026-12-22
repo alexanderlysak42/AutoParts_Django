@@ -22,3 +22,5 @@ htmlcov/
 .vscode/
 .~lock.*#
 logs/
+
+.run/

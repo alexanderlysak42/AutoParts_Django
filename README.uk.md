@@ -1,5 +1,7 @@
 # AutoParts
 
+[![CI](https://github.com/alexanderlysak42/AutoParts_Django/actions/workflows/ci.yml/badge.svg)](https://github.com/alexanderlysak42/AutoParts_Django/actions/workflows/ci.yml)
+
 Веб-платформа магазину автозапчастин: онлайн-каталог і кабінет для роздрібних (B2C) та корпоративних (B2B) клієнтів, а також внутрішній інтерфейс для продажів, закупівель, складу й бухгалтерії.
 
 Мови інтерфейсу: англійська (за замовчуванням) та українська. English version: [README.md](README.md).
